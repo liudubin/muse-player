@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show MaterialApp, Scaffold;
+import 'package:material_ui/material_ui.dart'
+    show Brightness, MaterialApp, Scaffold;
 import 'package:muse_player/app/theme.dart';
 import 'package:muse_player/features/settings/cover_credits.dart';
 import 'package:muse_player/features/settings/settings_page.dart';
