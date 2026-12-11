@@ -9,7 +9,12 @@ void main() {
   test('封面来源记录能解析出四条，许可与作者齐全', () async {
     final credits = await loadCoverCredits();
     expect(credits, hasLength(4));
-    expect(credits.map((credit) => credit.license).toSet(), {'CC0 1.0', 'CC BY-SA 4.0', 'CC BY-SA 3.0', 'CC BY 3.0'});
+    expect(credits.map((credit) => credit.license).toSet(), {
+      'CC0 1.0',
+      'CC BY-SA 4.0',
+      'CC BY-SA 3.0',
+      'CC BY 3.0',
+    });
     for (final credit in credits) {
       expect(credit.author, isNotEmpty);
       expect(credit.originalTitle, isNotEmpty);
@@ -43,9 +48,15 @@ void main() {
     expect(find.text('雾山'), findsOneWidget);
     expect(find.text('里吉山雾海'), findsOneWidget);
     expect(find.text('雾谷'), findsOneWidget);
-    expect(find.text('Wilfredo Rodríguez (Wilfredor) · CC0 1.0'), findsOneWidget);
+    expect(
+      find.text('Wilfredo Rodríguez (Wilfredor) · CC0 1.0'),
+      findsOneWidget,
+    );
     expect(find.text('Timothy A. Gonsalves · CC BY-SA 4.0'), findsOneWidget);
-    expect(find.textContaining('creativecommons.org/licenses/by-sa/4.0/'), findsOneWidget);
+    expect(
+      find.textContaining('creativecommons.org/licenses/by-sa/4.0/'),
+      findsOneWidget,
+    );
 
     expect(find.text('查看开源许可'), findsOneWidget);
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));

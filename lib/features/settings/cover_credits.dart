@@ -1,6 +1,7 @@
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart' show LicenseEntryWithLineBreaks, LicenseRegistry, rootBundle;
+import 'package:flutter/foundation.dart'
+    show LicenseEntryWithLineBreaks, LicenseRegistry, rootBundle;
 import 'package:material_ui/material_ui.dart';
 
 /// 一张演示封面的来源与许可。数据在 assets/demo/credits.json。
@@ -53,7 +54,8 @@ List<CoverCredit> parseCoverCredits(String json) {
     throw const FormatException('封面来源记录应该是一个数组');
   }
   return [
-    for (final item in decoded) CoverCredit.fromJson(item! as Map<String, Object?>),
+    for (final item in decoded)
+      CoverCredit.fromJson(item! as Map<String, Object?>),
   ];
 }
 
@@ -76,10 +78,10 @@ void registerCoverLicenses(List<CoverCredit> credits) {
       yield LicenseEntryWithLineBreaks(
         ['演示封面：${credit.title}（${credit.originalTitle}）'],
         '作者：${credit.author}\n'
-            '许可：${credit.license}（${credit.summary}）\n'
-            '许可全文：${credit.licenseUrl}\n'
-            '来源：${credit.sourceUrl}\n'
-            '改动：只做了缩放，没有裁剪或调色。',
+        '许可：${credit.license}（${credit.summary}）\n'
+        '许可全文：${credit.licenseUrl}\n'
+        '来源：${credit.sourceUrl}\n'
+        '改动：只做了缩放，没有裁剪或调色。',
       );
     }
   });

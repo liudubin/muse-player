@@ -90,7 +90,9 @@ class _SectionTitle extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 20, 16, 4),
       child: Text(
         text,
-        style: Theme.of(context).textTheme.titleSmall?.copyWith(color: secondary, letterSpacing: 0.3),
+        style: Theme.of(
+          context,
+        ).textTheme.titleSmall?.copyWith(color: secondary, letterSpacing: 0.3),
       ),
     );
   }
@@ -109,7 +111,10 @@ class _AppMark extends StatelessWidget {
       child: Container(
         width: 40,
         height: 40,
-        decoration: BoxDecoration(color: scheme.primary, borderRadius: BorderRadius.circular(10)),
+        decoration: BoxDecoration(
+          color: scheme.primary,
+          borderRadius: BorderRadius.circular(10),
+        ),
         child: Icon(Icons.music_note_rounded, color: scheme.onPrimary),
       ),
     );
@@ -135,7 +140,10 @@ class _CreditTile extends StatelessWidget {
           Text(credit.summary),
           const SizedBox(height: 2),
           // 链接写成许可的地址本身，读屏和长按复制都拿得到完整信息。
-          SelectableText(credit.licenseUrl.toString(), style: textTheme.bodySmall),
+          SelectableText(
+            credit.licenseUrl.toString(),
+            style: textTheme.bodySmall,
+          ),
         ],
       ),
     );
