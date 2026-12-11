@@ -2,6 +2,8 @@
 
 这些照片只用于应用的演示模式（截图与预览），不是真实曲目的封面。来源：Wikimedia Commons。
 
+应用里的「设置 → 演示封面的来源」和开源许可页从同目录的 `credits.json` 读取；改动这里时两边要一起改。作者名以文件内的简短署名为准。
+
 ## cover-01.jpg
 
 - 文件：International Commerce Centre on Victoria Harbour.jpg

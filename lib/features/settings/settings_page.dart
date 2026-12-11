@@ -1,0 +1,143 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:package_info_plus/package_info_plus.dart';
+
+import 'cover_credits.dart';
+
+/// 设置。现在只有关于、演示封面的来源与许可以及开源许可入口；
+/// 音质、均衡器、同步这些设置项随后续版本加入，没有的就不放空占位。
+class SettingsPage extends StatefulWidget {
+  const SettingsPage({super.key});
+
+  @override
+  State<SettingsPage> createState() => _SettingsPageState();
+}
+
+class _SettingsPageState extends State<SettingsPage> {
+  late final Future<(String?, List<CoverCredit>)> _loaded = _load();
+
+  Future<(String?, List<CoverCredit>)> _load() async {
+    String? version;
+    try {
+      final info = await PackageInfo.fromPlatform();
+      version = '${info.version}（${info.buildNumber}）';
+    } on Exception {
+      // 读不到版本信息时显示预览版，而不是留空。
+      version = null;
+    }
+    var credits = const <CoverCredit>[];
+    try {
+      credits = await loadCoverCredits();
+    } on Exception {
+      credits = const [];
+    }
+    registerCoverLicenses(credits);
+    return (version, credits);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('设置')),
+      body: FutureBuilder<(String?, List<CoverCredit>)>(
+        future: _loaded,
+        builder: (context, snapshot) {
+          final version = snapshot.data?.$1;
+          final credits = snapshot.data?.$2 ?? const <CoverCredit>[];
+          return ListView(
+            children: [
+              const _SectionTitle('关于'),
+              ListTile(
+                leading: const _AppMark(),
+                title: const Text('Muse'),
+                subtitle: Text(version == null ? '预览版' : '版本 $version'),
+              ),
+              const _SectionTitle('演示封面的来源'),
+              const Padding(
+                padding: EdgeInsets.fromLTRB(16, 0, 16, 4),
+                child: Text('演示模式里的封面来自 Wikimedia Commons，按各自的许可使用。'),
+              ),
+              for (final credit in credits) _CreditTile(credit: credit),
+              const SizedBox(height: 8),
+              ListTile(
+                title: const Text('查看开源许可'),
+                subtitle: const Text('应用所用开源软件与演示封面的许可'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => showLicensePage(
+                  context: context,
+                  applicationName: 'Muse',
+                  applicationVersion: version ?? '预览版',
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _SectionTitle extends StatelessWidget {
+  const _SectionTitle(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final secondary = Theme.of(context).brightness == Brightness.dark
+        ? const Color(0xFFA89F91)
+        : const Color(0xFF6B6257);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 20, 16, 4),
+      child: Text(
+        text,
+        style: Theme.of(context).textTheme.titleSmall?.copyWith(color: secondary, letterSpacing: 0.3),
+      ),
+    );
+  }
+}
+
+/// 应用标记：图标还没设计，先放一个音符。
+class _AppMark extends StatelessWidget {
+  const _AppMark();
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Semantics(
+      label: 'Muse 图标',
+      image: true,
+      child: Container(
+        width: 40,
+        height: 40,
+        decoration: BoxDecoration(color: scheme.primary, borderRadius: BorderRadius.circular(10)),
+        child: Icon(Icons.music_note_rounded, color: scheme.onPrimary),
+      ),
+    );
+  }
+}
+
+/// 一张封面的署名：标题、作者与许可、一句平实的许可说明、许可链接。
+class _CreditTile extends StatelessWidget {
+  const _CreditTile({required this.credit});
+
+  final CoverCredit credit;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return ListTile(
+      title: Text(credit.title),
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SizedBox(height: 2),
+          Text('${credit.author} · ${credit.license}'),
+          Text(credit.summary),
+          const SizedBox(height: 2),
+          // 链接写成许可的地址本身，读屏和长按复制都拿得到完整信息。
+          SelectableText(credit.licenseUrl.toString(), style: textTheme.bodySmall),
+        ],
+      ),
+    );
+  }
+}

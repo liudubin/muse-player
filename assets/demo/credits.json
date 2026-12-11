@@ -1,0 +1,42 @@
+[
+  {
+    "file": "cover-01.jpg",
+    "title": "维多利亚港之夜",
+    "originalTitle": "International Commerce Centre on Victoria Harbour",
+    "author": "Wilfredo Rodríguez (Wilfredor)",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "summary": "可自由使用，无需署名",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:International_Commerce_Centre_on_Victoria_Harbour.jpg"
+  },
+  {
+    "file": "cover-02.jpg",
+    "title": "雾山",
+    "originalTitle": "Mist Mountains Courtallam TN Jan22 R16 05490",
+    "author": "Timothy A. Gonsalves",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "summary": "可自由使用与修改，需署名并以相同许可共享",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mist_Mountains_Courtallam_TN_Jan22_R16_05490.jpg"
+  },
+  {
+    "file": "cover-03.jpg",
+    "title": "里吉山雾海",
+    "originalTitle": "Rigi Sea of fog",
+    "author": "Markus Bernet",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "summary": "可自由使用与修改，需署名并以相同许可共享",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Rigi_Sea_of_fog.jpg"
+  },
+  {
+    "file": "cover-04.jpg",
+    "title": "雾谷",
+    "originalTitle": "Vallee-brouillard",
+    "author": "Thomas Bresson",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "summary": "可自由使用与修改，需署名",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Vallee-brouillard.jpg"
+  }
+]

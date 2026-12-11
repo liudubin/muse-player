@@ -131,7 +131,8 @@ jobs:
         id: sim
         run: |
           xcrun simctl list devices available -j > simulators.json
-          python3 tool/pick_simulator.py < simulators.json | tee -a "$GITHUB_OUTPUT"
+          python3 tool/pick_simulator.py --family iPhone < simulators.json | tee -a "$GITHUB_OUTPUT"
+          python3 tool/pick_simulator.py --family iPad < simulators.json | sed 's/^udid=/tablet_udid=/; s/^name=/tablet_name=/; s/^runtime=/tablet_runtime=/' | tee -a "$GITHUB_OUTPUT"
 
       - name: Resolve dependencies
         run: flutter pub get
@@ -335,38 +336,45 @@ jobs:
       - name: Build for simulator
         run: flutter build ios --simulator
 
-      # 以演示模式启动四次，分别停在资料库、全屏播放页（深浅两种外观）和队列。
+      # 以演示模式启动，停在资料库、全屏播放页（深浅两种外观）和队列；手机与平板各截一组。
       - name: Boot, launch and capture
         env:
           UDID: ${{ steps.sim.outputs.udid }}
+          TABLET_UDID: ${{ steps.sim.outputs.tablet_udid }}
         run: |
-          xcrun simctl boot "$UDID" || true
-          xcrun simctl bootstatus "$UDID" -b
-          xcrun simctl install "$UDID" build/ios/iphonesimulator/Runner.app
-          # 状态栏固定成 9:41、满电、Wi-Fi，截图不随运行时刻变化。
-          xcrun simctl status_bar "$UDID" override --time "9:41" \
-            --dataNetwork wifi --wifiMode active --wifiBars 3 \
-            --cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100
           mkdir -p shots small
+          DEVICE=""
+          PREFIX=""
           shoot() {
-            xcrun simctl ui "$UDID" appearance "$2"
-            xcrun simctl terminate "$UDID" "$BUNDLE_ID" >/dev/null 2>&1 || true
+            xcrun simctl ui "$DEVICE" appearance "$2"
+            xcrun simctl terminate "$DEVICE" "$BUNDLE_ID" >/dev/null 2>&1 || true
             # 画面写进应用容器里的计划文件：隐式引擎模板下，launch 的参数和环境变量都到不了 Dart 入口。
-            container="$(xcrun simctl get_app_container "$UDID" "$BUNDLE_ID" data)"
+            container="$(xcrun simctl get_app_container "$DEVICE" "$BUNDLE_ID" data)"
             mkdir -p "$container/Documents"
             printf '{"screen":"%s"}' "$1" > "$container/Documents/.muse-demo-plan.json"
-            xcrun simctl launch "$UDID" "$BUNDLE_ID"
+            xcrun simctl launch "$DEVICE" "$BUNDLE_ID"
             # 等首帧、封面解码、页面转场和淡入都结束。
-            sleep "$4"
-            xcrun simctl io "$UDID" screenshot --type=png "shots/$3.png"
+            sleep "$3"
+            xcrun simctl io "$DEVICE" screenshot --type=png "shots/${PREFIX}$1-$2.png"
           }
-          shoot library light 01-library 10
-          shoot now-playing dark 02-now-playing-dark 14
-          shoot now-playing light 03-now-playing-light 14
-          shoot queue dark 04-queue-dark 16
-          xcrun simctl terminate "$UDID" "$BUNDLE_ID" || true
-          xcrun simctl status_bar "$UDID" clear || true
-          xcrun simctl shutdown "$UDID" || true
+          capture() {
+            xcrun simctl boot "$DEVICE" || true
+            xcrun simctl bootstatus "$DEVICE" -b
+            xcrun simctl install "$DEVICE" build/ios/iphonesimulator/Runner.app
+            # 状态栏固定成 9:41、满电、Wi-Fi，截图不随运行时刻变化。
+            xcrun simctl status_bar "$DEVICE" override --time "9:41" \
+              --dataNetwork wifi --wifiMode active --wifiBars 3 \
+              --cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100
+            shoot library light 10
+            shoot now-playing dark 14
+            shoot now-playing light 14
+            shoot queue dark 16
+            xcrun simctl terminate "$DEVICE" "$BUNDLE_ID" || true
+            xcrun simctl status_bar "$DEVICE" clear || true
+            xcrun simctl shutdown "$DEVICE" || true
+          }
+          DEVICE="$UDID" PREFIX="" capture
+          DEVICE="$TABLET_UDID" PREFIX="tablet-" capture
 
       - name: Downscale
         run: |

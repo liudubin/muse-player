@@ -6,6 +6,7 @@ import '../audio/player_controller.dart';
 import '../features/library/library_page.dart';
 import '../features/player/mini_player.dart';
 import '../features/player/now_playing_page.dart';
+import '../features/settings/settings_page.dart';
 import 'providers.dart';
 
 /// 资料库、歌单、设置三个页签共用一个外壳，底部导航上面挂着迷你播放条。
@@ -140,10 +141,7 @@ GoRouter buildRouter() {
             routes: [
               GoRoute(
                 path: '/settings',
-                builder: (context, state) => const PlaceholderPage(
-                  title: '设置',
-                  body: '设置还没做好。文件夹管理在「资料库」页的右上角。',
-                ),
+                builder: (context, state) => const SettingsPage(),
               ),
             ],
           ),
