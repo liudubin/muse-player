@@ -1118,8 +1118,8 @@ void _walkMp4Boxes(
             extractPicture: extractPicture,
           );
         }
-        position = bodyEnd;
     }
+    position = bodyEnd;
   }
 }
 
