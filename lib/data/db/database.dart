@@ -146,6 +146,21 @@ class MuseDatabase extends _$MuseDatabase {
       ..orderBy([(row) => OrderingTerm.asc(row.position)]);
     return query.get();
   }
+
+  Future<List<TrackRow>> tracksInFolder(int folderId) {
+    final query = select(tracks)..where((row) => row.folderId.equals(folderId));
+    return query.get();
+  }
+
+  Future<int> deleteTracks(Iterable<String> ids) {
+    final query = delete(tracks)..where((row) => row.id.isIn(ids));
+    return query.go();
+  }
+
+  Future<void> setFolderScanned(int folderId, DateTime at) async {
+    final query = update(folders)..where((row) => row.id.equals(folderId));
+    await query.write(FoldersCompanion(lastScanAt: Value(at)));
+  }
 }
 
 extension TrackRowMapper on TrackRow {
@@ -202,7 +217,8 @@ TracksCompanion trackRow(
     coverPath: Value(track.coverPath),
     sizeBytes: Value(track.sizeBytes),
     modifiedAt: Value(track.modifiedAt),
-    addedAt: Value(addedAt),
+    // 再次扫描时保留第一次入库的时间。
+    addedAt: Value(track.addedAt ?? addedAt),
     lastPlayedAt: Value(track.lastPlayedAt),
     playCount: Value(track.playCount),
   );
