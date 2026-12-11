@@ -1,5 +1,6 @@
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show SizedBox;
 import 'package:muse_player/app/app_dependencies.dart';
 import 'package:muse_player/app/muse_app.dart';
 import 'package:muse_player/data/db/database.dart';
