@@ -35,6 +35,7 @@ void main() {
       await db.close();
     }
   });
+
   /// 界面测试跑在模拟时间里，而数据库操作内部会排定时器，
   /// 所以准备数据要放进真实异步区域，否则 await 会一直等下去。
   Future<void> pumpApp(WidgetTester tester, List<Track> tracks) async {
@@ -54,7 +55,12 @@ void main() {
       if (tracks.isNotEmpty) {
         final folder = await deps.library.ensureBuiltInFolder();
         await db.upsertTracks([
-          for (final track in tracks) trackRow(track.copyWith(location: null), folderId: folder.id, addedAt: addedAt),
+          for (final track in tracks)
+            trackRow(
+              track.copyWith(location: null),
+              folderId: folder.id,
+              addedAt: addedAt,
+            ),
         ]);
       }
     });
