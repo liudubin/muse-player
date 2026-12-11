@@ -82,7 +82,6 @@ void main() {
       find.descendant(of: find.byType(QueueSheet), matching: find.text(text));
 
   testWidgets('空曲库：说明三种导入方式，没有迷你播放条', (tester) async {
-    timeout: const Timeout(Duration(seconds: 90)),
     final handle = tester.ensureSemantics();
     await pumpApp(tester, const []);
 
@@ -95,10 +94,9 @@ void main() {
     expect(miniPlayer(), findsNothing);
     await closeApp(tester);
     handle.dispose();
-  });
+  }, timeout: const Timeout(Duration(seconds: 90));
 
   testWidgets('点一首歌开始播放，迷你条出现并能收发播放控制', (tester) async {
-    timeout: const Timeout(Duration(seconds: 90)),
     final handle = tester.ensureSemantics();
     await pumpApp(tester, songs);
 
@@ -124,10 +122,9 @@ void main() {
     expect(find.bySemanticsLabel(RegExp('正在播放：C，歌手丙')), findsOneWidget);
     await closeApp(tester);
     handle.dispose();
-  });
+  }, timeout: const Timeout(Duration(seconds: 90));
 
   testWidgets('迷你条展开成全屏播放页：循环切换、切歌、队列、收起都可用，可点目标有名字、文字对比达标', (tester) async {
-    timeout: const Timeout(Duration(seconds: 90)),
     final handle = tester.ensureSemantics();
     await pumpApp(tester, songs);
 
@@ -175,5 +172,5 @@ void main() {
     await expectLater(tester, meetsGuideline(textContrastGuideline));
     await closeApp(tester);
     handle.dispose();
-  });
+  }, timeout: const Timeout(Duration(seconds: 90));
 }
