@@ -22,14 +22,22 @@ void main() {
     expect(track.displayArtist, '未知艺术家');
     expect(track.isLocal, isTrue);
     expect(
-      const Track(id: TrackId(kind: SourceKind.radio, value: 'x'), title: '  ', location: Uri.parse('https://a/b/c.mp3'))
-          .displayTitle,
+      const Track(
+        id: TrackId(kind: SourceKind.radio, value: 'x'),
+        title: '  ',
+        location: Uri.parse('https://a/b/c.mp3'),
+      ).displayTitle,
       'c',
     );
   });
 
   test('copyWith 只改指定字段，相等性只看标识', () {
-    const track = Track(id: TrackId(kind: SourceKind.local, value: 'a.mp3'), title: 'A', artist: 'X', playCount: 2);
+    const track = Track(
+      id: TrackId(kind: SourceKind.local, value: 'a.mp3'),
+      title: 'A',
+      artist: 'X',
+      playCount: 2,
+    );
     final changed = track.copyWith(title: 'B');
     expect(changed.title, 'B');
     expect(changed.artist, 'X');

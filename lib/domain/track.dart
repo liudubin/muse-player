@@ -33,7 +33,8 @@ class TrackId {
   }
 
   @override
-  bool operator ==(Object other) => other is TrackId && other.kind == kind && other.value == value;
+  bool operator ==(Object other) =>
+      other is TrackId && other.kind == kind && other.value == value;
 
   @override
   int get hashCode => Object.hash(kind, value);
@@ -101,7 +102,10 @@ class Track {
   /// 标题为空时退回到文件名（去掉扩展名）。
   String get displayTitle {
     if (title.trim().isNotEmpty) return title;
-    final name = location?.pathSegments.lastOrNull ?? id.value.split('/').lastOrNull ?? id.value;
+    final name =
+        location?.pathSegments.lastOrNull ??
+        id.value.split('/').lastOrNull ??
+        id.value;
     final dot = name.lastIndexOf('.');
     return dot > 0 ? name.substring(0, dot) : name;
   }

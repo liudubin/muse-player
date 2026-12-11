@@ -9,7 +9,16 @@ export 'tables.dart';
 part 'database.g.dart';
 
 /// 本地数据库。生产环境用 [MuseDatabase.open]，测试里传入内存执行器。
-@DriftDatabase(tables: [Folders, Tracks, Playlists, PlaylistItems, PlayHistory, QueueSnapshots])
+@DriftDatabase(
+  tables: [
+    Folders,
+    Tracks,
+    Playlists,
+    PlaylistItems,
+    PlayHistory,
+    QueueSnapshots,
+  ],
+)
 class MuseDatabase extends _$MuseDatabase {
   MuseDatabase(super.executor);
 
@@ -48,7 +57,9 @@ class MuseDatabase extends _$MuseDatabase {
   }
 
   Future<TrackRow?> trackById(String id) async {
-    return (select(tracks)..where((row) => row.id.equals(id))).getSingleOrNull();
+    return (select(
+      tracks,
+    )..where((row) => row.id.equals(id))).getSingleOrNull();
   }
 
   /// 删除不在 [keepIds] 里的曲目，返回删除的数量。
@@ -71,21 +82,34 @@ class MuseDatabase extends _$MuseDatabase {
         playCount: Value((current?.playCount ?? 0) + 1),
       ),
     );
-    await into(playHistory).insert(PlayHistoryCompanion.insert(trackId: id, playedAt: at));
+    await into(
+      playHistory,
+    ).insert(PlayHistoryCompanion.insert(trackId: id, playedAt: at));
   }
 
   Future<void> saveQueueSnapshot(String payload, DateTime at) async {
     await into(queueSnapshots).insertOnConflictUpdate(
-      QueueSnapshotsCompanion.insert(id: 'default', payload: payload, savedAt: at),
+      QueueSnapshotsCompanion.insert(
+        id: 'default',
+        payload: payload,
+        savedAt: at,
+      ),
     );
   }
 
   Future<String?> loadQueueSnapshot() async {
-    final row = await (select(queueSnapshots)..where((row) => row.id.equals('default'))).getSingleOrNull();
+    final row = await (select(
+      queueSnapshots,
+    )..where((row) => row.id.equals('default'))).getSingleOrNull();
     return row?.payload;
   }
 
-  Future<PlaylistRow> createPlaylist(String id, String name, PlaylistKind kind, DateTime at) async {
+  Future<PlaylistRow> createPlaylist(
+    String id,
+    String name,
+    PlaylistKind kind,
+    DateTime at,
+  ) async {
     await into(playlists).insert(
       PlaylistsCompanion.insert(id: id, name: name, kind: kind, updatedAt: at),
       mode: InsertMode.insertOrIgnore,
@@ -99,20 +123,19 @@ class MuseDatabase extends _$MuseDatabase {
     List<({String? trackId, String? remoteId})> items,
   ) async {
     await transaction(() async {
-      await (delete(playlistItems)..where((row) => row.playlistId.equals(playlistId))).go();
+      await (delete(
+        playlistItems,
+      )..where((row) => row.playlistId.equals(playlistId))).go();
       await batch(
-        (batch) => batch.insertAll(
-          playlistItems,
-          [
-            for (var position = 0; position < items.length; position += 1)
-              PlaylistItemsCompanion.insert(
-                playlistId: playlistId,
-                position: position,
-                trackId: Value(items[position].trackId),
-                remoteId: Value(items[position].remoteId),
-              ),
-          ],
-        ),
+        (batch) => batch.insertAll(playlistItems, [
+          for (var position = 0; position < items.length; position += 1)
+            PlaylistItemsCompanion.insert(
+              playlistId: playlistId,
+              position: position,
+              trackId: Value(items[position].trackId),
+              remoteId: Value(items[position].remoteId),
+            ),
+        ]),
       );
     });
   }
