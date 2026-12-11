@@ -26,6 +26,7 @@ void main() {
   ];
 
   Future<void> pumpApp(WidgetTester tester, List<Track> tracks) async {
+    closed = false;
     db = MuseDatabase(NativeDatabase.memory());
     backend = FakeBackend();
     deps = await AppDependencies.bootstrap(
@@ -52,17 +53,27 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  bool closed = false;
+
   tearDown(() async {
-    await deps.dispose();
-    await backend.close();
-    await db.close();
+    if (!closed) {
+      await deps.dispose();
+      await backend.close();
+      await db.close();
+    }
   });
 
-  /// 卸载界面后多走几帧：数据库的流订阅在取消时会排一个零时长的清理任务，让它跑完再结束测试。
+  /// 卸载界面并关闭依赖后再推进几帧：数据库关闭时会排一个零时长的清理任务，
+  /// 留到测试框架检查时就成了「挂起的定时器」。必须在测试体内做完，不能放进 tearDown。
   Future<void> closeApp(WidgetTester tester) async {
     await tester.pumpWidget(const SizedBox());
     await tester.pump();
+    await deps.dispose();
+    await backend.close();
+    await db.close();
+    closed = true;
     await tester.pump();
+    await tester.pump(const Duration(seconds: 5));
   }
 
   Finder miniPlayer() => find.bySemanticsLabel(RegExp('正在播放：'));
