@@ -26,7 +26,7 @@ void main() {
   test('保存、按添加先后读、更新、删除；行里没有密码列', () async {
     await db.upsertServer(base);
     // 标识与类型不会变，另一台服务器要整个重新构造。
-    const jellyfin = ServerConfig(
+    final jellyfin = ServerConfig(
       id: 'srv-2',
       kind: SourceKind.jellyfin,
       name: '客厅',
