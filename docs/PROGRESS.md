@@ -1,6 +1,6 @@
 # 进度与交接
 
-更新时间：2026-12-11（M1 进行中）
+更新时间：2026-12-11（M1 进行中：数据层、原生桥接、播放核心已完成，下一步接 Riverpod、锁屏控制与界面）
 
 ## 里程碑状态
 
@@ -21,8 +21,8 @@
 M0 的构建链路已打通（2026-12-11）：
 
 - [x] Bootstrap：`flutter create` 生成的 iOS 工程已入库（AppDelegate 是隐式引擎模式并带 SceneDelegate；RunnerTests 用 Swift Testing）。
-- [x] Checks：drift 代码生成与自动格式化（回推 main）、`flutter analyze --fatal-infos`、`flutter test`（5 分钟硬超时，用例打印 ▶/✓ 进度）、覆盖率门槛 80%（排除生成代码）。当前 49 个测试全过，覆盖率 81.8%。
-- [x] iOS：环境探测、模拟器构建 + XCTest、截图证据（推送到 `evidence` 分支）、未签名归档（`flutter build ios --no-codesign` 加 `tool/make_xcarchive.py` 组装，可在 Xcode Organizer 里重签）。
+- [x] Checks：drift 代码生成与自动格式化（回推 main）、`flutter analyze --fatal-infos`、`flutter test`（5 分钟硬超时，用例打印 ▶/✓ 进度）、覆盖率门槛 80%（排除生成代码）。当前 66 个测试全过，手写代码覆盖率 84.4%。
+- [x] iOS：环境探测、模拟器构建 + XCTest、截图证据（推送到 `evidence` 分支）、未签名归档（`flutter build ios --no-codesign` 加 `tool/make_xcarchive.py` 组装，可在 Xcode Organizer 里重签）。五个作业已全绿，原生桥接、隐私清单与 just_audio 都通过了 release 归档构建。
 - [ ] 配好 App Store Connect API Key 后走自动签名并上传 TestFlight（`ios.yml` 已写好，缺三个值）。
 
 M1 已完成的部分（都有单测）：
@@ -35,7 +35,7 @@ M1 已完成（续）：
 
 - 扫描入库 `lib/data/library/`：`scan_planner`（新增、大小或修改时间变化、消失的判定，修改时间精确到秒）、`library_scanner`（解析、封面按曲目标识的摘要落盘、首次入库时间保留）、`library_manager`（内置 Imported 文件夹、用户选的文件夹存 security-scoped bookmark、启动时恢复访问权、失效的文件夹保持不可访问、移除文件夹连带清理、转发「用 Muse 打开」的文件）。
 - 原生桥接 `ios/Runner/MuseNative.swift`：方法通道 `muse/native`（saveBookmark / resolveBookmark / releaseAllBookmarks / takePendingIncomingFiles）与事件通道 `muse/incoming_files`；`SceneDelegate` 截下文件 URL 交给它，其余 URL 才转给 Flutter；`Info.plist` 已加后台音频、文件共享与原地打开、文档类型、本地网络与传输安全；`PrivacyInfo.xcprivacy` 已加。新增的 Swift 与资源都登记进了 `project.pbxproj`。
-- 播放核心 `lib/audio/`：`AudioBackend` 抽象、`PlayerController`（队列、循环、随机以重新下发洗牌后的列表实现、上一首语义、状态快照、冷启动快照编解码）、`JustAudioBackend`（引擎 A）。
+- 播放核心 `lib/audio/`：`AudioBackend` 抽象、`PlayerController`（队列、循环、随机以重新下发洗牌后的列表实现、上一首语义、状态快照、冷启动快照编解码；用假引擎单测），`JustAudioBackend`（引擎 A，已随 release 归档构建验证能编译，实际播放行为要等 TestFlight）。
 
 M1 接下来：
 
