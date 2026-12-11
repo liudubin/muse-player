@@ -10,7 +10,10 @@ Future<T?> showMenuBelow<T>({
   final button = context.findRenderObject() as RenderBox;
   final overlay = Overlay.of(context).context.findRenderObject() as RenderBox;
   final topLeft = button.localToGlobal(Offset.zero, ancestor: overlay);
-  final bottomRight = button.localToGlobal(button.size.bottomRight(Offset.zero), ancestor: overlay);
+  final bottomRight = button.localToGlobal(
+    button.size.bottomRight(Offset.zero),
+    ancestor: overlay,
+  );
   return showMenu<T>(
     context: context,
     position: RelativeRect.fromRect(
