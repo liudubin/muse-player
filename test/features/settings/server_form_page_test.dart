@@ -116,7 +116,8 @@ void main() {
               builder: (context) => TextButton(
                 onPressed: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
-                    builder: (context) => Scaffold(body: ServerFormPage(serverId: serverId)),
+                    builder: (context) =>
+                        Scaffold(body: ServerFormPage(serverId: serverId)),
                   ),
                 ),
                 child: const Text('打开表单'),
@@ -241,7 +242,10 @@ void main() {
     await pumpForm(tester);
     await fill(tester);
     await act(tester, () => tester.tap(saveButton()));
-    final id = (await flush(tester, () => deps.db.watchServers().first)).single.id;
+    final id = (await flush(
+      tester,
+      () => deps.db.watchServers().first,
+    )).single.id;
 
     await pumpForm(tester, serverId: id, fresh: false);
     await settle(tester);
@@ -259,7 +263,10 @@ void main() {
     servers.expectedPassword = 'hunter2';
     await tester.enterText(find.widgetWithText(TextFormField, '名字（可选）'), '客厅');
     await act(tester, () => tester.tap(saveButton()));
-    final updated = (await flush(tester, () => deps.db.watchServers().first)).single;
+    final updated = (await flush(
+      tester,
+      () => deps.db.watchServers().first,
+    )).single;
     expect(updated.name, '客厅');
     expect(await secrets.read(ServerConnector.passwordKey(id)), 'hunter2');
 
@@ -270,7 +277,10 @@ void main() {
     expect(await flush(tester, () => deps.db.watchServers().first), isEmpty);
     expect(await secrets.read(ServerConnector.passwordKey(id)), isNull);
     await act(tester, () => tester.tap(find.text('撤销')));
-    expect((await flush(tester, () => deps.db.watchServers().first)).single.id, id);
+    expect(
+      (await flush(tester, () => deps.db.watchServers().first)).single.id,
+      id,
+    );
     expect(await secrets.read(ServerConnector.passwordKey(id)), 'hunter2');
 
     await closeApp(tester);
@@ -296,7 +306,10 @@ void main() {
     );
 
     await act(tester, () => tester.tap(saveButton()));
-    final saved = (await flush(tester, () => deps.db.watchServers().first)).single;
+    final saved = (await flush(
+      tester,
+      () => deps.db.watchServers().first,
+    )).single;
     expect(saved.kind, SourceKind.jellyfin);
     expect(saved.userId, 'u-1');
 

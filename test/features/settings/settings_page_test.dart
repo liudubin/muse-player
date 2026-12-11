@@ -7,7 +7,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart'
-    show Brightness, ListTile, MaterialApp, Scaffold, Scrollable, Size, SizedBox;
+    show
+        Brightness,
+        ListTile,
+        MaterialApp,
+        Scaffold,
+        Scrollable,
+        Size,
+        SizedBox;
 import 'package:muse_player/app/app_dependencies.dart';
 import 'package:muse_player/app/demo.dart';
 import 'package:muse_player/app/providers.dart';
@@ -139,7 +146,9 @@ void main() {
     expect(saved.kind, SourceKind.subsonic);
 
     // 列表项能点：进入编辑页的那一跳由表单页自己的测试覆盖。
-    final tile = tester.widget<ListTile>(find.widgetWithText(ListTile, '楼上的音乐'));
+    final tile = tester.widget<ListTile>(
+      find.widgetWithText(ListTile, '楼上的音乐'),
+    );
     expect(tile.onTap, isNotNull);
 
     await closeApp(tester);
