@@ -9,6 +9,7 @@ import '../audio/silent_backend.dart';
 import '../data/db/database.dart';
 import '../data/library/library_scanner.dart' show joinPath;
 import '../domain/track.dart';
+import '../platform/native_bridge.dart';
 import '../features/player/queue_page.dart';
 import 'app_dependencies.dart';
 
@@ -87,6 +88,7 @@ Future<AppDependencies> bootstrapDemo({
   required String documentsDirectory,
   DateTime Function()? now,
   bool writeCovers = true,
+  NativeBridge? bridge,
 }) async {
   final coverPaths = <int, String>{};
   if (writeCovers) {
@@ -109,6 +111,7 @@ Future<AppDependencies> bootstrapDemo({
   final db = MuseDatabase(NativeDatabase.memory());
   final deps = await AppDependencies.bootstrap(
     database: db,
+    bridge: bridge,
     backend: SilentBackend(),
     documentsDirectory: documentsDirectory,
     now: now,

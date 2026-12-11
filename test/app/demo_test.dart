@@ -8,6 +8,7 @@ import 'package:muse_player/audio/silent_backend.dart';
 import 'package:muse_player/data/db/database.dart';
 import 'package:muse_player/domain/track.dart';
 
+import '../support/fake_bridge.dart';
 import '../support/tracks.dart';
 
 void main() {
@@ -92,7 +93,7 @@ void main() {
     final directory = Directory.systemTemp.createTempSync('muse-demo-');
     addTearDown(() => directory.deleteSync(recursive: true));
 
-    final deps = await bootstrapDemo(documentsDirectory: directory.path);
+    final deps = await bootstrapDemo(documentsDirectory: directory.path, bridge: FakeBridge());
 
     final rows = await deps.db.allTracks();
     expect(rows, hasLength(7));
