@@ -55,11 +55,11 @@ class PlayerController {
        _random = random ?? Random(),
        _onSnapshot = onSnapshot {
     _subscriptions.addAll([
-      backend.currentIndex.stream.distinct().listen(_onEngineIndexChanged),
-      backend.status.stream.distinct().listen(_onEngineStatus),
-      backend.position.stream.listen((position) => _position = position),
-      backend.playing.stream.distinct().listen(_onPlayingChanged),
-      backend.errors.stream.listen(_errors.add),
+      backend.currentIndex.distinct().listen(_onEngineIndexChanged),
+      backend.status.distinct().listen(_onEngineStatus),
+      backend.position.listen((position) => _position = position),
+      backend.playing.distinct().listen(_onPlayingChanged),
+      backend.errors.listen(_errors.add),
     ]);
   }
 

@@ -31,12 +31,17 @@ M1 已完成的部分（都有单测）：
 - 队列状态机 `lib/audio/play_queue.dart`：顺序、列表循环、单曲循环、随机（当前曲目排首位的洗牌袋）、增删移、上一首语义。
 - 领域实体 `lib/domain/track.dart` 与数据库 `lib/data/db/`（drift：文件夹、曲目、歌单、播放历史、队列快照；生成物由 CI 产出并回推）。
 
+M1 已完成（续）：
+
+- 扫描入库 `lib/data/library/`：`scan_planner`（新增、大小或修改时间变化、消失的判定，修改时间精确到秒）、`library_scanner`（解析、封面按曲目标识的摘要落盘、首次入库时间保留）、`library_manager`（内置 Imported 文件夹、用户选的文件夹存 security-scoped bookmark、启动时恢复访问权、失效的文件夹保持不可访问、移除文件夹连带清理、转发「用 Muse 打开」的文件）。
+- 原生桥接 `ios/Runner/MuseNative.swift`：方法通道 `muse/native`（saveBookmark / resolveBookmark / releaseAllBookmarks / takePendingIncomingFiles）与事件通道 `muse/incoming_files`；`SceneDelegate` 截下文件 URL 交给它，其余 URL 才转给 Flutter；`Info.plist` 已加后台音频、文件共享与原地打开、文档类型、本地网络与传输安全；`PrivacyInfo.xcprivacy` 已加。新增的 Swift 与资源都登记进了 `project.pbxproj`。
+- 播放核心 `lib/audio/`：`AudioBackend` 抽象、`PlayerController`（队列、循环、随机以重新下发洗牌后的列表实现、上一首语义、状态快照、冷启动快照编解码）、`JustAudioBackend`（引擎 A）。
+
 M1 接下来：
 
-1. 本地曲库扫描入库：`scan_planner`（纯逻辑）与 `library_scanner`（解析、封面落盘、增量更新）。
-2. 三种导入入口：文件选择器选文件夹（自写 security-scoped bookmark 桥接）、「用 Muse 打开」、文件 App 共享目录。
-3. 引擎 A（just_audio + audio_service）播放闭环，`Info.plist` 补后台音频等键。
-4. 界面：资料库、迷你条、正在播放（紧凑态展开）；审美闭环按下面的分工。
+1. 用 Riverpod 把曲库管理器、播放控制器、数据库接起来（`lib/app/`），`audio_service` 的 `BaseAudioHandler` 把锁屏与控制中心的操作转到控制器。
+2. 界面：资料库页（歌曲 / 专辑 / 歌手 / 文件夹、添加文件夹、扫描进度）、迷你播放条、正在播放页（紧凑态展开）、队列页。
+3. 每个主要页面走审美闭环：截图由 iOS 流水线推到 `evidence` 分支，数值测量用本机工具，看图判质量交给用户。
 
 ## 需要用户提供
 

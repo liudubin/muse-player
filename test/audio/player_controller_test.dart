@@ -96,6 +96,9 @@ class FakeBackend implements AudioBackend {
   @override
   Stream<PlayerStatus> get status => statusSink.stream;
 
+  @override
+  Future<void> dispose() async {}
+
   Future<void> close() async {
     await indexSink.close();
     await statusSink.close();
