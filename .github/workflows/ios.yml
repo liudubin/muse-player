@@ -136,6 +136,15 @@ jobs:
       - name: Resolve dependencies
         run: flutter pub get
 
+      # 数据库的生成代码平时入库；这里重新生成一次，保证构建用的是与表定义一致的版本。
+      - name: Generate drift code
+        run: |
+          if grep -rl "part '.*\.g\.dart'" lib >/dev/null 2>&1; then
+            dart run build_runner build --delete-conflicting-outputs
+          else
+            echo "没有需要生成的代码。"
+          fi
+
       - name: Build for simulator
         run: flutter build ios --simulator
 
@@ -188,6 +197,15 @@ jobs:
 
       - name: Resolve dependencies
         run: flutter pub get
+
+      # 数据库的生成代码平时入库；这里重新生成一次，保证构建用的是与表定义一致的版本。
+      - name: Generate drift code
+        run: |
+          if grep -rl "part '.*\.g\.dart'" lib >/dev/null 2>&1; then
+            dart run build_runner build --delete-conflicting-outputs
+          else
+            echo "没有需要生成的代码。"
+          fi
 
       - name: Write signing material
         if: steps.signing.outputs.signed == '1'
@@ -304,6 +322,15 @@ jobs:
 
       - name: Resolve dependencies
         run: flutter pub get
+
+      # 数据库的生成代码平时入库；这里重新生成一次，保证构建用的是与表定义一致的版本。
+      - name: Generate drift code
+        run: |
+          if grep -rl "part '.*\.g\.dart'" lib >/dev/null 2>&1; then
+            dart run build_runner build --delete-conflicting-outputs
+          else
+            echo "没有需要生成的代码。"
+          fi
 
       - name: Build for simulator
         run: flutter build ios --simulator

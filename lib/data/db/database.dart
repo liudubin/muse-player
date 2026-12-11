@@ -1,0 +1,186 @@
+import 'package:drift/drift.dart';
+import 'package:drift_flutter/drift_flutter.dart';
+
+import '../../domain/track.dart';
+import 'tables.dart';
+
+export 'tables.dart';
+
+part 'database.g.dart';
+
+/// 本地数据库。生产环境用 [MuseDatabase.open]，测试里传入内存执行器。
+@DriftDatabase(tables: [Folders, Tracks, Playlists, PlaylistItems, PlayHistory, QueueSnapshots])
+class MuseDatabase extends _$MuseDatabase {
+  MuseDatabase(super.executor);
+
+  factory MuseDatabase.open() => MuseDatabase(driftDatabase(name: 'muse'));
+
+  @override
+  int get schemaVersion => 1;
+
+  /// 插入或按主键更新。
+  Future<void> upsertTracks(List<TracksCompanion> rows) async {
+    await batch((batch) => batch.insertAllOnConflictUpdate(tracks, rows));
+  }
+
+  Future<List<TrackRow>> allTracks() async {
+    final query = select(tracks)
+      ..orderBy([
+        (row) => OrderingTerm.asc(row.artist),
+        (row) => OrderingTerm.asc(row.album),
+        (row) => OrderingTerm.asc(row.discNumber),
+        (row) => OrderingTerm.asc(row.trackNumber),
+        (row) => OrderingTerm.asc(row.title),
+      ]);
+    return query.get();
+  }
+
+  Stream<List<TrackRow>> watchTracks() {
+    final query = select(tracks)
+      ..orderBy([
+        (row) => OrderingTerm.asc(row.artist),
+        (row) => OrderingTerm.asc(row.album),
+        (row) => OrderingTerm.asc(row.discNumber),
+        (row) => OrderingTerm.asc(row.trackNumber),
+        (row) => OrderingTerm.asc(row.title),
+      ]);
+    return query.watch();
+  }
+
+  Future<TrackRow?> trackById(String id) async {
+    return (select(tracks)..where((row) => row.id.equals(id))).getSingleOrNull();
+  }
+
+  /// 删除不在 [keepIds] 里的曲目，返回删除的数量。
+  Future<int> removeTracksNotIn(Iterable<String> keepIds) async {
+    final query = delete(tracks)..where((row) => row.id.isNotIn(keepIds));
+    return query.go();
+  }
+
+  Future<int> removeTracksInFolder(int folderId) async {
+    final query = delete(tracks)..where((row) => row.folderId.equals(folderId));
+    return query.go();
+  }
+
+  Future<void> markPlayed(String id, DateTime at) async {
+    final current = await trackById(id);
+    final query = update(tracks)..where((row) => row.id.equals(id));
+    await query.write(
+      TracksCompanion(
+        lastPlayedAt: Value(at),
+        playCount: Value((current?.playCount ?? 0) + 1),
+      ),
+    );
+    await into(playHistory).insert(PlayHistoryCompanion.insert(trackId: id, playedAt: at));
+  }
+
+  Future<void> saveQueueSnapshot(String payload, DateTime at) async {
+    await into(queueSnapshots).insertOnConflictUpdate(
+      QueueSnapshotsCompanion.insert(id: 'default', payload: payload, savedAt: at),
+    );
+  }
+
+  Future<String?> loadQueueSnapshot() async {
+    final row = await (select(queueSnapshots)..where((row) => row.id.equals('default'))).getSingleOrNull();
+    return row?.payload;
+  }
+
+  Future<PlaylistRow> createPlaylist(String id, String name, PlaylistKind kind, DateTime at) async {
+    await into(playlists).insert(
+      PlaylistsCompanion.insert(id: id, name: name, kind: kind, updatedAt: at),
+      mode: InsertMode.insertOrIgnore,
+    );
+    return (select(playlists)..where((row) => row.id.equals(id))).getSingle();
+  }
+
+  /// 用给定的曲目列表整体替换歌单内容。
+  Future<void> replacePlaylistItems(
+    String playlistId,
+    List<({String? trackId, String? remoteId})> items,
+  ) async {
+    await transaction(() async {
+      await (delete(playlistItems)..where((row) => row.playlistId.equals(playlistId))).go();
+      await batch(
+        (batch) => batch.insertAll(
+          playlistItems,
+          [
+            for (var position = 0; position < items.length; position += 1)
+              PlaylistItemsCompanion.insert(
+                playlistId: playlistId,
+                position: position,
+                trackId: Value(items[position].trackId),
+                remoteId: Value(items[position].remoteId),
+              ),
+          ],
+        ),
+      );
+    });
+  }
+
+  Future<List<PlaylistItemRow>> playlistItems(String playlistId) async {
+    final query = select(playlistItems)
+      ..where((row) => row.playlistId.equals(playlistId))
+      ..orderBy([(row) => OrderingTerm.asc(row.position)]);
+    return query.get();
+  }
+}
+
+extension TrackRowMapper on TrackRow {
+  Track toDomain() => Track(
+    id: TrackId(kind: kind, value: path),
+    title: title,
+    artist: artist,
+    album: album,
+    albumArtist: albumArtist,
+    genre: genre,
+    year: year,
+    trackNumber: trackNumber,
+    trackTotal: trackTotal,
+    discNumber: discNumber,
+    discTotal: discTotal,
+    duration: durationMs == null ? null : Duration(milliseconds: durationMs!),
+    sampleRate: sampleRate,
+    channels: channels,
+    bitrate: bitrate,
+    coverPath: coverPath,
+    sizeBytes: sizeBytes,
+    modifiedAt: modifiedAt,
+    addedAt: addedAt,
+    lastPlayedAt: lastPlayedAt,
+    playCount: playCount,
+  );
+}
+
+/// 把领域曲目写成数据库行；本地曲目的位置就是 [TrackId.value]。
+TracksCompanion trackRow(
+  Track track, {
+  int? folderId,
+  required DateTime addedAt,
+}) {
+  return TracksCompanion(
+    id: Value(track.id.key),
+    kind: Value(track.id.kind),
+    path: Value(track.id.value),
+    folderId: Value(folderId),
+    title: Value(track.title),
+    artist: Value(track.artist),
+    album: Value(track.album),
+    albumArtist: Value(track.albumArtist),
+    genre: Value(track.genre),
+    year: Value(track.year),
+    trackNumber: Value(track.trackNumber),
+    trackTotal: Value(track.trackTotal),
+    discNumber: Value(track.discNumber),
+    discTotal: Value(track.discTotal),
+    durationMs: Value(track.duration?.inMilliseconds),
+    sampleRate: Value(track.sampleRate),
+    channels: Value(track.channels),
+    bitrate: Value(track.bitrate),
+    coverPath: Value(track.coverPath),
+    sizeBytes: Value(track.sizeBytes),
+    modifiedAt: Value(track.modifiedAt),
+    addedAt: Value(addedAt),
+    lastPlayedAt: Value(track.lastPlayedAt),
+    playCount: Value(track.playCount),
+  );
+}

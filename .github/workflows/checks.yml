@@ -1,4 +1,4 @@
-# 静态检查：格式、analyze、单测与覆盖率门槛、代码生成一致性。全部跑在 ubuntu（免费分钟）。
+# 静态检查：代码生成、格式（自动修复并回推）、analyze、单测与覆盖率门槛。全部跑在 ubuntu（免费分钟）。
 name: Checks
 
 on:
@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   static:
-    name: Format, analyze, test
+    name: Analyze, test
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -30,6 +30,12 @@ jobs:
           flutter-version: 3.50.3
           cache: true
 
+      # 单测里的内存数据库需要系统的 sqlite3。
+      - name: Install SQLite for tests
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libsqlite3-dev
+
       - name: Resolve dependencies
         run: flutter pub get
 
@@ -40,28 +46,35 @@ jobs:
           "$RUNNER_TEMP/venv/bin/pip" install --quiet mutagen
           "$RUNNER_TEMP/venv/bin/python" tool/make_fixtures.py --verify
 
-      # 开发机没有 Dart SDK，格式差异由 CI 自动修复并回推，不阻塞流水线。
-      - name: Format
-        run: dart format .
+      # 开发机没有 Dart SDK：drift 生成物与格式差异都由这里补齐并回推，不阻塞流水线。
+      - name: Generate code and format
+        run: |
+          if grep -rl "part '.*\.g\.dart'" lib >/dev/null 2>&1; then
+            dart run build_runner build --delete-conflicting-outputs
+          else
+            echo "没有需要生成的代码。"
+          fi
+          dart format .
 
-      - name: Push formatting fixes
+      - name: Push generated and formatted files
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
-          if git diff --quiet; then
-            echo "格式无变化。"
+          if git diff --quiet && git diff --cached --quiet && [ -z "$(git ls-files --others --exclude-standard)" ]; then
+            echo "生成结果与格式都没有变化。"
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -am "style: dart format"
+          git add -A
+          git commit -m "chore: generate drift code and format"
           for attempt in 1 2 3; do
             if git pull --rebase origin main && git push origin HEAD:main; then
-              echo "::notice::已自动格式化并回推，请基于最新 main 继续。"
+              echo "::notice::已生成代码并格式化后回推，请基于最新 main 继续。"
               exit 0
             fi
             sleep 5
           done
-          echo "::error::格式化结果回推失败，请在本地运行 dart format 后推送。"
+          echo "::error::生成结果回推失败，请在本地运行 build_runner 与 dart format 后推送。"
           exit 1
 
       - name: Analyze
@@ -83,11 +96,6 @@ jobs:
           python3 tool/coverage_gate.py coverage/lcov.info \
             --prefix lib/domain --prefix lib/data --prefix lib/audio \
             --min 80 --summary "$GITHUB_STEP_SUMMARY"
-
-      # drift / pigeon 的重生成与「无 diff」校验放在脚本里，引入代码生成时再添加该脚本。
-      - name: Code generation is in sync
-        if: hashFiles('tool/gen_check.sh') != ''
-        run: tool/gen_check.sh
 
       - uses: actions/upload-artifact@v7
         if: always()
