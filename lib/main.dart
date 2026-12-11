@@ -1,21 +1,10 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 
-void main() {
-  runApp(const MuseApp());
-}
+import 'app/app_dependencies.dart';
+import 'app/muse_app.dart';
 
-/// 应用根组件。
-///
-/// M0 只提供占位首页，用于打通 CI 与 TestFlight；M1 起接入路由、主题与播放器。
-class MuseApp extends StatelessWidget {
-  const MuseApp({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Muse',
-      theme: ThemeData(colorSchemeSeed: const Color(0xFFF2A33A)),
-      home: const Scaffold(body: Center(child: Text('Muse'))),
-    );
-  }
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final deps = await AppDependencies.bootstrap();
+  runApp(MuseApp(deps: deps));
 }

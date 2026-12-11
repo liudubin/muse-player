@@ -82,7 +82,12 @@ class PlayerController {
   bool _applying = false;
   Duration _position = Duration.zero;
 
-  Stream<PlayerSnapshot> get snapshots => _snapshots.stream;
+  /// 状态流：每个订阅者先拿到当前快照，之后跟着变化。
+  late final Stream<PlayerSnapshot> snapshots = Stream<PlayerSnapshot>.multi((multi) {
+    multi.add(snapshot);
+    final subscription = _snapshots.stream.listen(multi.addSync);
+    multi.onCancel = subscription.cancel;
+  });
   Stream<Object> get errors => _errors.stream;
   PlayQueue get queue => _queue;
   Duration get position => _position;

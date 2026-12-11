@@ -1,0 +1,387 @@
+import 'dart:io';
+
+import 'package:material_ui/material_ui.dart';
+import 'package:palette_generator/palette_generator.dart';
+
+import '../../app/theme.dart';
+import '../../audio/play_queue.dart';
+import '../../audio/player_controller.dart';
+import '../../domain/track.dart';
+import '../../widgets/cover_art.dart';
+import '../../widgets/tap_icon.dart';
+import 'queue_page.dart';
+
+String coverHeroTag(Track track) => 'cover:${track.id.key}';
+
+/// 全屏正在播放页：迷你条里的小封面在这里原地长大。
+class NowPlayingPage extends StatefulWidget {
+  const NowPlayingPage({super.key, required this.controller, required this.snapshot});
+
+  final PlayerController controller;
+  final PlayerSnapshot snapshot;
+
+  @override
+  State<NowPlayingPage> createState() => _NowPlayingPageState();
+}
+
+class _NowPlayingPageState extends State<NowPlayingPage> {
+  Color? _ambient;
+  Track? _ambientFor;
+
+  @override
+  void didUpdateWidget(NowPlayingPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _updateAmbient();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _updateAmbient();
+  }
+
+  /// 背景取封面主色：深色模式压暗，浅色模式提亮，并限制饱和度，保证文字始终读得清。
+  void _updateAmbient() {
+    final track = widget.snapshot.current;
+    if (identical(track, _ambientFor)) {
+      return;
+    }
+    _ambientFor = track;
+    final coverPath = track?.coverPath;
+    if (track == null || coverPath == null || !File(coverPath).existsSync()) {
+      setState(() => _ambient = null);
+      return;
+    }
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    PaletteGenerator.fromImageProvider(
+      FileImage(File(coverPath)),
+      size: const Size(48, 48),
+      maximumColorCount: 8,
+    ).then((palette) {
+      if (!mounted || !identical(track, widget.snapshot.current)) {
+        return;
+      }
+      final color = palette.dominantColor ?? palette.mutedColor;
+      setState(() => _ambient = color == null ? null : _ambientFrom(color.color, dark));
+    }).catchError((Object error) {
+      if (mounted) {
+        setState(() => _ambient = null);
+      }
+    });
+  }
+
+  static Color _ambientFrom(Color source, bool dark) {
+    final hsl = HSLColor.fromColor(source);
+    final saturation = hsl.saturation.clamp(0.0, dark ? 0.45 : 0.35);
+    final lightness = dark ? 0.18 : 0.92;
+    return HSLColor.fromAHSL(1, hsl.hue, saturation, lightness).toColor();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    final snapshot = widget.snapshot;
+    final track = snapshot.current;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final background = _ambient ?? scheme.surface;
+
+    return Scaffold(
+      backgroundColor: background,
+      body: SafeArea(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final width = constraints.maxWidth;
+            final contentWidth = width > 720 ? 560.0 : width - 48.0;
+            final coverSize = contentWidth.clamp(0.0, 420.0);
+            return AnimatedContainer(
+              duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 380),
+              curve: Curves.easeOutCubic,
+              color: background,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  _TopBar(
+                    onCollapse: () => Navigator.of(context).maybePop(),
+                    onOpenQueue: () => showQueuePage(context, widget.controller, widget.snapshot),
+                  ),
+                  Expanded(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+                      child: Center(
+                        child: SizedBox(
+                          width: contentWidth,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Center(
+                                child: track == null
+                                    ? const SizedBox.shrink()
+                                    : CoverArt(
+                                        track: track,
+                                        size: coverSize,
+                                        borderRadius: 12,
+                                        elevation: 6,
+                                        heroTag: coverHeroTag(track),
+                                      ),
+                              ),
+                              const SizedBox(height: 32),
+                              _FadeIn(
+                                reduceMotion: reduceMotion,
+                                delay: const Duration(milliseconds: 120),
+                                child: Text(
+                                  track?.displayTitle ?? '还没有在播的歌',
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: textTheme.headlineSmall?.copyWith(
+                                    fontWeight: FontWeight.w600,
+                                    height: 1.25,
+                                    color: scheme.onSurface,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              _FadeIn(
+                                reduceMotion: reduceMotion,
+                                delay: const Duration(milliseconds: 160),
+                                child: Text(
+                                  track?.displayArtist ?? '去资料库挑一首',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: textTheme.bodyLarge?.copyWith(color: _secondary(context)),
+                                ),
+                              ),
+                              const SizedBox(height: 28),
+                              _Progress(controller: widget.controller, snapshot: snapshot),
+                              const SizedBox(height: 8),
+                              _TransportRow(controller: widget.controller, snapshot: snapshot),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+Color _secondary(BuildContext context) {
+  return Theme.of(context).brightness == Brightness.dark ? const Color(0xFFA89F91) : const Color(0xFF6B6257);
+}
+
+class _TopBar extends StatelessWidget {
+  const _TopBar({required this.onCollapse, required this.onOpenQueue});
+
+  final VoidCallback onCollapse;
+  final VoidCallback onOpenQueue;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      child: Row(
+        children: [
+          TapIcon(icon: Icons.keyboard_arrow_down, label: '收起播放页', size: 28, onPressed: onCollapse),
+          Expanded(
+            child: Text(
+              '正在播放',
+              textAlign: TextAlign.center,
+              style: textTheme.labelLarge?.copyWith(letterSpacing: 0.4, color: _secondary(context)),
+            ),
+          ),
+          TapIcon(icon: Icons.queue_music, label: '打开播放队列', onPressed: onOpenQueue),
+        ],
+      ),
+    );
+  }
+}
+
+/// 新出现的控件淡入，封面放大到位后再出现。
+class _FadeIn extends StatefulWidget {
+  const _FadeIn({required this.child, required this.reduceMotion, this.delay = Duration.zero});
+
+  final Widget child;
+  final bool reduceMotion;
+  final Duration delay;
+
+  @override
+  State<_FadeIn> createState() => _FadeInState();
+}
+
+class _FadeInState extends State<_FadeIn> {
+  double _opacity = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.reduceMotion) {
+      _opacity = 1;
+    } else {
+      Future<void>.delayed(widget.delay, () {
+        if (mounted) {
+          setState(() => _opacity = 1);
+        }
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedOpacity(
+      opacity: _opacity,
+      duration: widget.reduceMotion ? Duration.zero : const Duration(milliseconds: 260),
+      curve: Curves.easeOutCubic,
+      child: widget.child,
+    );
+  }
+}
+
+class _Progress extends StatefulWidget {
+  const _Progress({required this.controller, required this.snapshot});
+
+  final PlayerController controller;
+  final PlayerSnapshot snapshot;
+
+  @override
+  State<_Progress> createState() => _ProgressState();
+}
+
+class _ProgressState extends State<_Progress> {
+  double? _dragging;
+
+  @override
+  Widget build(BuildContext context) {
+    final duration = widget.snapshot.current?.duration;
+    final total = duration?.inMilliseconds.toDouble() ?? 0;
+    final position = (_dragging ?? widget.snapshot.position.inMilliseconds.toDouble()).clamp(0.0, total <= 0 ? 0.0 : total);
+    final canSeek = total > 0 && widget.snapshot.current != null;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          height: 28,
+          child: Slider(
+            value: position,
+            max: total <= 0 ? 1 : total,
+            onChanged: canSeek
+                ? (value) => setState(() => _dragging = value)
+                : null,
+            onChangeEnd: canSeek
+                ? (value) {
+                    widget.controller.seek(Duration(milliseconds: value.round()));
+                    setState(() => _dragging = null);
+                  }
+                : null,
+            semanticFormatterCallback: canSeek
+                ? (value) => '播放进度 ${_format(Duration(milliseconds: value.round()))}，共 ${_format(duration!)}'
+                : null,
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(_format(Duration(milliseconds: position.round())), style: timeCodeStyle(context)),
+              Text(duration == null ? '--:--' : _format(duration), style: timeCodeStyle(context)),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+String _format(Duration duration) {
+  final minutes = duration.inMinutes;
+  final seconds = duration.inSeconds.remainder(60).toString().padLeft(2, '0');
+  return '$minutes:$seconds';
+}
+
+class _TransportRow extends StatelessWidget {
+  const _TransportRow({required this.controller, required this.snapshot});
+
+  final PlayerController controller;
+  final PlayerSnapshot snapshot;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final hasTrack = snapshot.current != null;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final playing = snapshot.playing && !snapshot.isStoppedAtEnd;
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        TapIcon(
+          icon: Icons.shuffle,
+          label: snapshot.shuffle ? '关闭随机播放' : '随机播放',
+          active: snapshot.shuffle,
+          onPressed: hasTrack ? () => controller.setShuffle(!snapshot.shuffle) : null,
+        ),
+        TapIcon(icon: Icons.skip_previous, label: '上一首', size: 34, onPressed: hasTrack ? controller.previous : null),
+        // 播放键是这一页唯一有实心底的控件。
+        Semantics(
+          button: true,
+          label: playing ? '暂停' : '播放',
+          onTap: hasTrack ? controller.toggle : null,
+          excludeSemantics: true,
+          child: TapScale(
+            reduceMotion: reduceMotion,
+            child: Material(
+              color: scheme.primary,
+              shape: const CircleBorder(),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: hasTrack ? controller.toggle : null,
+                child: SizedBox(
+                  width: 72,
+                  height: 72,
+                  child: Icon(
+                    playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                    size: 40,
+                    color: scheme.onPrimary,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        TapIcon(icon: Icons.skip_next, label: '下一首', size: 34, onPressed: hasTrack ? controller.next : null),
+        TapIcon(
+          icon: switch (snapshot.repeat) {
+            RepeatMode.off => Icons.repeat,
+            RepeatMode.all => Icons.repeat,
+            RepeatMode.one => Icons.repeat_one,
+          },
+          label: switch (snapshot.repeat) {
+            RepeatMode.off => '列表循环',
+            RepeatMode.all => '单曲循环',
+            RepeatMode.one => '关闭循环',
+          },
+          active: snapshot.repeat != RepeatMode.off,
+          onPressed: hasTrack ? () => controller.setRepeat(_nextRepeat(snapshot.repeat)) : null,
+        ),
+      ],
+    );
+  }
+}
+
+RepeatMode _nextRepeat(RepeatMode mode) {
+  switch (mode) {
+    case RepeatMode.off:
+      return RepeatMode.all;
+    case RepeatMode.all:
+      return RepeatMode.one;
+    case RepeatMode.one:
+      return RepeatMode.off;
+  }
+}

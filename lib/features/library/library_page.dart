@@ -1,0 +1,297 @@
+import 'package:file_picker/file_picker.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../audio/player_controller.dart';
+import '../../data/library/library_manager.dart';
+import '../../domain/track.dart';
+import '../../widgets/cover_art.dart';
+import '../../widgets/tap_icon.dart';
+import '../../app/providers.dart';
+
+enum _LibraryMenu { addFolder, scan, manageFolders }
+
+/// 资料库：所有歌曲按歌手、专辑、音轨号排列；添加文件夹、重新扫描、管理文件夹都在右上角。
+class LibraryPage extends ConsumerStatefulWidget {
+  const LibraryPage({super.key});
+
+  @override
+  ConsumerState<LibraryPage> createState() => _LibraryPageState();
+}
+
+class _LibraryPageState extends ConsumerState<LibraryPage> {
+  @override
+  Widget build(BuildContext context) {
+    // 操作结果用提示条说一声，成功和失败都只出现一次。
+    ref.listen<LibraryActionState>(libraryActionProvider, (previous, next) {
+      final message = next.message;
+      if (message != null && message != previous?.message) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(message)));
+      }
+    });
+    final action = ref.watch(libraryActionProvider);
+    final tracks = ref.watch(tracksProvider);
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('资料库'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.folder_open),
+            tooltip: '管理文件夹',
+            onPressed: action.busy ? null : () => _manageFolders(context),
+          ),
+          PopupMenuButton<_LibraryMenu>(
+            tooltip: '更多操作',
+            onSelected: (item) {
+              switch (item) {
+                case _LibraryMenu.addFolder:
+                  _addFolder();
+                case _LibraryMenu.scan:
+                  ref.read(libraryActionProvider.notifier).scanAll();
+                case _LibraryMenu.manageFolders:
+                  _manageFolders(context);
+              }
+            },
+            itemBuilder: (context) => const [
+              PopupMenuItem(value: _LibraryMenu.addFolder, child: Text('添加文件夹')),
+              PopupMenuItem(value: _LibraryMenu.scan, child: Text('重新扫描曲库')),
+              PopupMenuItem(value: _LibraryMenu.manageFolders, child: Text('管理文件夹')),
+            ],
+          ),
+        ],
+      ),
+      body: Column(
+        children: [
+          if (action.busy) const LinearProgressIndicator(minHeight: 3),
+          Expanded(
+            child: tracks.when(
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (error, stackTrace) => Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Text('曲库读取失败：$error', textAlign: TextAlign.center),
+                ),
+              ),
+              data: (tracks) {
+                if (tracks.isEmpty) {
+                  return _EmptyLibrary(
+                    busy: action.busy,
+                    onAddFolder: _addFolder,
+                    onScan: () => ref.read(libraryActionProvider.notifier).scanAll(),
+                  );
+                }
+                return ListView.separated(
+                  itemCount: tracks.length,
+                  separatorBuilder: (context, index) => const Divider(height: 1, indent: 76),
+                  itemBuilder: (context, index) => _TrackTile(
+                    track: tracks[index],
+                    onPlay: () => _play(tracks, index),
+                    onPlayNext: () => ref.read(depsProvider).player.playNext(tracks[index]),
+                    onAddToQueue: () => ref.read(depsProvider).player.addToQueue(tracks[index]),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _play(List<Track> tracks, int index) {
+    ref.read(depsProvider).player.setTracks(tracks, startIndex: index);
+  }
+
+  Future<void> _addFolder() async {
+    final picked = await FilePicker.pickDirectory();
+    if (picked == null || !mounted) {
+      return;
+    }
+    ref.read(libraryActionProvider.notifier).addFolder(picked.toFilePath());
+  }
+
+  Future<void> _manageFolders(BuildContext context) {
+    return showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) => const _FolderSheet(),
+    );
+  }
+}
+
+class _TrackTile extends StatelessWidget {
+  const _TrackTile({required this.track, required this.onPlay, required this.onPlayNext, required this.onAddToQueue});
+
+  final Track track;
+  final VoidCallback onPlay;
+  final VoidCallback onPlayNext;
+  final VoidCallback onAddToQueue;
+
+  @override
+  Widget build(BuildContext context) {
+    final secondary = Theme.of(context).brightness == Brightness.dark ? const Color(0xFFA89F91) : const Color(0xFF6B6257);
+    final subtitle = [track.displayArtist, if (track.album != null) track.album!].join(' · ');
+    return ListTile(
+      contentPadding: const EdgeInsets.only(left: 16, right: 4),
+      leading: CoverArt(track: track, size: 44, borderRadius: 6),
+      title: Text(track.displayTitle, maxLines: 1, overflow: TextOverflow.ellipsis),
+      subtitle: Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (track.duration != null) Text(_format(track.duration!), style: TextStyle(fontSize: 12, color: secondary)),
+          PopupMenuButton<String>(
+            tooltip: '更多操作',
+            icon: const Icon(Icons.more_horiz),
+            onSelected: (item) {
+              switch (item) {
+                case 'next':
+                  onPlayNext();
+                case 'queue':
+                  onAddToQueue();
+              }
+            },
+            itemBuilder: (context) => const [
+              PopupMenuItem(value: 'next', child: Text('下一首播放')),
+              PopupMenuItem(value: 'queue', child: Text('加入队列')),
+            ],
+          ),
+        ],
+      ),
+      onTap: onPlay,
+    );
+  }
+}
+
+String _format(Duration duration) {
+  return '${duration.inMinutes}:${duration.inSeconds.remainder(60).toString().padLeft(2, '0')}';
+}
+
+class _EmptyLibrary extends StatelessWidget {
+  const _EmptyLibrary({required this.busy, required this.onAddFolder, required this.onScan});
+
+  final bool busy;
+  final VoidCallback onAddFolder;
+  final VoidCallback onScan;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('还没有歌曲', style: textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w600)),
+            const SizedBox(height: 12),
+            Text(
+              '三种方式把歌放进 Muse：\n'
+              '1. 添加一个文件夹，Muse 会整理里面的歌。\n'
+              '2. 在「文件」App 里把歌放进 Muse 的 Imported 文件夹。\n'
+              '3. 在其它 App 里选中歌曲，选「用 Muse 打开」。',
+              style: textTheme.bodyMedium?.copyWith(height: 1.7),
+            ),
+            const SizedBox(height: 24),
+            FilledButton.icon(
+              onPressed: busy ? null : onAddFolder,
+              icon: const Icon(Icons.create_new_folder_outlined),
+              label: const Text('添加文件夹'),
+            ),
+            TextButton(onPressed: busy ? null : onScan, child: const Text('我已经放好歌了，重新扫描')),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// 文件夹管理：列出已登记的文件夹，不可访问的提示重新选择，可移除。
+class _FolderSheet extends ConsumerWidget {
+  const _FolderSheet();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final folders = ref.watch(foldersProvider);
+    final action = ref.watch(libraryActionProvider);
+    final textTheme = Theme.of(context).textTheme;
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(child: Text('文件夹', style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600))),
+                TextButton.icon(
+                  onPressed: action.busy
+                      ? null
+                      : () async {
+                          final picked = await FilePicker.pickDirectory();
+                          if (picked != null && ref.context.mounted) {
+                            ref.read(libraryActionProvider.notifier).addFolder(picked.toFilePath());
+                          }
+                        },
+                  icon: const Icon(Icons.add),
+                  label: const Text('添加'),
+                ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            folders.when(
+              loading: () => const Padding(padding: EdgeInsets.all(16), child: CircularProgressIndicator()),
+              error: (error, stackTrace) => Text('读取失败：$error'),
+              data: (folders) => Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (final folder in folders)
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(folder.rootPath == null ? Icons.folder_off_outlined : Icons.folder_outlined),
+                      title: Text(folder.displayName),
+                      subtitle: Text(
+                        folder.isBuiltIn
+                            ? '「用 Muse 打开」和手动放进来的歌都在这里'
+                            : (folder.rootPath == null ? '访问不了这个文件夹了，请移除后重新添加' : '上次整理：${_when(folder.lastScanAt)}'),
+                      ),
+                      trailing: folder.isBuiltIn
+                          ? null
+                          : IconButton(
+                              icon: const Icon(Icons.delete_outline),
+                              tooltip: '移除文件夹「${folder.displayName}」',
+                              onPressed: action.busy ? null : () => ref.read(libraryActionProvider.notifier).removeFolder(folder.id),
+                            ),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+String _when(DateTime? time) {
+  if (time == null) {
+    return '还没整理过';
+  }
+  final now = DateTime.now();
+  final difference = now.difference(time);
+  if (difference.inMinutes < 1) {
+    return '刚刚';
+  }
+  if (difference.inHours < 1) {
+    return '${difference.inMinutes} 分钟前';
+  }
+  if (difference.inDays < 1) {
+    return '${difference.inHours} 小时前';
+  }
+  return '${time.year}-${time.month.toString().padLeft(2, '0')}-${time.day.toString().padLeft(2, '0')}';
+}

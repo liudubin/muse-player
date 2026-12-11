@@ -1,9 +1,148 @@
+import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:muse_player/main.dart';
+import 'package:muse_player/app/app_dependencies.dart';
+import 'package:muse_player/app/muse_app.dart';
+import 'package:muse_player/data/db/database.dart';
+import 'package:muse_player/domain/track.dart';
+import 'package:muse_player/features/player/queue_page.dart';
 
+import 'support/fake_backend.dart';
+import 'support/fake_bridge.dart';
+import 'support/fake_folder_reader.dart';
+import 'support/tracks.dart';
+
+/// 用内存数据库与假引擎把整个应用跑起来：资料库 → 点歌 → 迷你条 → 全屏播放页 → 队列。
 void main() {
-  testWidgets('应用启动后显示占位标题', (tester) async {
-    await tester.pumpWidget(const MuseApp());
-    expect(find.text('Muse'), findsOneWidget);
+  late AppDependencies deps;
+  late FakeBackend backend;
+  late MuseDatabase db;
+  final addedAt = DateTime(2026, 5, 1);
+
+  final songs = [
+    local('a').copyWith(artist: '歌手甲', album: '专辑一'),
+    local('b').copyWith(artist: '歌手乙', album: '专辑二'),
+    local('c').copyWith(artist: '歌手丙', album: '专辑三'),
+  ];
+
+  Future<void> pumpApp(List<Track> tracks) async {
+    db = MuseDatabase(NativeDatabase.memory());
+    backend = FakeBackend();
+    deps = await AppDependencies.bootstrap(
+      database: db,
+      bridge: FakeBridge(),
+      reader: FakeFolderReader(),
+      backend: backend,
+      documentsDirectory: '/documents',
+      now: () => addedAt,
+      initializeAudioService: false,
+    );
+    if (tracks.isNotEmpty) {
+      final folder = await deps.library.ensureBuiltInFolder();
+      await db.upsertTracks([
+        for (final track in tracks) trackRow(track.copyWith(location: null), folderId: folder.id, addedAt: addedAt),
+      ]);
+    }
+    await tester.pumpWidget(MuseApp(deps: deps));
+    await tester.pumpAndSettle();
+  }
+
+  tearDown(() async {
+    await deps.dispose();
+    await backend.close();
+    await db.close();
+  });
+
+  Finder miniPlayer() => find.bySemanticsLabel(RegExp('正在播放：'));
+
+  Finder inQueue(String text) => find.descendant(of: find.byType(QueueSheet), matching: find.text(text));
+
+  testWidgets('空曲库：说明三种导入方式，没有迷你播放条', (tester) async {
+    final handle = tester.ensureSemantics();
+    await pumpApp(const []);
+
+    expect(find.text('资料库'), findsWidgets);
+    expect(find.text('还没有歌曲'), findsOneWidget);
+    expect(find.text('添加文件夹'), findsOneWidget);
+    expect(find.text('歌单'), findsOneWidget);
+    expect(find.text('设置'), findsOneWidget);
+    expect(find.text('正在播放'), findsNothing);
+    expect(miniPlayer(), findsNothing);
+    handle.dispose();
+  });
+
+  testWidgets('点一首歌开始播放，迷你条出现并能收发播放控制', (tester) async {
+    final handle = tester.ensureSemantics();
+    await pumpApp(songs);
+
+    expect(find.text('A'), findsOneWidget);
+    expect(find.text('歌手乙 · 专辑二'), findsOneWidget);
+
+    await tester.tap(find.text('B'));
+    await tester.pumpAndSettle();
+
+    expect(backend.index, 1);
+    expect(backend.isPlaying, isTrue);
+    expect(miniPlayer(), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('正在播放：B，歌手乙')), findsOneWidget);
+
+    await tester.tap(find.byTooltip('暂停'));
+    await tester.pumpAndSettle();
+    expect(backend.isPlaying, isFalse);
+    expect(find.byTooltip('播放'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('下一首'));
+    await tester.pumpAndSettle();
+    expect(backend.index, 2);
+    expect(find.bySemanticsLabel(RegExp('正在播放：C，歌手丙')), findsOneWidget);
+    handle.dispose();
+  });
+
+  testWidgets('迷你条展开成全屏播放页：循环切换、切歌、队列、收起都可用，可点目标有名字、文字对比达标', (tester) async {
+    final handle = tester.ensureSemantics();
+    await pumpApp(songs);
+
+    await tester.tap(find.text('A'));
+    await tester.pumpAndSettle();
+    await tester.tap(miniPlayer());
+    await tester.pumpAndSettle();
+
+    expect(find.text('正在播放'), findsOneWidget);
+    expect(find.byTooltip('收起播放页'), findsOneWidget);
+    expect(find.byTooltip('上一首'), findsOneWidget);
+    expect(find.byTooltip('下一首'), findsOneWidget);
+    expect(find.byTooltip('随机播放'), findsOneWidget);
+    expect(find.byTooltip('列表循环'), findsOneWidget);
+    expect(find.byTooltip('暂停'), findsOneWidget);
+
+    // 关闭循环 → 列表循环 → 单曲循环 → 关闭循环，点一次换一种。
+    await tester.tap(find.byTooltip('列表循环'));
+    await tester.pumpAndSettle();
+    expect(deps.player.snapshot.repeat.name, 'all');
+    expect(find.byTooltip('单曲循环'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('下一首'));
+    await tester.pumpAndSettle();
+    expect(deps.player.snapshot.current?.title, 'B');
+
+    await tester.tap(find.byTooltip('打开播放队列'));
+    await tester.pumpAndSettle();
+    expect(find.text('接下来播放'), findsOneWidget);
+    expect(inQueue('C'), findsOneWidget);
+    expect(find.byTooltip('从队列移除'), findsNWidgets(3));
+
+    await tester.tap(inQueue('C'));
+    await tester.pumpAndSettle();
+    expect(deps.player.snapshot.current?.title, 'C');
+    expect(find.text('接下来播放'), findsNothing);
+
+    await tester.tap(find.byTooltip('收起播放页'));
+    await tester.pumpAndSettle();
+    expect(find.text('正在播放'), findsNothing);
+    expect(find.bySemanticsLabel(RegExp('正在播放：C，歌手丙')), findsOneWidget);
+
+    // 可点击目标都有可读的名字，文字对比度达标。
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(textContrastGuideline));
+    handle.dispose();
   });
 }
