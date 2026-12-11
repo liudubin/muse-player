@@ -1,0 +1,53 @@
+# Flutter / Dart
+.dart_tool/
+.packages
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+*.code-workspace
+.run/
+
+# macOS
+.DS_Store
+
+# iOS / Xcode（由 Flutter 工具或 Xcode 生成）
+**/Pods/
+**/.symlinks/
+**/Flutter/App.framework
+**/Flutter/Flutter.framework
+**/Flutter/Generated.xcconfig
+**/Flutter/flutter_export_environment.sh
+**/Flutter/ephemeral/
+**/Flutter/.last_build_id
+xcuserdata/
+*.xcuserstate
+DerivedData/
+*.xcarchive/
+*.ipa
+*.dSYM
+*.dSYM.zip
+
+# 覆盖率
+coverage/
+
+# 密钥与签名材料（永不入库）
+*.p8
+*.p12
+*.jks
+*.keystore
+*.mobileprovision
+*.cer
+*.certSigningRequest
+.env
+.env.*
+!.env.example
+
+# 本地产物
+*.log
