@@ -20,23 +20,28 @@
 
 - [x] 建仓库与骨架文件
 - [ ] Bootstrap 工作流跑通，iOS 工程文件入库
-- [ ] Checks 工作流（格式 / analyze / 单测）
-- [ ] iOS 工作流（未签名构建 + XCTest + 模拟器截图 + ci-environment.md）
+- [ ] Checks 工作流（格式 / analyze / 单测 / 覆盖率门槛）
+- [ ] iOS 工作流（环境探测 + 模拟器构建与 XCTest + 未签名归档 + 截图证据）
 - [ ] 自动签名与 TestFlight 0.0.1
+
+三条工作流（`bootstrap.yml`、`checks.yml`、`ios.yml`）与 `tool/` 下三个辅助脚本已写好并通过本地校验（YAML 结构、needs 引用、shell 语法、脚本行为），只差推送到仓库。
 
 ## 当前阻塞
 
-`.github/workflows/*.yml` 的写入需要带 `workflow` 权限的凭据，当前 GitHub 集成凭据缺少该权限（GitHub 返回 `insufficient scopes`）。解决：提供一个带 `workflow` 权限的 PAT，由本机 git 推送工作流文件。
+`.github/workflows/*.yml` 的写入需要带 `workflow` 权限的凭据：当前 GitHub 集成凭据可写普通文件，但推送工作流文件时 GitHub 返回 `insufficient scopes`。解决：带 `workflow` 权限的 PAT，或给当前 GitHub 连接补上 workflow 权限。
 
 ## 待用户提供
 
-1. PAT（classic 勾选 `repo` + `workflow`；或 fine-grained：仓库 `liudubin/muse-player` 的 Contents: Read and write、Workflows: Read and write、Actions: Read）。
+1. 带 workflow 权限的凭据（二选一）：
+   - PAT：classic 勾选 `repo` + `workflow`；或 fine-grained，仓库 `liudubin/muse-player` 的 Contents: Read and write、Workflows: Read and write、Actions: Read。
+   - 给当前 GitHub 连接补 `workflow` 权限。
 2. App Store Connect：新建 App 记录（Bundle ID `com.liudubin.museplayer`，显示名「Muse」）→ 生成 Admin 角色 API Key → 在仓库 Settings → Secrets and variables → Actions 添加：
    - Secret `APPSTORE_API_PRIVATE_KEY`（.p8 文件内容）
    - Variable `APPSTORE_ISSUER_ID`、`APPSTORE_API_KEY_ID`、`APPLE_TEAM_ID`
 
 ## 交接说明
 
-- 仓库里没有 Dart 与 Xcode：一切验证看 CI 日志。
-- 本机没有推送凭据时，仓库写入经 GitHub MCP；工作流文件经 PAT 推送。
+- 本机没有 Dart 与 Xcode：一切验证看 CI 日志。
+- 本机 Python 只能启动 Python 子进程：本地校验只用纯 Python（PyYAML、bashlex 装在 `/tmp/muse-pylibs`，丢了就重装到同一目录）。
+- 仓库写入：普通文件经 GitHub MCP；工作流文件经带 workflow 权限的凭据走本机 git 推送。
 - 架构与规则见 `docs/architecture.md`；CI 环境事实见 `docs/ci-environment.md`。
