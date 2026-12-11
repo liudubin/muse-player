@@ -94,7 +94,7 @@ void main() {
     expect(miniPlayer(), findsNothing);
     await closeApp(tester);
     handle.dispose();
-  }, timeout: const Timeout(Duration(seconds: 90));
+  }, timeout: const Timeout(Duration(seconds: 90)));
 
   testWidgets('点一首歌开始播放，迷你条出现并能收发播放控制', (tester) async {
     final handle = tester.ensureSemantics();
@@ -122,7 +122,7 @@ void main() {
     expect(find.bySemanticsLabel(RegExp('正在播放：C，歌手丙')), findsOneWidget);
     await closeApp(tester);
     handle.dispose();
-  }, timeout: const Timeout(Duration(seconds: 90));
+  }, timeout: const Timeout(Duration(seconds: 90)));
 
   testWidgets('迷你条展开成全屏播放页：循环切换、切歌、队列、收起都可用，可点目标有名字、文字对比达标', (tester) async {
     final handle = tester.ensureSemantics();
@@ -172,5 +172,5 @@ void main() {
     await expectLater(tester, meetsGuideline(textContrastGuideline));
     await closeApp(tester);
     handle.dispose();
-  }, timeout: const Timeout(Duration(seconds: 90));
+  }, timeout: const Timeout(Duration(seconds: 90)));
 }
