@@ -164,7 +164,13 @@ class MuseDatabase extends _$MuseDatabase {
 }
 
 extension TrackRowMapper on TrackRow {
-  Track toDomain() => Track(
+  /// 数据库行不存绝对路径：本地曲目传入所在文件夹的根目录 [folderRoot]，才能得到播放地址。
+  Track toDomain({String? folderRoot}) {
+    final prefix = folderId == null ? null : '$folderId/';
+    final relative = prefix != null && path.startsWith(prefix)
+        ? path.substring(prefix.length)
+        : path;
+    return Track(
     id: TrackId(kind: kind, value: path),
     title: title,
     artist: artist,
@@ -186,7 +192,11 @@ extension TrackRowMapper on TrackRow {
     addedAt: addedAt,
     lastPlayedAt: lastPlayedAt,
     playCount: playCount,
-  );
+    location: folderRoot == null || relative.isEmpty
+        ? null
+        : Uri.file(folderRoot.endsWith('/') ? '$folderRoot$relative' : '$folderRoot/$relative'),
+    );
+  }
 }
 
 /// 把领域曲目写成数据库行；本地曲目的位置就是 [TrackId.value]。
