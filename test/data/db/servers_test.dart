@@ -54,9 +54,7 @@ void main() {
         .get();
     for (final row in raw) {
       // ignore: avoid_print
-      print(
-        'DIAG sql ${row.read<String>('id')} created=${row.read<Object>('created_at')} type=${row.read<String>('t')}',
-      );
+      print('DIAG sql ${row.data}');
     }
     for (final row in rows) {
       // ignore: avoid_print
