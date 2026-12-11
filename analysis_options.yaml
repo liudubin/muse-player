@@ -11,6 +11,7 @@ analyzer:
     - build/**
     - "**/*.g.dart"
     - lib/platform/gen/**
+    - ios/**
 
 linter:
   rules:
