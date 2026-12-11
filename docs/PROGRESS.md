@@ -1,13 +1,13 @@
 # 进度与交接
 
-更新时间：2026-12-11（M1 进行中：数据层、原生桥接、播放核心已完成，下一步接 Riverpod、锁屏控制与界面）
+更新时间：2026-12-11（M1 的代码与 CI 已完成：曲库、播放、锁屏控制、资料库 / 迷你条 / 全屏播放页 / 队列；待真机验证与审美评审）
 
 ## 里程碑状态
 
 | # | 里程碑 | 状态 | 版本 | 验收 | 备注 |
 |---|---|---|---|---|---|
 | M0 | 骨架与 CI | CI 已通，TestFlight 待签名材料 | 0.0.1 | Checks / iOS 流水线绿；TestFlight 出现 0.0.1 | 缺 App Store Connect 的三个值 |
-| M1 | 本地曲库 + 播放闭环 | 进行中 | 0.1.0 | 真机后台播放与锁屏控制正常 | 解析、队列、实体、数据库已完成 |
+| M1 | 本地曲库 + 播放闭环 | 代码与 CI 已完成，待真机验证 | 0.1.0 | 真机后台播放与锁屏控制正常 | 四个页面与无障碍验收已过；版本号等真机验证后升到 0.1.0 |
 | M2 | 电台与直播流 | 未开始 | 0.2.0 | HLS 与 Icecast 可播可切 | |
 | M3 | Subsonic + Jellyfin | 未开始 | 0.3.0 | 两类服务器浏览、流播放、歌单与队列同步 | |
 | M4 | 歌词 + 网易云 + QQ | 未开始 | 0.4.0 | 搜索、播放、扫码登录、LRC/QRC/YRC | |
@@ -21,7 +21,7 @@
 M0 的构建链路已打通（2026-12-11）：
 
 - [x] Bootstrap：`flutter create` 生成的 iOS 工程已入库（AppDelegate 是隐式引擎模式并带 SceneDelegate；RunnerTests 用 Swift Testing）。
-- [x] Checks：drift 代码生成与自动格式化（回推 main）、`flutter analyze --fatal-infos`、`flutter test`（5 分钟硬超时，用例打印 ▶/✓ 进度）、覆盖率门槛 80%（排除生成代码）。当前 66 个测试全过，手写代码覆盖率 84.4%。
+- [x] Checks：drift 代码生成与自动格式化（回推 main）、`flutter analyze --fatal-infos`、`flutter test`（5 分钟硬超时，用例打印 ▶/✓ 进度）、覆盖率门槛 80%（排除生成代码）。当前 74 个测试全过（含两个跑完整界面的用例与两条无障碍验收），手写代码覆盖率 82.6%。
 - [x] iOS：环境探测、模拟器构建 + XCTest、截图证据（推送到 `evidence` 分支）、未签名归档（`flutter build ios --no-codesign` 加 `tool/make_xcarchive.py` 组装，可在 Xcode Organizer 里重签）。五个作业已全绿，原生桥接、隐私清单与 just_audio 都通过了 release 归档构建。
 - [ ] 配好 App Store Connect API Key 后走自动签名并上传 TestFlight（`ios.yml` 已写好，缺三个值）。
 
@@ -37,11 +37,26 @@ M1 已完成（续）：
 - 原生桥接 `ios/Runner/MuseNative.swift`：方法通道 `muse/native`（saveBookmark / resolveBookmark / releaseAllBookmarks / takePendingIncomingFiles）与事件通道 `muse/incoming_files`；`SceneDelegate` 截下文件 URL 交给它，其余 URL 才转给 Flutter；`Info.plist` 已加后台音频、文件共享与原地打开、文档类型、本地网络与传输安全；`PrivacyInfo.xcprivacy` 已加。新增的 Swift 与资源都登记进了 `project.pbxproj`。
 - 播放核心 `lib/audio/`：`AudioBackend` 抽象、`PlayerController`（队列、循环、随机以重新下发洗牌后的列表实现、上一首语义、状态快照、冷启动快照编解码；用假引擎单测），`JustAudioBackend`（引擎 A，已随 release 归档构建验证能编译，实际播放行为要等 TestFlight）。
 
-M1 接下来：
+M1 已完成的部分（续）：
 
-1. 用 Riverpod 把曲库管理器、播放控制器、数据库接起来（`lib/app/`），`audio_service` 的 `BaseAudioHandler` 把锁屏与控制中心的操作转到控制器。
-2. 界面：资料库页（歌曲 / 专辑 / 歌手 / 文件夹、添加文件夹、扫描进度）、迷你播放条、正在播放页（紧凑态展开）、队列页。
-3. 每个主要页面走审美闭环：截图由 iOS 流水线推到 `evidence` 分支，数值测量用本机工具，看图判质量交给用户。
+- 应用接线 `lib/app/`：启动时打开数据库、恢复文件夹访问权和上次的队列、接上系统媒体控制（`AppDependencies`）；Riverpod 提供者（曲库、文件夹、播放快照、扫描与文件夹操作）；go_router 路由（资料库 / 歌单 / 设置三个页签加一层全屏播放页）。
+- 系统媒体控制 `lib/audio/media_session.dart`、`muse_audio_handler.dart`：锁屏与控制中心的播放、暂停、切歌、循环、随机、选队列项都转到播放控制器；队列快照在状态变化 3 秒后落库，冷启动恢复。
+- 界面 `lib/features/`、`lib/widgets/`：资料库页（空状态说明三种导入方式、歌曲列表、添加文件夹、重新扫描、文件夹管理）、迷你播放条（顶部是真实进度）、全屏正在播放页（封面主导、背景取封面主色、进度条、随机 / 上一首 / 播放 / 下一首 / 循环）、队列（点选、拖动排序、移除、清空）。歌单与设置两页还是如实说明的占位。
+- 主题 `lib/app/theme.dart`：强调色深色模式琥珀配深字 8.74:1、浅色模式深琥珀配白字 5.43:1；正文与次要文字的搭配都在 5:1 以上。
+- 两个界面用例走通「空曲库 → 添加文件夹并扫描 → 点歌 → 迷你条 → 全屏播放页 → 循环 → 队列 → 收起」，并通过可点击目标有名字、文字对比度两条无障碍验收。
+
+这一轮调试定下的规矩（都写进了项目记忆）：
+
+- 界面测试全程留在模拟时间，异步操作用「启动后推进帧直到完成」来等待；同一个数据库不能横跨真实时间和模拟时间。
+- 关闭资源时不等待订阅取消和广播流的关闭通知，只等待引擎释放。
+- 图标按钮自带完整的语义节点；只给工具提示时，读屏软件念不出名字。
+- 判断哪个测试卡住，靠带名字的同步标记，不靠日志里的全局计数；手机界面要先把测试视口设成手机尺寸。
+
+M1 还差的三件事：
+
+1. 真机验证：后台播放、锁屏控制、「用 Muse 打开」、文件 App 共享目录。需要 App Store Connect 的凭据走自动签名与 TestFlight（见下）。
+2. 审美评审：截图在 `evidence` 分支，数值测量已做，看图判质量需要你过目。
+3. 验证通过后把版本号升到 0.1.0。
 
 ## 需要用户提供
 

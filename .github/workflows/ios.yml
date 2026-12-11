@@ -352,8 +352,9 @@ jobs:
 
       - name: Downscale
         run: |
+          # 保持 PNG：本机的审美测量工具只认 PNG，JPEG 解码不了。
           for f in shots/*.png; do
-            sips -Z 780 -s format jpeg -s formatOptions 72 "$f" --out "small/$(basename "${f%.png}").jpg"
+            sips -Z 780 "$f" --out "small/$(basename "$f")"
           done
           ls -la small
 
@@ -363,7 +364,7 @@ jobs:
           name: screenshots
           path: |
             shots/*.png
-            small/*.jpg
+            small/*.png
           if-no-files-found: warn
           retention-days: 14
 
@@ -372,7 +373,7 @@ jobs:
         if: startsWith(github.ref, 'refs/heads/')
         run: |
           mkdir -p "$RUNNER_TEMP/evidence"
-          cp small/*.jpg "$RUNNER_TEMP/evidence"/
+          cp small/*.png "$RUNNER_TEMP/evidence"/
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git fetch origin evidence || echo "evidence 分支还不存在"
@@ -386,7 +387,7 @@ jobs:
           mkdir -p design/evidence
           dest="design/evidence/$(date -u +%Y%m%d)-${GITHUB_SHA::7}"
           mkdir -p "$dest"
-          mv "$RUNNER_TEMP/evidence"/*.jpg "$dest"/
+          mv "$RUNNER_TEMP/evidence"/*.png "$dest"/
           printf '%s\n' '# 设计评审证据' '' '每次推送 main 后，iOS 流水线的截图作业会把降采样后的截图提交到这里，' '目录名是「日期-提交短哈希」。原始分辨率截图在该次运行的 artifacts 里（保留 14 天）。' > README.md
           git add README.md "$dest"
           git commit -m "evidence: screenshots for ${GITHUB_SHA::7}"
