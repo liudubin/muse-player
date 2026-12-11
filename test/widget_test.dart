@@ -1,8 +1,10 @@
 import 'package:drift/native.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show SizedBox;
 import 'package:muse_player/app/app_dependencies.dart';
+import 'package:muse_player/app/home_shell.dart';
 import 'package:muse_player/app/muse_app.dart';
 import 'package:muse_player/data/db/database.dart';
 import 'package:muse_player/domain/track.dart';
@@ -66,7 +68,18 @@ void main() {
       }
     });
     await tester.pumpWidget(MuseApp(deps: deps));
-    await tester.pumpAndSettle();
+    await settle(tester);
+    final container = ProviderScope.containerOf(tester.element(find.byType(HomeShell)));
+    debugPrintSynchronously('STEP tracks=${container.read(tracksProvider)}');
+  }
+
+  /// 有界推进：页面转场 380 毫秒、淡入约 400 毫秒，1.2 秒足够；
+  /// 不用 pumpAndSettle，画面里只要有持续动画它就永远等不到头。
+  Future<void> settle(WidgetTester tester) async {
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 400));
   }
 
   /// 卸载界面并关闭依赖后再推进几帧：数据库关闭时会排一个零时长的清理任务，
@@ -114,9 +127,7 @@ void main() {
 
     await tester.tap(find.text('B'));
     debugPrintSynchronously('STEP tap B');
-    debugPrintSynchronously('STEP settle+');
-    await tester.pumpAndSettle();
-    debugPrintSynchronously('STEP settle-');
+    await settle(tester);
 
     expect(backend.index, 1);
     expect(backend.isPlaying, isTrue);
@@ -125,17 +136,13 @@ void main() {
 
     await tester.tap(find.byTooltip('暂停'));
     debugPrintSynchronously('STEP tap pause');
-    debugPrintSynchronously('STEP settle+');
-    await tester.pumpAndSettle();
-    debugPrintSynchronously('STEP settle-');
+    await settle(tester);
     expect(backend.isPlaying, isFalse);
     expect(find.byTooltip('播放'), findsOneWidget);
 
     await tester.tap(find.byTooltip('下一首'));
     debugPrintSynchronously('STEP tap next');
-    debugPrintSynchronously('STEP settle+');
-    await tester.pumpAndSettle();
-    debugPrintSynchronously('STEP settle-');
+    await settle(tester);
     expect(backend.index, 2);
     expect(find.bySemanticsLabel(RegExp('正在播放：C，歌手丙')), findsOneWidget);
     await closeApp(tester);
@@ -148,9 +155,9 @@ void main() {
     await pumpApp(tester, songs);
 
     await tester.tap(find.text('A'));
-    await tester.pumpAndSettle();
+    await settle(tester);
     await tester.tap(miniPlayer());
-    await tester.pumpAndSettle();
+    await settle(tester);
 
     expect(find.text('正在播放'), findsOneWidget);
     expect(find.byTooltip('收起播放页'), findsOneWidget);
@@ -162,27 +169,27 @@ void main() {
 
     // 关闭循环 → 列表循环 → 单曲循环 → 关闭循环，点一次换一种。
     await tester.tap(find.byTooltip('列表循环'));
-    await tester.pumpAndSettle();
+    await settle(tester);
     expect(deps.player.snapshot.repeat.name, 'all');
     expect(find.byTooltip('单曲循环'), findsOneWidget);
 
     await tester.tap(find.byTooltip('下一首'));
-    await tester.pumpAndSettle();
+    await settle(tester);
     expect(deps.player.snapshot.current?.title, 'B');
 
     await tester.tap(find.byTooltip('打开播放队列'));
-    await tester.pumpAndSettle();
+    await settle(tester);
     expect(find.text('接下来播放'), findsOneWidget);
     expect(inQueue('C'), findsOneWidget);
     expect(find.byTooltip('从队列移除'), findsNWidgets(3));
 
     await tester.tap(inQueue('C'));
-    await tester.pumpAndSettle();
+    await settle(tester);
     expect(deps.player.snapshot.current?.title, 'C');
     expect(find.text('接下来播放'), findsNothing);
 
     await tester.tap(find.byTooltip('收起播放页'));
-    await tester.pumpAndSettle();
+    await settle(tester);
     expect(find.text('正在播放'), findsNothing);
     expect(find.bySemanticsLabel(RegExp('正在播放：C，歌手丙')), findsOneWidget);
 
