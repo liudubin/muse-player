@@ -269,7 +269,7 @@ class JellyfinSource implements MusicSource {
       ...query,
     };
     return [
-      for (final raw in _list(_map((await _get(path, merged))['Items'])))
+      for (final raw in _list(_map(await _get(path, merged))['Items']))
         _map(raw),
     ];
   }
@@ -382,12 +382,13 @@ class JellyfinSource implements MusicSource {
 
   @override
   Future<String> createPlaylist(String name, List<Track> items) async {
+    // 没有曲目就不带 ids 这个参数。
+    final ids = items.isEmpty ? null : [for (final track in items) track.id.value].join(',');
     final body = _map(
       await _json('/Playlists', 'POST', {
         'userId': session.userId,
         'name': name,
-        if (items.isNotEmpty)
-          'ids': [for (final track in items) track.id.value].join(','),
+        'ids': ?ids,
       }),
     );
     final id = _text(body['Id']);

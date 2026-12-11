@@ -152,7 +152,7 @@ class FakeJellyfin {
           ],
         });
       }
-      return ok({'Items': []});
+      return ok({'Items': <Object?>[]});
     }
     return ok({});
   }
@@ -411,7 +411,7 @@ void main() {
               'Items': [albumItem('al-1', '夜航')],
             });
           }
-          return ok({'Items': []});
+          return ok({'Items': <Object?>[]});
         },
       );
       source = JellyfinSource(
@@ -435,7 +435,7 @@ void main() {
               ],
             });
           }
-          return ok({'Items': []});
+          return ok({'Items': <Object?>[]});
         },
       );
       source = JellyfinSource(
