@@ -13,9 +13,7 @@ Future<void> main(List<String> args) async {
   final documents = (await getApplicationDocumentsDirectory()).path;
   // 截图流程写进文档目录的计划文件最可靠；命令行参数与环境变量作为备用。
   var plan = await DemoPlan.readPlan(documents);
-  if (plan == null) {
-    plan = DemoPlan.detect(args: args, environment: _environment());
-  }
+  plan ??= DemoPlan.detect(args: args, environment: _environment());
   if (kDebugMode) {
     debugPrint('MUSE 演示计划：${plan?.screen ?? '无'}');
   }
