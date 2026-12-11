@@ -1,4 +1,5 @@
 import '../domain/track.dart';
+import 'play_queue.dart';
 
 /// 播放器的状态。
 enum PlayerStatus { idle, loading, buffering, ready, completed }
