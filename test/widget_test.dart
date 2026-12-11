@@ -27,50 +27,43 @@ void main() {
 
   /// 依赖是否已经在测试体内关闭；tearDown 只兜底。
   bool closed = false;
+  /// 界面测试跑在模拟时间里，而数据库操作内部会排定时器，
+  /// 所以准备数据要放进真实异步区域，否则 await 会一直等下去。
   Future<void> pumpApp(WidgetTester tester, List<Track> tracks) async {
     closed = false;
-    db = MuseDatabase(NativeDatabase.memory());
-    backend = FakeBackend();
-    deps = await AppDependencies.bootstrap(
-      database: db,
-      bridge: FakeBridge(),
-      reader: FakeFolderReader(),
-      backend: backend,
-      documentsDirectory: '/documents',
-      now: () => addedAt,
-      initializeAudioService: false,
-    );
-    if (tracks.isNotEmpty) {
-      final folder = await deps.library.ensureBuiltInFolder();
-      await db.upsertTracks([
-        for (final track in tracks)
-          trackRow(
-            track.copyWith(location: null),
-            folderId: folder.id,
-            addedAt: addedAt,
-          ),
-      ]);
-    }
+    await tester.runAsync(() async {
+      db = MuseDatabase(NativeDatabase.memory());
+      backend = FakeBackend();
+      deps = await AppDependencies.bootstrap(
+        database: db,
+        bridge: FakeBridge(),
+        reader: FakeFolderReader(),
+        backend: backend,
+        documentsDirectory: '/documents',
+        now: () => addedAt,
+        initializeAudioService: false,
+      );
+      if (tracks.isNotEmpty) {
+        final folder = await deps.library.ensureBuiltInFolder();
+        await db.upsertTracks([
+          for (final track in tracks) trackRow(track.copyWith(location: null), folderId: folder.id, addedAt: addedAt),
+        ]);
+      }
+    });
     await tester.pumpWidget(MuseApp(deps: deps));
     await tester.pumpAndSettle();
   }
-
-  tearDown(() async {
-    if (!closed) {
-      await deps.dispose();
-      await backend.close();
-      await db.close();
-    }
-  });
 
   /// 卸载界面并关闭依赖后再推进几帧：数据库关闭时会排一个零时长的清理任务，
   /// 留到测试框架检查时就成了「挂起的定时器」。必须在测试体内做完，不能放进 tearDown。
   Future<void> closeApp(WidgetTester tester) async {
     await tester.pumpWidget(const SizedBox());
     await tester.pump();
-    await deps.dispose();
-    await backend.close();
-    await db.close();
+    await tester.runAsync(() async {
+      await deps.dispose();
+      await backend.close();
+      await db.close();
+    });
     closed = true;
     await tester.pump();
     await tester.pump(const Duration(seconds: 5));
