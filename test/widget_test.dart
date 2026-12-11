@@ -66,7 +66,7 @@ void main() {
         now: () => addedAt,
         initializeAudioService: false,
       );
-        debugPrintSynchronously('STEP bootstrap done');
+      debugPrintSynchronously('STEP bootstrap done');
       if (tracks.isNotEmpty) {
         final folder = await deps.library.ensureBuiltInFolder();
         debugPrintSynchronously('STEP inserting ${tracks.length} rows');
