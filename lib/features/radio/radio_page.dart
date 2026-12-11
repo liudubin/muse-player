@@ -86,7 +86,10 @@ class _RadioPageState extends ConsumerState<RadioPage> {
               _StationTile(
                 station: station,
                 playing: _isPlaying(snapshot, station),
-                sounding: _isPlaying(snapshot, station) && snapshot.playing && !snapshot.isStoppedAtEnd,
+                sounding:
+                    _isPlaying(snapshot, station) &&
+                    snapshot.playing &&
+                    !snapshot.isStoppedAtEnd,
                 favorited: true,
                 onPlay: () => _play(station),
                 onPause: () => ref.read(depsProvider).player.pause(),
@@ -271,7 +274,9 @@ class _CatalogResults extends StatelessWidget {
                 station: station,
                 playing: _RadioPageState._isPlaying(snapshot, station),
                 sounding:
-                    _RadioPageState._isPlaying(snapshot, station) && snapshot.playing && !snapshot.isStoppedAtEnd,
+                    _RadioPageState._isPlaying(snapshot, station) &&
+                    snapshot.playing &&
+                    !snapshot.isStoppedAtEnd,
                 favorited: savedUuids.contains(station.uuid),
                 onPlay: () => onPlay(station),
                 onPause: onPause,
