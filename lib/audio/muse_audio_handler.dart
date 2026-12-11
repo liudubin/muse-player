@@ -75,8 +75,9 @@ class MuseAudioHandler extends BaseAudioHandler {
     playbackState.add(playbackStateFor(snapshot, updateTime: DateTime.now()));
   }
 
+  /// 取消订阅不等待：它只影响通知的送达，返回的 Future 不保证会完成。
   Future<void> dispose() async {
-    await _subscription.cancel();
+    unawaited(_subscription.cancel());
   }
 }
 
@@ -135,6 +136,6 @@ class QueueSnapshotStore {
 
   Future<void> dispose() async {
     _timer?.cancel();
-    await _subscription.cancel();
+    unawaited(_subscription.cancel());
   }
 }

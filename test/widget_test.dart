@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:drift/native.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show ListTile, SizedBox;
+import 'package:material_ui/material_ui.dart' show ListTile, Size, SizedBox;
 import 'package:muse_player/app/app_dependencies.dart';
 import 'package:muse_player/app/muse_app.dart';
 import 'package:muse_player/data/db/database.dart';
@@ -79,6 +79,10 @@ void main() {
 
   Future<void> pumpApp(WidgetTester tester) async {
     closed = false;
+    // 手机尺寸的视口：全屏播放页的控制行要留在可视区内才点得到。
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
     mark('pumpApp begin');
     db = MuseDatabase(NativeDatabase.memory());
     backend = FakeBackend();

@@ -186,4 +186,12 @@ void main() {
       isNull,
     );
   });
+
+  test('取消对播放状态流的订阅在普通事件循环里会返回', () async {
+    final subscription = controller.snapshots.listen((_) {});
+    var done = false;
+    subscription.cancel().then((_) => done = true);
+    await pumpEventQueue();
+    expect(done, isTrue);
+  });
 }

@@ -55,12 +55,15 @@ void main() {
       c.id.key,
     ]);
 
+    // 播放状态是异步派发的：操作之后先让排空的事件送达，再读系统媒体项。
     await deps.handler.skipToNext();
+    await pumpEventQueue();
     expect(deps.player.snapshot.current?.title, 'C');
     expect(deps.handler.mediaItem.value?.title, 'C');
     expect(deps.handler.playbackState.value.queueIndex, 2);
 
     await deps.handler.setRepeatMode(AudioServiceRepeatMode.all);
+    await pumpEventQueue();
     expect(deps.player.snapshot.repeat, LoopMode.all);
     expect(
       deps.handler.playbackState.value.repeatMode,
@@ -68,6 +71,7 @@ void main() {
     );
 
     await deps.handler.setShuffleMode(AudioServiceShuffleMode.all);
+    await pumpEventQueue();
     expect(deps.player.snapshot.shuffle, isTrue);
     await deps.handler.skipToQueueItem(0);
     expect(deps.player.snapshot.current?.title, 'A');

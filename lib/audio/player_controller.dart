@@ -263,12 +263,13 @@ class PlayerController {
     _emit();
   }
 
+  /// 取消订阅与关闭广播流都不等待：它们只影响通知的送达，
+  /// 还有监听器没处理完时，返回的 Future 不会完成。只等待真正要释放资源的引擎。
   Future<void> dispose() async {
     for (final subscription in _subscriptions) {
-      await subscription.cancel();
+      unawaited(subscription.cancel());
     }
-    await _snapshots.close();
-    // 错误流只负责送达通知：还有监听器没取消时，close() 的 Future 不会完成，不等它。
+    unawaited(_snapshots.close());
     unawaited(_errors.close());
     await _backend.dispose();
   }
