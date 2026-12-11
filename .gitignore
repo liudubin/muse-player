@@ -37,6 +37,9 @@ DerivedData/
 # 覆盖率
 coverage/
 
+# 测试素材由 tool/make_fixtures.py 生成
+test/fixtures/
+
 # 密钥与签名材料（永不入库）
 *.p8
 *.p12
