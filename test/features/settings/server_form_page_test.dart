@@ -22,6 +22,7 @@ import 'package:muse_player/app/app_dependencies.dart';
 import 'package:muse_player/app/demo.dart';
 import 'package:muse_player/app/providers.dart';
 import 'package:muse_player/app/theme.dart';
+import 'package:muse_player/data/db/database.dart';
 import 'package:muse_player/data/providers/server_connector.dart';
 import 'package:muse_player/data/settings/secret_store.dart';
 import 'package:muse_player/domain/track.dart';
@@ -231,7 +232,7 @@ void main() {
       '楼上的音乐',
     );
     await act(tester, () => tester.tap(saveButton()));
-    final rows = await flush(tester, () => deps.db.watchServers().first);
+    final rows = await flush(tester, () => deps.db.select(deps.db.servers).get());
     expect(rows.single.name, '楼上的音乐');
     expect(
       await secrets.read(ServerConnector.passwordKey(rows.single.id)),
@@ -249,7 +250,7 @@ void main() {
     await act(tester, () => tester.tap(saveButton()));
     final id = (await flush(
       tester,
-      () => deps.db.watchServers().first,
+      () => deps.db.select(deps.db.servers).get(),
     )).single.id;
 
     await pumpForm(tester, serverId: id, fresh: false);
@@ -270,7 +271,7 @@ void main() {
     await act(tester, () => tester.tap(saveButton()));
     final updated = (await flush(
       tester,
-      () => deps.db.watchServers().first,
+      () => deps.db.select(deps.db.servers).get(),
     )).single;
     expect(updated.name, '客厅');
     expect(await secrets.read(ServerConnector.passwordKey(id)), 'hunter2');
@@ -279,11 +280,11 @@ void main() {
     await pumpForm(tester, serverId: id, fresh: false);
     await settle(tester);
     await act(tester, () => tester.tap(find.text('移除这台服务器')));
-    expect(await flush(tester, () => deps.db.watchServers().first), isEmpty);
+    expect(await flush(tester, () => deps.db.select(deps.db.servers).get()), isEmpty);
     expect(await secrets.read(ServerConnector.passwordKey(id)), isNull);
     await act(tester, () => tester.tap(find.text('撤销')));
     expect(
-      (await flush(tester, () => deps.db.watchServers().first)).single.id,
+      (await flush(tester, () => deps.db.select(deps.db.servers).get())).single.id,
       id,
     );
     expect(await secrets.read(ServerConnector.passwordKey(id)), 'hunter2');
@@ -313,7 +314,7 @@ void main() {
     await act(tester, () => tester.tap(saveButton()));
     final saved = (await flush(
       tester,
-      () => deps.db.watchServers().first,
+      () => deps.db.select(deps.db.servers).get(),
     )).single;
     expect(saved.kind, SourceKind.jellyfin);
     expect(saved.userId, 'u-1');
