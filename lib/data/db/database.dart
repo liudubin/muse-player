@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 
+import '../../domain/radio_station.dart';
 import '../../domain/track.dart';
 import 'tables.dart';
 
@@ -25,7 +26,18 @@ class MuseDatabase extends _$MuseDatabase {
   factory MuseDatabase.open() => MuseDatabase(driftDatabase(name: 'muse'));
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onCreate: (m) => m.createAll(),
+    onUpgrade: (m, from, to) async {
+      // 第 2 版加入收藏的电台。之前的表原样保留，不丢数据。
+      if (from < 2) {
+        await m.createTable(radioStations);
+      }
+    },
+  );
 
   /// 插入或按主键更新。
   Future<void> upsertTracks(List<TracksCompanion> rows) async {
@@ -189,6 +201,28 @@ class MuseDatabase extends _$MuseDatabase {
     return query.go();
   }
 
+  /// 收藏的电台，按收藏先后排。
+  Stream<List<RadioStationRow>> watchRadioStations() {
+    final query = select(radioStations)
+      ..orderBy([(row) => OrderingTerm.asc(row.addedAt), (row) => OrderingTerm.asc(row.name)]);
+    return query.watch();
+  }
+
+  Future<RadioStationRow?> radioStationByUuid(String uuid) {
+    final query = select(radioStations)..where((row) => row.uuid.equals(uuid));
+    return query.getSingleOrNull();
+  }
+
+  /// 收藏一台电台；已经收藏过就更新它的信息。
+  Future<void> saveRadioStation(RadioStation station, {required DateTime addedAt}) {
+    return into(radioStations).insertOnConflictUpdate(radioStationRow(station, addedAt: addedAt));
+  }
+
+  Future<int> removeRadioStation(String uuid) {
+    final query = delete(radioStations)..where((row) => row.uuid.equals(uuid));
+    return query.go();
+  }
+
   Future<void> setFolderScanned(int folderId, DateTime at) async {
     final query = update(folders)..where((row) => row.id.equals(folderId));
     await query.write(FoldersCompanion(lastScanAt: Value(at)));
@@ -267,5 +301,47 @@ TracksCompanion trackRow(
     addedAt: Value(track.addedAt ?? addedAt),
     lastPlayedAt: Value(track.lastPlayedAt),
     playCount: Value(track.playCount),
+  );
+}
+
+extension RadioStationRowMapper on RadioStationRow {
+  RadioStation toDomain() {
+    return RadioStation(
+      uuid: uuid,
+      name: name,
+      streamUrl: Uri.parse(streamUrl),
+      homepage: homepage == null ? null : Uri.tryParse(homepage!),
+      favicon: favicon == null ? null : Uri.tryParse(favicon!),
+      tags: RadioStationRowMapper.splitTags(tags),
+      country: country,
+      countryCode: countryCode,
+      codec: codec,
+      bitrate: bitrate,
+      clickCount: clickCount,
+      voteCount: voteCount,
+    );
+  }
+
+  static List<String> splitTags(String joined) {
+    return joined.split(',').map((tag) => tag.trim()).where((tag) => tag.isNotEmpty).toList();
+  }
+}
+
+/// 把一台电台写成数据库行。
+RadioStationsCompanion radioStationRow(RadioStation station, {required DateTime addedAt}) {
+  return RadioStationsCompanion.insert(
+    uuid: station.uuid,
+    name: station.name,
+    streamUrl: station.streamUrl.toString(),
+    homepage: Value(station.homepage?.toString()),
+    favicon: Value(station.favicon?.toString()),
+    tags: Value(station.tags.join(',')),
+    country: Value(station.country),
+    countryCode: Value(station.countryCode),
+    codec: Value(station.codec),
+    bitrate: Value(station.bitrate),
+    clickCount: Value(station.clickCount),
+    voteCount: Value(station.voteCount),
+    addedAt: addedAt,
   );
 }

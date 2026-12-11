@@ -89,3 +89,34 @@ class QueueSnapshots extends Table {
   @override
   Set<Column> get primaryKey => {id};
 }
+
+/// 收藏的电台直播流。
+@DataClassName('RadioStationRow')
+class RadioStations extends Table {
+  /// 电台目录里的标识；手动添加的电台是流地址的摘要。
+  TextColumn get uuid => text()();
+  TextColumn get name => text()();
+
+  /// 真正可播的地址。
+  TextColumn get streamUrl => text()();
+  TextColumn get homepage => text().nullable()();
+  TextColumn get favicon => text().nullable()();
+
+  /// 逗号分隔。
+  TextColumn get tags => text().withDefault(const Constant(''))();
+  TextColumn get country => text().nullable()();
+  TextColumn get countryCode => text().nullable()();
+  TextColumn get codec => text().nullable()();
+
+  /// 码率，kbps。
+  IntColumn get bitrate => integer().nullable()();
+  IntColumn get clickCount => integer().nullable()();
+  IntColumn get voteCount => integer().nullable()();
+  DateTimeColumn get addedAt => dateTime()();
+
+  /// 手动排序用；现在按收藏时间排。
+  IntColumn get sortOrder => integer().withDefault(const Constant(0))();
+
+  @override
+  Set<Column> get primaryKey => {uuid};
+}
