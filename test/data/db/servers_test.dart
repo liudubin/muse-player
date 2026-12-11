@@ -45,9 +45,7 @@ void main() {
     // 临时诊断：把两行实际存的创建时间写进日志。
     for (final row in await db.select(db.servers).get()) {
       // ignore: avoid_print
-      print(
-        'DIAG ${row.id} createdAt=${row.createdAt} raw=${row.rawData.data['created_at']}',
-      );
+      print('DIAG ${row.id} createdAt=${row.createdAt} ms=${row.createdAt.millisecondsSinceEpoch}');
     }
     expect(rows.map((row) => row.id), ['srv-1', 'srv-2']);
     expect(rows.first.toDomain().name, '楼上的音乐（新）');
