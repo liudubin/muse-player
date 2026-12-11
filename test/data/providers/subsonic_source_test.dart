@@ -79,10 +79,11 @@ void main() {
 
   SubsonicSource make(
     Future<http.Response> Function(http.Request request) handler, {
-    Uri address = Uri.parse('https://music.example.com'),
+    Uri? address,
     Random? random,
     int seed = 7,
   }) {
+    address ??= Uri.parse('https://music.example.com');
     requests = [];
     return SubsonicSource(
       id: 'server-1',

@@ -76,20 +76,28 @@ class SubsonicSource implements MusicSource {
   Uri _uri(String view, Map<String, List<String>> params) {
     final salt = _salt();
     final base = _base;
-    // 多值参数只有 replace 支持；Uri 的构造函数不认重复的键。
-    return base.replace(
+    final query = <String, List<String>>{
+      'u': [credentials.username],
+      't': [_token(salt)],
+      's': [salt],
+      'v': [apiVersion],
+      'c': [clientName],
+      'f': const ['json'],
+      // 空列表的参数不写进地址，免得留下一个没有值的键。
+      for (final entry in params.entries)
+        if (entry.value.isNotEmpty) entry.key: entry.value,
+    };
+    // Uri 不认重复的键（一首歌单里有多首歌就是同一个键多个值），查询串自己拼。
+    return Uri(
+      scheme: base.scheme,
+      host: base.host,
+      port: base.hasPort ? base.port : null,
       path: '${base.path}/rest/$view',
-      queryParametersAll: {
-        'u': [credentials.username],
-        't': [_token(salt)],
-        's': [salt],
-        'v': [apiVersion],
-        'c': [clientName],
-        'f': const ['json'],
-        // 空列表的参数不写进地址，免得留下一个没有值的键。
-        for (final entry in params.entries)
-          if (entry.value.isNotEmpty) entry.key: entry.value,
-      },
+      query: [
+        for (final entry in query.entries)
+          for (final value in entry.value)
+            '${Uri.encodeQueryComponent(entry.key)}=${Uri.encodeQueryComponent(value)}',
+      ].join('&'),
     );
   }
 
