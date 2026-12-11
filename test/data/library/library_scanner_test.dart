@@ -30,14 +30,21 @@ class FakeFolderReader extends FolderReader {
 
   @override
   Future<Uint8List> readBytes(String absolutePath) async =>
-      files[_name(absolutePath)]!;
+      files[_key(absolutePath)]!;
 
   @override
   Future<void> writeBytes(String absolutePath, Uint8List bytes) async {
-    written[_name(absolutePath)] = Uint8List.fromList(bytes);
+    written[_key(absolutePath)] = Uint8List.fromList(bytes);
   }
 
-  static String _name(String path) => path.split('/').last;
+  /// 扫描器用「文件夹根路径 + 相对路径」读取，封面写入的是缓存目录里的绝对路径。
+  static String _key(String absolutePath) {
+    const root = '/music/';
+    if (absolutePath.startsWith(root)) {
+      return absolutePath.substring(root.length);
+    }
+    return absolutePath.split('/').last;
+  }
 }
 
 void main() {

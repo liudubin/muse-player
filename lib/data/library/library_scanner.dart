@@ -126,7 +126,7 @@ class LibraryScanner {
             coverPath: coverPath,
             sizeBytes: file.sizeBytes,
             modifiedAt: file.modifiedAt,
-            addedAt: addedAtByPath['local:$value'],
+            addedAt: addedAtByPath[value],
           ),
           folderId: folderId,
           addedAt: now,
