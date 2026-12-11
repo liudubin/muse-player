@@ -7,6 +7,8 @@ import 'package:muse_player/app/demo.dart';
 import 'package:muse_player/app/muse_app.dart';
 import 'package:muse_player/features/player/queue_page.dart';
 
+import 'support/fake_bridge.dart';
+
 /// 演示模式的三个画面：资料库、全屏播放页、队列。全程留在模拟时间里。
 void main() {
   late AppDependencies deps;
@@ -62,8 +64,11 @@ void main() {
     deps = await flush(
       tester,
       // 不写封面：测试里不去解码图片，画面显示占位封面。
-      () =>
-          bootstrapDemo(documentsDirectory: directory.path, writeCovers: false),
+      () => bootstrapDemo(
+        documentsDirectory: directory.path,
+        writeCovers: false,
+        bridge: FakeBridge(),
+      ),
     );
     await tester.pumpWidget(
       MuseApp(

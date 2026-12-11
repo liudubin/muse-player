@@ -9,8 +9,8 @@ import '../audio/silent_backend.dart';
 import '../data/db/database.dart';
 import '../data/library/library_scanner.dart' show joinPath;
 import '../domain/track.dart';
-import '../platform/native_bridge.dart';
 import '../features/player/queue_page.dart';
+import '../platform/native_bridge.dart';
 import 'app_dependencies.dart';
 
 /// 截图与预览用的启动参数：`--muse-demo` 开启演示模式，`--muse-screen=<画面>` 指定停在哪一页。
