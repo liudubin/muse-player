@@ -37,7 +37,8 @@ class ServerConfig {
   final DateTime? lastUsedAt;
 
   /// 给人看的一行：地址加类型。
-  String get subtitle => '${address.host}${address.hasPort ? ':${address.port}' : ''} · ${kindLabel(kind)}';
+  String get subtitle =>
+      '${address.host}${address.hasPort ? ':${address.port}' : ''} · ${kindLabel(kind)}';
 
   ServerConfig copyWith({
     String? name,

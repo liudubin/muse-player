@@ -64,14 +64,23 @@ class ServerConnector {
       case SourceKind.subsonic:
         final source = SubsonicSource(
           id: 'probe',
-          credentials: SubsonicCredentials(address: address, username: username, password: password),
+          credentials: SubsonicCredentials(
+            address: address,
+            username: username,
+            password: password,
+          ),
           client: client,
         );
         return source.ping();
       case SourceKind.jellyfin:
         final info = await JellyfinSource.publicInfo(address, client: client);
         final session = await JellyfinSource.login(
-          JellyfinCredentials(address: address, username: username, password: password, deviceId: 'probe'),
+          JellyfinCredentials(
+            address: address,
+            username: username,
+            password: password,
+            deviceId: 'probe',
+          ),
           client: client,
         );
         return ServerAccount(
@@ -96,7 +105,9 @@ class ServerConnector {
     }
     // 先定下用哪个密码去验证：填了新的用新的；编辑时留空就用钥匙串里原来的。
     final typedPassword = draft.password ?? '';
-    final savedPassword = existing == null ? null : await secrets.read(passwordKey(existing.id));
+    final savedPassword = existing == null
+        ? null
+        : await secrets.read(passwordKey(existing.id));
     final password = typedPassword.isNotEmpty ? typedPassword : savedPassword;
     if (password == null || password.isEmpty) {
       throw const ServerDraftException('需要填写密码');
@@ -145,7 +156,11 @@ class ServerConnector {
   }
 
   /// 显示用的名字：用户起的优先，其次沿用原来的，再次用服务器自己的，最后用主机名。
-  static String _displayName(ServerDraft draft, ServerConfig? existing, ServerAccount account) {
+  static String _displayName(
+    ServerDraft draft,
+    ServerConfig? existing,
+    ServerAccount account,
+  ) {
     final typed = draft.name.trim();
     if (typed.isNotEmpty) {
       return typed;
@@ -193,14 +208,24 @@ class ServerConnector {
         );
       case SourceKind.jellyfin:
         final session = await JellyfinSource.login(credentials, client: client);
-        return JellyfinSource(id: config.id, credentials: credentials, session: session, client: client);
+        return JellyfinSource(
+          id: config.id,
+          credentials: credentials,
+          session: session,
+          client: client,
+        );
       case SourceKind.local:
       case SourceKind.online:
       case SourceKind.radio:
         client.close();
-        throw MusicSourceException('不支持的服务器类型：${ServerConfig.kindLabel(config.kind)}');
+        throw MusicSourceException(
+          '不支持的服务器类型：${ServerConfig.kindLabel(config.kind)}',
+        );
     }
   }
 
-  String _newId() => List.generate(16, (_) => _random.nextInt(256).toRadixString(16).padLeft(2, '0')).join();
+  String _newId() => List.generate(
+    16,
+    (_) => _random.nextInt(256).toRadixString(16).padLeft(2, '0'),
+  ).join();
 }

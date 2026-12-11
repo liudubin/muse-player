@@ -241,7 +241,10 @@ class MuseDatabase extends _$MuseDatabase {
   /// 已添加的服务器，按添加先后排。
   Stream<List<ServerRow>> watchServers() {
     final query = select(servers)
-      ..orderBy([(row) => OrderingTerm.asc(row.createdAt), (row) => OrderingTerm.asc(row.name)]);
+      ..orderBy([
+        (row) => OrderingTerm.asc(row.createdAt),
+        (row) => OrderingTerm.asc(row.name),
+      ]);
     return query.watch();
   }
 

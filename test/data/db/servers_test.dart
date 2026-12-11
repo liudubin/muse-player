@@ -56,7 +56,10 @@ void main() {
   test('类型标签只有两种服务器有专门的说法', () {
     expect(ServerConfig.kindLabel(SourceKind.subsonic), 'Subsonic 兼容');
     expect(ServerConfig.kindLabel(SourceKind.jellyfin), 'Jellyfin');
-    expect(ServerDraft.supportedKinds, [SourceKind.subsonic, SourceKind.jellyfin]);
+    expect(ServerDraft.supportedKinds, [
+      SourceKind.subsonic,
+      SourceKind.jellyfin,
+    ]);
   });
 
   test('从没有服务器表的第 2 版升级：歌曲和电台都在，服务器表是空的', () async {
@@ -68,22 +71,35 @@ void main() {
     var old = MuseDatabase(NativeDatabase(file));
     final folderId = await old
         .into(old.folders)
-        .insert(FoldersCompanion.insert(bookmark: '', displayName: 'Imported', addedAt: createdAt));
-    await old.into(old.tracks).insert(
-      trackRow(
-        const Track(id: TrackId(kind: SourceKind.local, value: '1/a.mp3'), title: '旧歌'),
-        folderId: folderId,
-        addedAt: createdAt,
-      ),
-    );
-    await old.into(old.radioStations).insert(
-      RadioStationsCompanion.insert(
-        uuid: 'r-1',
-        name: '夜航电台',
-        streamUrl: 'https://demo.example.com/night',
-        addedAt: createdAt,
-      ),
-    );
+        .insert(
+          FoldersCompanion.insert(
+            bookmark: '',
+            displayName: 'Imported',
+            addedAt: createdAt,
+          ),
+        );
+    await old
+        .into(old.tracks)
+        .insert(
+          trackRow(
+            const Track(
+              id: TrackId(kind: SourceKind.local, value: '1/a.mp3'),
+              title: '旧歌',
+            ),
+            folderId: folderId,
+            addedAt: createdAt,
+          ),
+        );
+    await old
+        .into(old.radioStations)
+        .insert(
+          RadioStationsCompanion.insert(
+            uuid: 'r-1',
+            name: '夜航电台',
+            streamUrl: 'https://demo.example.com/night',
+            addedAt: createdAt,
+          ),
+        );
     await old.customStatement('DROP TABLE "${old.servers.actualTableName}"');
     await old.customStatement('PRAGMA user_version = 2');
     await old.close();

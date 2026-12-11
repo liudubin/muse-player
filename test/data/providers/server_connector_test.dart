@@ -22,10 +22,16 @@ http.Response ok(Object? body, {int status = 200}) => http.Response(
 );
 
 String subsonicEnvelope(Object? body, {String status = 'ok'}) => jsonEncode({
-  'subsonic-response': {'status': status, 'version': '1.16.1', 'type': 'navidrome', ..._spread(body)},
+  'subsonic-response': {
+    'status': status,
+    'version': '1.16.1',
+    'type': 'navidrome',
+    ..._spread(body),
+  },
 });
 
-Map<String, Object?> _spread(Object? body) => body is Map<String, Object?> ? body : const {};
+Map<String, Object?> _spread(Object? body) =>
+    body is Map<String, Object?> ? body : const {};
 
 /// 假的服务器：按主机名区分 Subsonic 与 Jellyfin，按路径返回固定内容；会核对密码。
 class FakeServers {
@@ -39,12 +45,15 @@ class FakeServers {
     if (request.url.host == 'music.example.com') {
       final query = request.url.queryParameters;
       final salt = query['s'] ?? '';
-      final token = md5.convert(utf8.encode('$expectedPassword$salt')).toString();
+      final token = md5
+          .convert(utf8.encode('$expectedPassword$salt'))
+          .toString();
       return query['t'] == token;
     }
     final body = jsonDecode(request.body) as Map<String, Object?>;
     return body['Pw'] == expectedPassword;
   }
+
   final requests = <http.Request>[];
   int createdClients = 0;
   int closedClients = 0;
@@ -76,7 +85,11 @@ class FakeServers {
     }
     if (host == 'jelly.example.com') {
       if (path == '/System/Info/Public') {
-        return ok({'ServerName': '家里的音乐', 'Version': '10.10.3', 'ProductName': 'Jellyfin Server'});
+        return ok({
+          'ServerName': '家里的音乐',
+          'Version': '10.10.3',
+          'ProductName': 'Jellyfin Server',
+        });
       }
       if (path == '/Users/AuthenticateByName') {
         if (!acceptJellyfin || !passwordOk) {
@@ -106,7 +119,8 @@ class _Closable extends http.BaseClient {
   final void Function() onClose;
 
   @override
-  Future<http.StreamedResponse> send(http.BaseRequest request) => inner.send(request);
+  Future<http.StreamedResponse> send(http.BaseRequest request) =>
+      inner.send(request);
 
   @override
   void close() {
@@ -135,21 +149,40 @@ void main() {
       expect(subsonic.validate(isNew: true), isNull);
       expect(jellyfin.validate(isNew: true), isNull);
 
-      expect(subsonic.copyWith(address: ' ').validate(isNew: true), '需要填写服务器地址');
+      expect(
+        subsonic.copyWith(address: ' ').validate(isNew: true),
+        '需要填写服务器地址',
+      );
       expect(
         subsonic.copyWith(address: 'music.example.com').validate(isNew: true),
         '服务器地址要像 https://music.example.com 这样，以 http:// 或 https:// 开头',
       );
-      expect(subsonic.copyWith(address: 'ftp://music.example.com').validate(isNew: true), contains('以 http:// 或 https:// 开头'));
+      expect(
+        subsonic
+            .copyWith(address: 'ftp://music.example.com')
+            .validate(isNew: true),
+        contains('以 http:// 或 https:// 开头'),
+      );
       expect(subsonic.copyWith(username: ' ').validate(isNew: true), '需要填写用户名');
-      expect(subsonic.copyWith(clearPassword: true).validate(isNew: true), '需要填写密码');
+      expect(
+        subsonic.copyWith(clearPassword: true).validate(isNew: true),
+        '需要填写密码',
+      );
       // 编辑时密码可以留空。
-      expect(subsonic.copyWith(clearPassword: true).validate(isNew: false), isNull);
-      expect(subsonic.copyWith(kind: SourceKind.local).validate(isNew: true), '请选择服务器类型');
+      expect(
+        subsonic.copyWith(clearPassword: true).validate(isNew: false),
+        isNull,
+      );
+      expect(
+        subsonic.copyWith(kind: SourceKind.local).validate(isNew: true),
+        '请选择服务器类型',
+      );
     });
 
     test('地址容忍首尾空白，解析结果去掉了末尾斜杠的干扰', () {
-      final parsed = subsonic.copyWith(address: '  https://music.example.com/  ').parsedAddress;
+      final parsed = subsonic
+          .copyWith(address: '  https://music.example.com/  ')
+          .parsedAddress;
       expect(parsed.toString(), 'https://music.example.com/');
       expect(subsonic.copyWith(address: 'https://user@').parsedAddress, isNull);
     });
@@ -186,7 +219,13 @@ void main() {
       servers.acceptSubsonic = false;
       await expectLater(
         connector.test(subsonic),
-        throwsA(isA<MusicSourceException>().having((error) => error.message, 'message', '用户名或密码不对')),
+        throwsA(
+          isA<MusicSourceException>().having(
+            (error) => error.message,
+            'message',
+            '用户名或密码不对',
+          ),
+        ),
       );
       expect(servers.closedClients, 2);
     });
@@ -196,15 +235,21 @@ void main() {
       expect(account.serverName, '家里的音乐');
       expect(account.serverVersion, '10.10.3');
       expect(account.userId, 'u-1');
-      expect(
-        servers.requests.map((request) => request.url.path),
-        ['/System/Info/Public', '/Users/AuthenticateByName'],
-      );
+      expect(servers.requests.map((request) => request.url.path), [
+        '/System/Info/Public',
+        '/Users/AuthenticateByName',
+      ]);
 
       servers.acceptJellyfin = false;
       await expectLater(
         connector.test(jellyfin),
-        throwsA(isA<MusicSourceException>().having((error) => error.message, 'message', '用户名或密码不对')),
+        throwsA(
+          isA<MusicSourceException>().having(
+            (error) => error.message,
+            'message',
+            '用户名或密码不对',
+          ),
+        ),
       );
     });
 
@@ -230,7 +275,10 @@ void main() {
       final row = await db.serverById(config.id);
       expect(row, isNotNull);
       expect(row!.toDomain(), equals(config));
-      expect(await secrets.read(ServerConnector.passwordKey(config.id)), 'hunter2');
+      expect(
+        await secrets.read(ServerConnector.passwordKey(config.id)),
+        'hunter2',
+      );
       // 密码只在钥匙串里，这一行没有任何密码列。
       expect(row.toJson().keys, isNot(contains('password')));
     });
@@ -254,12 +302,21 @@ void main() {
       expect(edited.name, '楼上');
       expect(edited.deviceId, config.deviceId);
       expect(edited.createdAt, config.createdAt);
-      expect(await secrets.read(ServerConnector.passwordKey(config.id)), 'hunter2');
+      expect(
+        await secrets.read(ServerConnector.passwordKey(config.id)),
+        'hunter2',
+      );
       expect(await db.watchServers().first, hasLength(1));
 
       // 改密码才写钥匙串。
-      await connector.save(subsonic.copyWith(password: 'new-secret'), existing: config);
-      expect(await secrets.read(ServerConnector.passwordKey(config.id)), 'new-secret');
+      await connector.save(
+        subsonic.copyWith(password: 'new-secret'),
+        existing: config,
+      );
+      expect(
+        await secrets.read(ServerConnector.passwordKey(config.id)),
+        'new-secret',
+      );
     });
 
     test('钥匙串里的原密码已经不对时，编辑不填密码会失败，数据库里还是原来的', () async {
@@ -267,7 +324,10 @@ void main() {
       await secrets.write(ServerConnector.passwordKey(config.id), 'stale');
       servers.expectedPassword = 'rotated';
       await expectLater(
-        connector.save(subsonic.copyWith(name: '改名', clearPassword: true), existing: config),
+        connector.save(
+          subsonic.copyWith(name: '改名', clearPassword: true),
+          existing: config,
+        ),
         throwsA(isA<MusicSourceException>()),
       );
       expect((await db.serverById(config.id))!.name, config.name);
@@ -277,11 +337,19 @@ void main() {
       final config = await connector.save(subsonic);
       await connector.remove(config);
       expect(await db.serverById(config.id), isNull);
-      expect(await secrets.read(ServerConnector.passwordKey(config.id)), isNull);
+      expect(
+        await secrets.read(ServerConnector.passwordKey(config.id)),
+        isNull,
+      );
 
       final another = await connector.save(jellyfin);
-      final failing = _FailingDeleteStore()..write(ServerConnector.passwordKey(another.id), 'x');
-      final broken = ServerConnector(db: db, secrets: failing, clientFactory: servers.newClient);
+      final failing = _FailingDeleteStore()
+        ..write(ServerConnector.passwordKey(another.id), 'x');
+      final broken = ServerConnector(
+        db: db,
+        secrets: failing,
+        clientFactory: servers.newClient,
+      );
       await expectLater(broken.remove(another), throwsA(isA<StateError>()));
       expect(await db.serverById(another.id), isNotNull);
     });
@@ -297,7 +365,11 @@ void main() {
       db = MuseDatabase(NativeDatabase.memory());
       servers = FakeServers();
       secrets = MemorySecretStore();
-      connector = ServerConnector(db: db, secrets: secrets, clientFactory: servers.newClient);
+      connector = ServerConnector(
+        db: db,
+        secrets: secrets,
+        clientFactory: servers.newClient,
+      );
     });
 
     tearDown(() => db.close());
@@ -321,7 +393,13 @@ void main() {
       await secrets.delete(ServerConnector.passwordKey(config.id));
       await expectLater(
         connector.sourceFor(config),
-        throwsA(isA<MusicSourceException>().having((error) => error.message, 'message', contains('密码读不出来'))),
+        throwsA(
+          isA<MusicSourceException>().having(
+            (error) => error.message,
+            'message',
+            contains('密码读不出来'),
+          ),
+        ),
       );
     });
 
@@ -336,7 +414,10 @@ void main() {
         deviceId: 'd',
         createdAt: DateTime(2026),
       );
-      await expectLater(connector.sourceFor(bogus), throwsA(isA<MusicSourceException>()));
+      await expectLater(
+        connector.sourceFor(bogus),
+        throwsA(isA<MusicSourceException>()),
+      );
       expect(servers.closedClients, 1);
     });
   });

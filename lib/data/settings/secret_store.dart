@@ -17,14 +17,16 @@ class SecureSecretStore implements SecretStore {
   final FlutterSecureStorage _storage;
 
   @override
-  Future<String?> read(String key) => _storage.read(key: key, iOptions: const IOSOptions());
+  Future<String?> read(String key) =>
+      _storage.read(key: key, iOptions: const IOSOptions());
 
   @override
   Future<void> write(String key, String value) =>
       _storage.write(key: key, value: value, iOptions: const IOSOptions());
 
   @override
-  Future<void> delete(String key) => _storage.delete(key: key, iOptions: const IOSOptions());
+  Future<void> delete(String key) =>
+      _storage.delete(key: key, iOptions: const IOSOptions());
 }
 
 /// 只放在内存里的实现：测试与演示模式用，应用退出就没了。
