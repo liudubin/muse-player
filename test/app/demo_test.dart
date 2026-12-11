@@ -1,9 +1,7 @@
 import 'dart:io';
 
-import 'package:drift/native.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:muse_player/app/app_dependencies.dart';
 import 'package:muse_player/app/demo.dart';
 import 'package:muse_player/audio/audio_backend.dart';
 import 'package:muse_player/audio/silent_backend.dart';
