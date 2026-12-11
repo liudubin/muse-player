@@ -14,7 +14,13 @@ http.Response ok(Object? body, {int status = 200}) => http.Response(
   headers: {'content-type': 'application/json; charset=utf-8'},
 );
 
-Map<String, Object?> song(String id, String name, {String albumId = 'al-1', int track = 1, int disc = 1}) => {
+Map<String, Object?> song(
+  String id,
+  String name, {
+  String albumId = 'al-1',
+  int track = 1,
+  int disc = 1,
+}) => {
   'Name': name,
   'Id': id,
   'Type': 'Audio',
@@ -31,7 +37,11 @@ Map<String, Object?> song(String id, String name, {String albumId = 'al-1', int 
   'MediaSources': [
     {'Bitrate': 320000, 'Size': 5240288},
   ],
-  'UserData': {'PlaybackPositionTicks': 0, 'PlayCount': 3, 'LastPlayedDate': '2026-06-02T21:10:00.000Z'},
+  'UserData': {
+    'PlaybackPositionTicks': 0,
+    'PlayCount': 3,
+    'LastPlayedDate': '2026-06-02T21:10:00.000Z',
+  },
   'DateCreated': '2026-05-01T09:30:00.000Z',
 };
 
@@ -63,7 +73,11 @@ class FakeJellyfin {
     final path = request.url.path;
     final method = request.method;
     if (method == 'GET' && path == '/System/Info/Public') {
-      return ok({'ServerName': '家里的音乐', 'Version': '10.10.3', 'ProductName': 'Jellyfin Server'});
+      return ok({
+        'ServerName': '家里的音乐',
+        'Version': '10.10.3',
+        'ProductName': 'Jellyfin Server',
+      });
     }
     if (method == 'POST' && path == '/Users/AuthenticateByName') {
       return ok({
@@ -116,17 +130,27 @@ class FakeJellyfin {
     if (method == 'GET' && path == '/Items') {
       final types = request.url.queryParameters['includeItemTypes'];
       if (request.url.queryParameters['parentId'] == 'al-1') {
-        return ok({'Items': [song('s-1', '夜车窗外'), song('s-2', '末班车站', track: 2)]});
+        return ok({
+          'Items': [song('s-1', '夜车窗外'), song('s-2', '末班车站', track: 2)],
+        });
       }
       if (types == 'MusicAlbum') {
         final parent = request.url.queryParameters['parentId'];
         if (parent == 'lib-music') {
-          return ok({'Items': [albumItem('al-1', '夜航'), albumItem('al-2', '慢船')]});
+          return ok({
+            'Items': [albumItem('al-1', '夜航'), albumItem('al-2', '慢船')],
+          });
         }
-        return ok({'Items': [song('s-1', '夜车窗外'), song('s-2', '末班车站', track: 2)]});
+        return ok({
+          'Items': [song('s-1', '夜车窗外'), song('s-2', '末班车站', track: 2)],
+        });
       }
       if (types == 'Playlist') {
-        return ok({'Items': [{'Id': 'pl-1', 'Name': '夜跑', 'ChildCount': 2}]});
+        return ok({
+          'Items': [
+            {'Id': 'pl-1', 'Name': '夜跑', 'ChildCount': 2},
+          ],
+        });
       }
       return ok({'Items': []});
     }
@@ -171,7 +195,10 @@ void main() {
       final request = fake.requests.single;
       expect(request.url.path, '/Users/AuthenticateByName');
       expect(request.headers['Authorization'], isNotNull);
-      expect(request.headers['Authorization'], contains('DeviceId="device-abc"'));
+      expect(
+        request.headers['Authorization'],
+        contains('DeviceId="device-abc"'),
+      );
       expect(request.headers['Authorization'], isNot(contains('Token=')));
       expect(jsonDecode(request.body), {'Username': 'listen', 'Pw': password});
       expect(result.toString(), isNot(contains('tok-123')));
@@ -180,31 +207,55 @@ void main() {
     });
 
     test('密码不对、登录结果不完整、连不上，各有说明且不带凭据', () async {
-      fake = FakeJellyfin(onRequest: (request) => ok({'error': 'x'}, status: 401));
+      fake = FakeJellyfin(
+        onRequest: (request) => ok({'error': 'x'}, status: 401),
+      );
       var client = MockClient(fake.handle);
       await expectLater(
         JellyfinSource.login(credentials, client: client),
         throwsA(
           isA<MusicSourceException>()
               .having((error) => error.message, 'message', '用户名或密码不对')
-              .having((error) => error.toString(), 'text', isNot(contains(password))),
+              .having(
+                (error) => error.toString(),
+                'text',
+                isNot(contains(password)),
+              ),
         ),
       );
       client.close();
 
-      fake = FakeJellyfin(onRequest: (request) => ok({'User': {'Id': 'u-1'}}));
+      fake = FakeJellyfin(
+        onRequest: (request) => ok({
+          'User': {'Id': 'u-1'},
+        }),
+      );
       client = MockClient(fake.handle);
       await expectLater(
         JellyfinSource.login(credentials, client: client),
-        throwsA(isA<MusicSourceException>().having((error) => error.message, 'message', '服务器没有返回登录结果')),
+        throwsA(
+          isA<MusicSourceException>().having(
+            (error) => error.message,
+            'message',
+            '服务器没有返回登录结果',
+          ),
+        ),
       );
       client.close();
 
-      fake = FakeJellyfin(onRequest: (request) => throw http.ClientException('refused'));
+      fake = FakeJellyfin(
+        onRequest: (request) => throw http.ClientException('refused'),
+      );
       client = MockClient(fake.handle);
       await expectLater(
         JellyfinSource.login(credentials, client: client),
-        throwsA(isA<MusicSourceException>().having((error) => error.message, 'message', '连不上服务器，请检查地址和网络')),
+        throwsA(
+          isA<MusicSourceException>().having(
+            (error) => error.message,
+            'message',
+            '连不上服务器，请检查地址和网络',
+          ),
+        ),
       );
       client.close();
     });
@@ -212,18 +263,32 @@ void main() {
     test('公共信息不需要登录；不是 Jellyfin 就直说', () async {
       fake = FakeJellyfin();
       var client = MockClient(fake.handle);
-      final info = await JellyfinSource.publicInfo(Uri.parse('https://jelly.example.com'), client: client);
+      final info = await JellyfinSource.publicInfo(
+        Uri.parse('https://jelly.example.com'),
+        client: client,
+      );
       expect(info.serverName, '家里的音乐');
       expect(info.serverVersion, '10.10.3');
       expect(info.software, 'Jellyfin Server');
       expect(fake.requests.single.headers['Authorization'], isNull);
       client.close();
 
-      fake = FakeJellyfin(onRequest: (request) => ok({'ProductName': 'Emby Server'}));
+      fake = FakeJellyfin(
+        onRequest: (request) => ok({'ProductName': 'Emby Server'}),
+      );
       client = MockClient(fake.handle);
       await expectLater(
-        JellyfinSource.publicInfo(Uri.parse('https://x.example.com'), client: client),
-        throwsA(isA<MusicSourceException>().having((error) => error.message, 'message', contains('不是 Jellyfin'))),
+        JellyfinSource.publicInfo(
+          Uri.parse('https://x.example.com'),
+          client: client,
+        ),
+        throwsA(
+          isA<MusicSourceException>().having(
+            (error) => error.message,
+            'message',
+            contains('不是 Jellyfin'),
+          ),
+        ),
       );
       client.close();
     });
@@ -262,7 +327,13 @@ void main() {
         );
         await expectLater(
           source.ping(),
-          throwsA(isA<MusicSourceException>().having((error) => error.message, 'message', message)),
+          throwsA(
+            isA<MusicSourceException>().having(
+              (error) => error.message,
+              'message',
+              message,
+            ),
+          ),
         );
         source.close();
       }
@@ -281,10 +352,16 @@ void main() {
       expect(query['sortOrder'], 'Descending');
       expect(query['limit'], '2');
       expect(query['userId'], 'u-1');
-      expect(requestTo('GET', '/UserViews').url.queryParameters['userId'], 'u-1');
+      expect(
+        requestTo('GET', '/UserViews').url.queryParameters['userId'],
+        'u-1',
+      );
       // 音乐库只查一次，之后用缓存。
       await source.albums(page: 1, pageSize: 2);
-      expect(fake.requests.where((r) => r.url.path == '/UserViews'), hasLength(1));
+      expect(
+        fake.requests.where((r) => r.url.path == '/UserViews'),
+        hasLength(1),
+      );
       expect(requestTo('GET', '/Items').url.queryParameters['startIndex'], '2');
       source.close();
     });
@@ -321,23 +398,35 @@ void main() {
       source = make();
       final artists = await source.artists();
       expect(artists.single.name, '远灯');
-      expect(requestTo('GET', '/Artists').url.queryParameters['recursive'], 'true');
+      expect(
+        requestTo('GET', '/Artists').url.queryParameters['recursive'],
+        'true',
+      );
 
       fake = FakeJellyfin(
         onRequest: (request) {
-          if (request.url.path == '/Items' && request.url.queryParameters['albumArtistIds'] == 'ar-1') {
-            return ok({'Items': [albumItem('al-1', '夜航')]});
+          if (request.url.path == '/Items' &&
+              request.url.queryParameters['albumArtistIds'] == 'ar-1') {
+            return ok({
+              'Items': [albumItem('al-1', '夜航')],
+            });
           }
           return ok({'Items': []});
         },
       );
-      source = JellyfinSource(id: 'server-j', credentials: credentials, session: session, client: MockClient(fake.handle));
+      source = JellyfinSource(
+        id: 'server-j',
+        credentials: credentials,
+        session: session,
+        client: MockClient(fake.handle),
+      );
       expect((await source.artistAlbums('ar-1')).single.id, 'al-1');
       source.close();
 
       fake = FakeJellyfin(
         onRequest: (request) {
-          if (request.url.path == '/Items' && request.url.queryParameters['searchTerm'] == '远灯') {
+          if (request.url.path == '/Items' &&
+              request.url.queryParameters['searchTerm'] == '远灯') {
             return ok({
               'Items': [
                 albumItem('al-1', '夜航'),
@@ -349,7 +438,12 @@ void main() {
           return ok({'Items': []});
         },
       );
-      source = JellyfinSource(id: 'server-j', credentials: credentials, session: session, client: MockClient(fake.handle));
+      source = JellyfinSource(
+        id: 'server-j',
+        credentials: credentials,
+        session: session,
+        client: MockClient(fake.handle),
+      );
       final results = await source.search(' 远灯 ');
       expect(results.albums.single.name, '夜航');
       expect(results.artists.single.name, '远灯');
@@ -366,15 +460,26 @@ void main() {
       source = make();
       final playlists = await source.playlists();
       expect(playlists.single.id, 'pl-1');
-      expect(requestTo('GET', '/Items').url.queryParameters['includeItemTypes'], 'Playlist');
+      expect(
+        requestTo('GET', '/Items').url.queryParameters['includeItemTypes'],
+        'Playlist',
+      );
 
       final detail = await source.playlist('pl-1');
       expect(detail.name, '夜跑');
       expect(detail.tracks!.map((track) => track.title), ['夜车窗外', '末班车站']);
 
       fake = FakeJellyfin(onRequest: (request) => ok({'Id': 'pl-new'}));
-      source = JellyfinSource(id: 'server-j', credentials: credentials, session: session, client: MockClient(fake.handle));
-      final created = await source.createPlaylist('晨间', [_track('s-1'), _track('s-2')]);
+      source = JellyfinSource(
+        id: 'server-j',
+        credentials: credentials,
+        session: session,
+        client: MockClient(fake.handle),
+      );
+      final created = await source.createPlaylist('晨间', [
+        _track('s-1'),
+        _track('s-2'),
+      ]);
       expect(created, 'pl-new');
       final create = requestTo('POST', '/Playlists');
       expect(create.url.queryParameters['name'], '晨间');
@@ -383,7 +488,10 @@ void main() {
       expect(create.headers['Authorization'], contains('Token="tok-123"'));
 
       await source.addToPlaylist('pl-1', [_track('s-3')]);
-      expect(requestTo('POST', '/Playlists/pl-1/Items').url.queryParameters['ids'], 's-3');
+      expect(
+        requestTo('POST', '/Playlists/pl-1/Items').url.queryParameters['ids'],
+        's-3',
+      );
       final count = fake.requests.length;
       await source.addToPlaylist('pl-1', const []);
       await source.removeFromPlaylist('pl-1', const []);
@@ -399,12 +507,26 @@ void main() {
 
     test('新建后服务器不返回标识就报错', () async {
       fake = FakeJellyfin(onRequest: (request) => ok({}));
-      source = JellyfinSource(id: 'server-j', credentials: credentials, session: session, client: MockClient(fake.handle));
+      source = JellyfinSource(
+        id: 'server-j',
+        credentials: credentials,
+        session: session,
+        client: MockClient(fake.handle),
+      );
       await expectLater(
         source.createPlaylist('空', const []),
-        throwsA(isA<MusicSourceException>().having((error) => error.message, 'message', contains('没有返回它的标识'))),
+        throwsA(
+          isA<MusicSourceException>().having(
+            (error) => error.message,
+            'message',
+            contains('没有返回它的标识'),
+          ),
+        ),
       );
-      expect(requestTo('POST', '/Playlists').url.queryParameters.containsKey('ids'), isFalse);
+      expect(
+        requestTo('POST', '/Playlists').url.queryParameters.containsKey('ids'),
+        isFalse,
+      );
       source.close();
     });
   });
@@ -451,4 +573,7 @@ void main() {
   });
 }
 
-Track _track(String id) => Track(id: TrackId(kind: SourceKind.jellyfin, value: id), title: '歌 $id');
+Track _track(String id) => Track(
+  id: TrackId(kind: SourceKind.jellyfin, value: id),
+  title: '歌 $id',
+);

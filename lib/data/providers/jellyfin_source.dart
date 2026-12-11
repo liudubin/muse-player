@@ -30,7 +30,11 @@ class JellyfinCredentials {
 
 /// 登录后拿到的会话。令牌只在内存里用，不写进日志。
 class JellyfinSession {
-  const JellyfinSession({required this.userId, required this.token, this.serverId});
+  const JellyfinSession({
+    required this.userId,
+    required this.token,
+    this.serverId,
+  });
 
   final String userId;
   final String token;
@@ -101,21 +105,26 @@ class JellyfinSource implements MusicSource {
     final transport = _clientOf(client);
     try {
       final base = baseOf(address);
-      return await _unwrap(transport, base.replace(path: '${base.path}/System/Info/Public'), null, (
-        body,
-      ) {
-        final productName = _text(body['ProductName']);
-        final isJellyfin = productName == null || productName.toLowerCase().contains('jellyfin');
-        if (!isJellyfin) {
-          throw MusicSourceException('这是一台 $productName，不是 Jellyfin');
-        }
-        return ServerAccount(
-          username: '',
-          serverName: _text(body['ServerName']),
-          serverVersion: _text(body['Version']),
-          software: productName ?? 'jellyfin',
-        );
-      });
+      return await _unwrap(
+        transport,
+        base.replace(path: '${base.path}/System/Info/Public'),
+        null,
+        (body) {
+          final productName = _text(body['ProductName']);
+          final isJellyfin =
+              productName == null ||
+              productName.toLowerCase().contains('jellyfin');
+          if (!isJellyfin) {
+            throw MusicSourceException('这是一台 $productName，不是 Jellyfin');
+          }
+          return ServerAccount(
+            username: '',
+            serverName: _text(body['ServerName']),
+            serverVersion: _text(body['Version']),
+            software: productName ?? 'jellyfin',
+          );
+        },
+      );
     } finally {
       if (owned) {
         transport.close();
@@ -145,7 +154,10 @@ class JellyfinSource implements MusicSource {
               'DeviceId="${credentials.deviceId}", Version="$appVersion"',
         },
         // 请求体只走加密连接，不落盘、不记日志。
-        body: jsonEncode({'Username': credentials.username, 'Pw': credentials.password}),
+        body: jsonEncode({
+          'Username': credentials.username,
+          'Pw': credentials.password,
+        }),
       );
       final body = await _decode(response);
       if (response.statusCode == 401) {
@@ -157,7 +169,11 @@ class JellyfinSource implements MusicSource {
       if (token == null || userId == null) {
         throw const MusicSourceException('服务器没有返回登录结果');
       }
-      return JellyfinSession(userId: userId, token: token, serverId: _text(_map(body)['ServerId']));
+      return JellyfinSession(
+        userId: userId,
+        token: token,
+        serverId: _text(_map(body)['ServerId']),
+      );
     } on http.ClientException {
       throw const MusicSourceException('连不上服务器，请检查地址和网络');
     } finally {
@@ -186,7 +202,9 @@ class JellyfinSource implements MusicSource {
     if (cached != null) {
       return cached;
     }
-    final views = _map(_map(await _get('/UserViews', {'userId': session.userId}))['Items']);
+    final views = _map(
+      _map(await _get('/UserViews', {'userId': session.userId}))['Items'],
+    );
     for (final raw in _list(views)) {
       final view = _map(raw);
       if (view['CollectionType'] == 'music') {
@@ -203,7 +221,10 @@ class JellyfinSource implements MusicSource {
   /// 返回原始的 JSON：多数端点返回对象，会话这类端点返回数组。
   Future<Object?> _get(String path, Map<String, String>? query) async {
     try {
-      final response = await _client.get(_uri(path, query), headers: _authHeaders);
+      final response = await _client.get(
+        _uri(path, query),
+        headers: _authHeaders,
+      );
       final body = await _decode(response);
       _ensureSuccess(response, body);
       return body;
@@ -213,7 +234,12 @@ class JellyfinSource implements MusicSource {
   }
 
   /// 发一个不返回内容的写请求。
-  Future<void> _send(String method, String path, Map<String, String> query, {Object? body}) async {
+  Future<void> _send(
+    String method,
+    String path,
+    Map<String, String> query, {
+    Object? body,
+  }) async {
     try {
       final request = http.Request(method, _uri(path, query));
       request.headers.addAll(_authHeaders);
@@ -221,7 +247,9 @@ class JellyfinSource implements MusicSource {
         request.headers['Content-Type'] = 'application/json';
         request.body = jsonEncode(body);
       }
-      final response = await _client.send(request).then(http.Response.fromStream);
+      final response = await _client
+          .send(request)
+          .then(http.Response.fromStream);
       final decoded = await _decode(response);
       _ensureSuccess(response, decoded);
     } on http.ClientException {
@@ -235,12 +263,20 @@ class JellyfinSource implements MusicSource {
     bool inMusicLibrary = true,
   }) async {
     final library = inMusicLibrary ? await _musicLibrary() : null;
-    final merged = {if (library != null) 'parentId': library, 'userId': session.userId, ...query};
-    return [for (final raw in _list(_map((await _get(path, merged))['Items']))) _map(raw)];
+    final merged = {
+      if (library != null) 'parentId': library,
+      'userId': session.userId,
+      ...query,
+    };
+    return [
+      for (final raw in _list(_map((await _get(path, merged))['Items'])))
+        _map(raw),
+    ];
   }
 
   @override
-  Future<List<Album>> recentAlbums({int limit = 30}) => albums(page: 0, pageSize: limit);
+  Future<List<Album>> recentAlbums({int limit = 30}) =>
+      albums(page: 0, pageSize: limit);
 
   @override
   Future<List<Album>> albums({int page = 0, int pageSize = 50}) async {
@@ -257,7 +293,10 @@ class JellyfinSource implements MusicSource {
 
   @override
   Future<List<Artist>> artists() async {
-    final items = await _items('/Artists', {'recursive': 'true', 'limit': '500'});
+    final items = await _items('/Artists', {
+      'recursive': 'true',
+      'limit': '500',
+    });
     return [for (final item in items) ?_artist(item)];
   }
 
@@ -299,9 +338,18 @@ class JellyfinSource implements MusicSource {
       'limit': '60',
     });
     return SearchResults(
-      albums: [for (final item in items) if (item['Type'] == 'MusicAlbum') ?_album(item)],
-      artists: [for (final item in items) if (item['Type'] == 'MusicArtist') ?_artist(item)],
-      tracks: [for (final item in items) if (item['Type'] == 'Audio') ?_track(item)],
+      albums: [
+        for (final item in items)
+          if (item['Type'] == 'MusicAlbum') ?_album(item),
+      ],
+      artists: [
+        for (final item in items)
+          if (item['Type'] == 'MusicArtist') ?_artist(item),
+      ],
+      tracks: [
+        for (final item in items)
+          if (item['Type'] == 'Audio') ?_track(item),
+      ],
     );
   }
 
@@ -316,13 +364,19 @@ class JellyfinSource implements MusicSource {
 
   @override
   Future<Playlist> playlist(String playlistId) async {
-    final raw = _map(await _get('/Items/$playlistId', {'userId': session.userId}));
+    final raw = _map(
+      await _get('/Items/$playlistId', {'userId': session.userId}),
+    );
     final playlist = _playlist(raw);
     if (playlist == null) {
       throw const MusicSourceException('服务器上找不到这份歌单');
     }
-    final entries = _map(await _get('/Playlists/$playlistId/Items', {'userId': session.userId}));
-    final tracks = [for (final entry in _list(entries['Items'])) ?_track(_map(entry))];
+    final entries = _map(
+      await _get('/Playlists/$playlistId/Items', {'userId': session.userId}),
+    );
+    final tracks = [
+      for (final entry in _list(entries['Items'])) ?_track(_map(entry)),
+    ];
     return playlist.withTracks(tracks);
   }
 
@@ -332,7 +386,8 @@ class JellyfinSource implements MusicSource {
       await _json('/Playlists', 'POST', {
         'userId': session.userId,
         'name': name,
-        if (items.isNotEmpty) 'ids': [for (final track in items) track.id.value].join(','),
+        if (items.isNotEmpty)
+          'ids': [for (final track in items) track.id.value].join(','),
       }),
     );
     final id = _text(body['Id']);
@@ -354,12 +409,19 @@ class JellyfinSource implements MusicSource {
   }
 
   @override
-  Future<void> removeFromPlaylist(String playlistId, List<int> positions) async {
+  Future<void> removeFromPlaylist(
+    String playlistId,
+    List<int> positions,
+  ) async {
     if (positions.isEmpty) {
       return;
     }
     // 服务器只认歌单条目的标识，先按位置把它查出来。
-    final entries = _list(_map(await _get('/Playlists/$playlistId/Items', {'userId': session.userId}))['Items']);
+    final entries = _list(
+      _map(
+        await _get('/Playlists/$playlistId/Items', {'userId': session.userId}),
+      )['Items'],
+    );
     final entryIds = <String>[];
     for (final position in positions) {
       if (position < 0 || position >= entries.length) {
@@ -373,7 +435,9 @@ class JellyfinSource implements MusicSource {
     if (entryIds.isEmpty) {
       return;
     }
-    await _send('DELETE', '/Playlists/$playlistId/Items', {'entryIds': entryIds.join(',')});
+    await _send('DELETE', '/Playlists/$playlistId/Items', {
+      'entryIds': entryIds.join(','),
+    });
   }
 
   @override
@@ -404,24 +468,35 @@ class JellyfinSource implements MusicSource {
 
   /// 续播：只记下当前曲目和进度，服务器上没有「整个队列」这个概念。
   @override
-  Future<void> savePlayQueue(List<Track> queue, int current, Duration position) async {
+  Future<void> savePlayQueue(
+    List<Track> queue,
+    int current,
+    Duration position,
+  ) async {
     if (queue.isEmpty) {
       return;
     }
     final track = queue[current.clamp(0, queue.length - 1)];
-    await _send('POST', '/UserItems/${track.id.value}/UserData', {'userId': session.userId}, body: {
-      'PlaybackPositionTicks': position.inMicroseconds * ticksPerMicrosecond,
-    });
+    await _send(
+      'POST',
+      '/UserItems/${track.id.value}/UserData',
+      {'userId': session.userId},
+      body: {
+        'PlaybackPositionTicks': position.inMicroseconds * ticksPerMicrosecond,
+      },
+    );
   }
 
   /// 其它设备最近五分钟在播的曲目；没有就返回空。
   @override
   Future<RemotePlayQueue?> getPlayQueue() async {
     // 会话接口返回的是数组。
-    final sessions = _list(await _get('/Sessions', {
-      'controllableByUserId': session.userId,
-      'activeWithinSeconds': '300',
-    }));
+    final sessions = _list(
+      await _get('/Sessions', {
+        'controllableByUserId': session.userId,
+        'activeWithinSeconds': '300',
+      }),
+    );
     for (final raw in sessions) {
       final sessionJson = _map(raw);
       final nowPlaying = _map(sessionJson['NowPlayingItem']);
@@ -429,7 +504,9 @@ class JellyfinSource implements MusicSource {
       if (track == null) {
         continue;
       }
-      final positionTicks = _toInt(_map(sessionJson['PlayState'])['PositionTicks']);
+      final positionTicks = _toInt(
+        _map(sessionJson['PlayState'])['PositionTicks'],
+      );
       return RemotePlayQueue(
         entries: [track],
         current: track.id.value,
@@ -443,11 +520,17 @@ class JellyfinSource implements MusicSource {
   }
 
   /// 发一个会返回 JSON 的写请求。
-  Future<Object?> _json(String path, String method, Map<String, String> query) async {
+  Future<Object?> _json(
+    String path,
+    String method,
+    Map<String, String> query,
+  ) async {
     try {
       final request = http.Request(method, _uri(path, query));
       request.headers.addAll(_authHeaders);
-      final response = await _client.send(request).then(http.Response.fromStream);
+      final response = await _client
+          .send(request)
+          .then(http.Response.fromStream);
       final decoded = await _decode(response);
       _ensureSuccess(response, decoded);
       return decoded;
@@ -476,7 +559,10 @@ class JellyfinSource implements MusicSource {
       return;
     }
     final problem = _map(decoded);
-    final detail = _text(problem['detail']) ?? _text(problem['title']) ?? _text(problem['message']);
+    final detail =
+        _text(problem['detail']) ??
+        _text(problem['title']) ??
+        _text(problem['message']);
     switch (status) {
       case 401:
         throw const MusicSourceException('登录已过期，请重新登录', code: 401);
@@ -485,7 +571,10 @@ class JellyfinSource implements MusicSource {
       case 404:
         throw MusicSourceException('服务器上找不到这样东西', code: 404);
       default:
-        throw MusicSourceException(detail ?? '服务器返回了 HTTP $status', code: status);
+        throw MusicSourceException(
+          detail ?? '服务器返回了 HTTP $status',
+          code: status,
+        );
     }
   }
 
@@ -498,7 +587,10 @@ class JellyfinSource implements MusicSource {
   ) async {
     final http.Response response;
     try {
-      response = await client.get(uri, headers: headers ?? {'Accept': 'application/json'});
+      response = await client.get(
+        uri,
+        headers: headers ?? {'Accept': 'application/json'},
+      );
     } on http.ClientException {
       throw const MusicSourceException('连不上服务器，请检查地址和网络');
     }
@@ -515,9 +607,11 @@ List<Object?> _list(Object? value) {
   return value is List<Object?> ? value : [value];
 }
 
-Map<String, Object?> _map(Object? value) => value is Map<String, Object?> ? value : const {};
+Map<String, Object?> _map(Object? value) =>
+    value is Map<String, Object?> ? value : const {};
 
-String? _text(Object? value) => value is String && value.trim().isNotEmpty ? value.trim() : null;
+String? _text(Object? value) =>
+    value is String && value.trim().isNotEmpty ? value.trim() : null;
 
 int? _toInt(Object? value) {
   if (value is int) {
@@ -534,7 +628,9 @@ DateTime? _toDate(Object? value) => DateTime.tryParse(_text(value) ?? '');
 /// 刻换成时长；一刻 100 纳秒，丢掉不足一微秒的零头。
 Duration? _ticksToDuration(Object? value) {
   final ticks = _toInt(value);
-  return ticks == null ? null : Duration(microseconds: ticks ~/ JellyfinSource.ticksPerMicrosecond);
+  return ticks == null
+      ? null
+      : Duration(microseconds: ticks ~/ JellyfinSource.ticksPerMicrosecond);
 }
 
 String? _names(Object? value) {
@@ -587,7 +683,10 @@ Album? _album(Object? value) {
   return Album(
     id: id,
     name: _text(raw['Name']) ?? '',
-    artist: _text(raw['AlbumArtist']) ?? _names(raw['AlbumArtists']) ?? _names(raw['Artists']),
+    artist:
+        _text(raw['AlbumArtist']) ??
+        _names(raw['AlbumArtists']) ??
+        _names(raw['Artists']),
     artistId: _text(_map(_list(raw['ArtistItems']).firstOrNull)['Id']),
     year: _toInt(raw['ProductionYear']),
     trackCount: _toInt(raw['ChildCount']) ?? _toInt(raw['SongCount']),
