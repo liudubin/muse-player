@@ -528,10 +528,11 @@ void main() {
       source = make((request) async => http.Response(envelope(const {}), 200));
       final playable = source.resolvePlayable(_track('s-42'));
       expect(playable.track.id.value, 's-42');
-      expect(playable.uri.path, endsWith('/rest/stream.view'));
-      expect(playable.uri.queryParameters['id'], 's-42');
-      expect(playable.uri.queryParameters['t'], hasLength(32));
-      expect(playable.uri.toString(), isNot(contains(password)));
+      final stream = playable.uri!;
+      expect(stream.path, endsWith('/rest/stream.view'));
+      expect(stream.queryParameters['id'], 's-42');
+      expect(stream.queryParameters['t'], hasLength(32));
+      expect(stream.toString(), isNot(contains(password)));
       expect(playable.headers, isNull);
 
       final cover = source.coverUri('al-1', size: 300)!;
