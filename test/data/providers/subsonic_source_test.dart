@@ -183,7 +183,10 @@ void main() {
         70: '服务器上找不到这样东西',
       };
       for (final entry in cases.entries) {
-        source = make((request) async => http.Response(failed(entry.key, 'raw detail'), 200));
+        source = make(
+          (request) async =>
+              http.Response(failed(entry.key, 'raw detail'), 200),
+        );
         await expectLater(
           source.ping(),
           throwsA(
