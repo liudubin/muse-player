@@ -29,12 +29,12 @@ void main() {
     // 封面的许可登记进系统的许可注册表，和开源软件的许可列在一起。
     final entries = await LicenseRegistry.licenses.toList();
     final coverEntries = entries.where(
-      (entry) => entry.packageNames.any((name) => name.startsWith('演示封面：')),
+      (entry) => entry.packages.any((String name) => name.startsWith('演示封面：')),
     );
     expect(coverEntries, hasLength(4));
     expect(
       coverEntries.any(
-        (entry) => entry.packageNames.contains('演示封面：雾谷（Vallee-brouillard）'),
+        (entry) => entry.packages.contains('演示封面：雾谷（Vallee-brouillard）'),
       ),
       isTrue,
     );
