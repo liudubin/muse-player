@@ -80,10 +80,20 @@ class PlayQueue {
   /// 替换整个队列；随机状态清空，循环模式保留。
   PlayQueue replaceWith(List<String> ids, {int? startIndex}) {
     if (ids.isEmpty) {
-      return copyWith(items: [], index: () => null, shuffle: false, shuffleOrder: []);
+      return copyWith(
+        items: [],
+        index: () => null,
+        shuffle: false,
+        shuffleOrder: [],
+      );
     }
     final start = startIndex == null ? 0 : startIndex.clamp(0, ids.length - 1);
-    return copyWith(items: List.of(ids), index: () => start, shuffle: false, shuffleOrder: []);
+    return copyWith(
+      items: List.of(ids),
+      index: () => start,
+      shuffle: false,
+      shuffleOrder: [],
+    );
   }
 
   PlayQueue playAt(int position) {
@@ -142,11 +152,19 @@ class PlayQueue {
     } else {
       adjusted = current;
     }
-    return copyWith(items: next, index: () => adjusted, shuffleOrder: shuffle ? order : const []);
+    return copyWith(
+      items: next,
+      index: () => adjusted,
+      shuffleOrder: shuffle ? order : const [],
+    );
   }
 
   PlayQueue move(int from, int to) {
-    if (from == to || from < 0 || to < 0 || from >= items.length || to >= items.length) {
+    if (from == to ||
+        from < 0 ||
+        to < 0 ||
+        from >= items.length ||
+        to >= items.length) {
       return this;
     }
     final next = List.of(items);
@@ -186,7 +204,8 @@ class PlayQueue {
       return copyWith(shuffle: false, shuffleOrder: const []);
     }
     final source = random ?? Random();
-    final order = List<int>.generate(items.length, (position) => position)..shuffle(source);
+    final order = List<int>.generate(items.length, (position) => position)
+      ..shuffle(source);
     final current = index;
     if (current != null) {
       order.remove(current);
@@ -211,7 +230,9 @@ class PlayQueue {
       return current;
     }
 
-    final following = shuffle ? _followingInOrder(current) : _followingInList(current);
+    final following = shuffle
+        ? _followingInOrder(current)
+        : _followingInList(current);
     if (following != null) {
       return following;
     }
@@ -246,14 +267,17 @@ class PlayQueue {
     return const StayAtFirst();
   }
 
-  int? _followingInList(int current) => current + 1 < items.length ? current + 1 : null;
+  int? _followingInList(int current) =>
+      current + 1 < items.length ? current + 1 : null;
 
   int? _followingInOrder(int current) {
     final position = shuffleOrder.indexOf(current);
     if (position < 0) {
       return current + 1 < items.length ? current + 1 : null;
     }
-    return position + 1 < shuffleOrder.length ? shuffleOrder[position + 1] : null;
+    return position + 1 < shuffleOrder.length
+        ? shuffleOrder[position + 1]
+        : null;
   }
 
   int? _precedingInOrder(List<int> order, int current) {
@@ -271,5 +295,11 @@ class PlayQueue {
       _orderEquality.equals(other.shuffleOrder, shuffleOrder);
 
   @override
-  int get hashCode => Object.hash(_itemEquality.hash(items), index, repeat, shuffle, _orderEquality.hash(shuffleOrder));
+  int get hashCode => Object.hash(
+    _itemEquality.hash(items),
+    index,
+    repeat,
+    shuffle,
+    _orderEquality.hash(shuffleOrder),
+  );
 }
