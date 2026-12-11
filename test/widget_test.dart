@@ -69,7 +69,9 @@ void main() {
     });
     await tester.pumpWidget(MuseApp(deps: deps));
     await settle(tester);
-    final container = ProviderScope.containerOf(tester.element(find.byType(HomeShell)));
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(HomeShell)),
+    );
     debugPrintSynchronously('STEP tracks=${container.read(tracksProvider)}');
   }
 
