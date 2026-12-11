@@ -50,7 +50,12 @@ class Album {
 
 /// 远端的一位艺人。
 class Artist {
-  const Artist({required this.id, required this.name, this.albumCount, this.coverId});
+  const Artist({
+    required this.id,
+    required this.name,
+    this.albumCount,
+    this.coverId,
+  });
 
   final String id;
   final String name;
@@ -105,7 +110,11 @@ class Playlist {
 
 /// 一次搜索的三类结果。
 class SearchResults {
-  const SearchResults({this.albums = const [], this.artists = const [], this.tracks = const []});
+  const SearchResults({
+    this.albums = const [],
+    this.artists = const [],
+    this.tracks = const [],
+  });
 
   final List<Album> albums;
   final List<Artist> artists;

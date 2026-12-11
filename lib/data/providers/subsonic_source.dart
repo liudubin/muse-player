@@ -11,7 +11,11 @@ import '../../domain/track.dart';
 
 /// 连接 Subsonic 兼容服务器（Navidrome 等）用的凭据。
 class SubsonicCredentials {
-  const SubsonicCredentials({required this.address, required this.username, required this.password});
+  const SubsonicCredentials({
+    required this.address,
+    required this.username,
+    required this.password,
+  });
 
   /// 服务器根地址，可以带子路径（反向代理）。
   final Uri address;
@@ -62,10 +66,12 @@ class SubsonicSource implements MusicSource {
     );
   }
 
-  String _salt() => List.generate(8, (_) => _random.nextInt(16).toRadixString(16)).join();
+  String _salt() =>
+      List.generate(8, (_) => _random.nextInt(16).toRadixString(16)).join();
 
   /// 请求里的令牌是「密码加盐」的摘要，密码本身不出现在地址里。
-  String _token(String salt) => md5.convert(utf8.encode('${credentials.password}$salt')).toString();
+  String _token(String salt) =>
+      md5.convert(utf8.encode('${credentials.password}$salt')).toString();
 
   Uri _uri(String view, Map<String, List<String>> params) {
     final salt = _salt();
@@ -89,16 +95,25 @@ class SubsonicSource implements MusicSource {
     );
   }
 
-  Future<Map<String, Object?>> _call(String view, Map<String, List<String>> params) async {
+  Future<Map<String, Object?>> _call(
+    String view,
+    Map<String, List<String>> params,
+  ) async {
     final uri = _uri(view, params);
     final http.Response response;
     try {
-      response = await _client.get(uri, headers: {'Accept': 'application/json'});
+      response = await _client.get(
+        uri,
+        headers: {'Accept': 'application/json'},
+      );
     } on http.ClientException {
       throw const MusicSourceException('连不上服务器，请检查地址和网络');
     }
     if (response.statusCode != 200) {
-      throw MusicSourceException('服务器返回了 HTTP ${response.statusCode}', code: response.statusCode);
+      throw MusicSourceException(
+        '服务器返回了 HTTP ${response.statusCode}',
+        code: response.statusCode,
+      );
     }
     final Object? decoded;
     try {
@@ -110,7 +125,10 @@ class SubsonicSource implements MusicSource {
     if (body['status'] != 'ok') {
       final error = _map(body['error']);
       final code = _toInt(error['code']);
-      throw MusicSourceException(_messageFor(code, _text(error['message'])), code: code);
+      throw MusicSourceException(
+        _messageFor(code, _text(error['message'])),
+        code: code,
+      );
     }
     return body;
   }
@@ -155,7 +173,9 @@ class SubsonicSource implements MusicSource {
       'size': ['$limit'],
       'offset': const ['0'],
     });
-    return [for (final raw in _list(_map(body['albumList2'])['album'])) ?_album(raw)];
+    return [
+      for (final raw in _list(_map(body['albumList2'])['album'])) ?_album(raw),
+    ];
   }
 
   @override
@@ -165,7 +185,9 @@ class SubsonicSource implements MusicSource {
       'size': ['$pageSize'],
       'offset': ['${page * pageSize}'],
     });
-    return [for (final raw in _list(_map(body['albumList2'])['album'])) ?_album(raw)];
+    return [
+      for (final raw in _list(_map(body['albumList2'])['album'])) ?_album(raw),
+    ];
   }
 
   @override
@@ -188,7 +210,9 @@ class SubsonicSource implements MusicSource {
     final body = await _call('getArtist.view', {
       'id': [artistId],
     });
-    return [for (final raw in _list(_map(body['artist'])['album'])) ?_album(raw)];
+    return [
+      for (final raw in _list(_map(body['artist'])['album'])) ?_album(raw),
+    ];
   }
 
   @override
@@ -201,7 +225,9 @@ class SubsonicSource implements MusicSource {
     if (album == null) {
       throw const MusicSourceException('服务器上找不到这张专辑');
     }
-    return album.withTracks([for (final song in _list(raw['song'])) ?_track(song)]);
+    return album.withTracks([
+      for (final song in _list(raw['song'])) ?_track(song),
+    ]);
   }
 
   @override
@@ -227,7 +253,10 @@ class SubsonicSource implements MusicSource {
   @override
   Future<List<Playlist>> playlists() async {
     final body = await _call('getPlaylists.view', const {});
-    return [for (final raw in _list(_map(body['playlists'])['playlist'])) ?_playlist(raw)];
+    return [
+      for (final raw in _list(_map(body['playlists'])['playlist']))
+        ?_playlist(raw),
+    ];
   }
 
   @override
@@ -240,7 +269,9 @@ class SubsonicSource implements MusicSource {
     if (playlist == null) {
       throw const MusicSourceException('服务器上找不到这份歌单');
     }
-    return playlist.withTracks([for (final entry in _list(raw['entry'])) ?_track(entry)]);
+    return playlist.withTracks([
+      for (final entry in _list(raw['entry'])) ?_track(entry),
+    ]);
   }
 
   @override
@@ -251,7 +282,9 @@ class SubsonicSource implements MusicSource {
       'name': [name],
       'songId': [for (final track in items) track.id.value],
     });
-    final created = (await playlists()).where((playlist) => !before.contains(playlist.id) && playlist.name == name);
+    final created = (await playlists()).where(
+      (playlist) => !before.contains(playlist.id) && playlist.name == name,
+    );
     if (created.isEmpty) {
       throw const MusicSourceException('歌单建好了，但没能确认它的标识');
     }
@@ -270,7 +303,10 @@ class SubsonicSource implements MusicSource {
   }
 
   @override
-  Future<void> removeFromPlaylist(String playlistId, List<int> positions) async {
+  Future<void> removeFromPlaylist(
+    String playlistId,
+    List<int> positions,
+  ) async {
     if (positions.isEmpty) {
       return;
     }
@@ -282,7 +318,12 @@ class SubsonicSource implements MusicSource {
 
   @override
   Playable resolvePlayable(Track track) {
-    return Playable(track: track, uri: _uri('stream.view', {'id': [track.id.value]}));
+    return Playable(
+      track: track,
+      uri: _uri('stream.view', {
+        'id': [track.id.value],
+      }),
+    );
   }
 
   @override
@@ -298,7 +339,11 @@ class SubsonicSource implements MusicSource {
   }
 
   @override
-  Future<void> savePlayQueue(List<Track> queue, int current, Duration position) async {
+  Future<void> savePlayQueue(
+    List<Track> queue,
+    int current,
+    Duration position,
+  ) async {
     if (queue.isEmpty) {
       return;
     }
@@ -336,9 +381,11 @@ List<Object?> _list(Object? value) {
   return value is List<Object?> ? value : [value];
 }
 
-Map<String, Object?> _map(Object? value) => value is Map<String, Object?> ? value : const {};
+Map<String, Object?> _map(Object? value) =>
+    value is Map<String, Object?> ? value : const {};
 
-String? _text(Object? value) => value is String && value.trim().isNotEmpty ? value.trim() : null;
+String? _text(Object? value) =>
+    value is String && value.trim().isNotEmpty ? value.trim() : null;
 
 int? _toInt(Object? value) {
   if (value is int) {
@@ -417,7 +464,12 @@ Artist? _artist(Object? value) {
   if (id == null || name == null) {
     return null;
   }
-  return Artist(id: id, name: name, albumCount: _toInt(raw['albumCount']), coverId: _text(raw['coverArt']));
+  return Artist(
+    id: id,
+    name: name,
+    albumCount: _toInt(raw['albumCount']),
+    coverId: _text(raw['coverArt']),
+  );
 }
 
 Playlist? _playlist(Object? value) {

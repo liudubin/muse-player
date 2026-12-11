@@ -10,7 +10,13 @@ import 'package:muse_player/domain/library_models.dart';
 import 'package:muse_player/domain/track.dart';
 
 /// 一首 Subsonic 歌曲的样本，字段名与线上一致。
-Map<String, Object?> song(String id, String title, {int track = 1, int duration = 180, String album = '夜航'}) => {
+Map<String, Object?> song(
+  String id,
+  String title, {
+  int track = 1,
+  int duration = 180,
+  String album = '夜航',
+}) => {
   'id': id,
   'parent': 'al-1',
   'isDir': false,
@@ -46,10 +52,17 @@ Map<String, Object?> albumJson(String id, String name, int songCount) => {
   'genre': 'Indie',
 };
 
-String envelope(Object? body, {String status = 'ok'}) =>
-    jsonEncode({'subsonic-response': {'status': status, 'version': '1.16.1', 'type': 'navidrome', ..._spread(body)}});
+String envelope(Object? body, {String status = 'ok'}) => jsonEncode({
+  'subsonic-response': {
+    'status': status,
+    'version': '1.16.1',
+    'type': 'navidrome',
+    ..._spread(body),
+  },
+});
 
-Map<String, Object?> _spread(Object? body) => body is Map<String, Object?> ? body : const {};
+Map<String, Object?> _spread(Object? body) =>
+    body is Map<String, Object?> ? body : const {};
 
 String failed(int code, String message) => jsonEncode({
   'subsonic-response': {
@@ -73,7 +86,11 @@ void main() {
     requests = [];
     return SubsonicSource(
       id: 'server-1',
-      credentials: SubsonicCredentials(address: address, username: 'listen', password: password),
+      credentials: SubsonicCredentials(
+        address: address,
+        username: 'listen',
+        password: password,
+      ),
       client: MockClient((request) async {
         requests.add(request);
         return handler(request);
@@ -82,7 +99,8 @@ void main() {
     );
   }
 
-  http.Request requestTo(String view) => requests.singleWhere((request) => request.url.path.endsWith('/$view'));
+  http.Request requestTo(String view) =>
+      requests.singleWhere((request) => request.url.path.endsWith('/$view'));
 
   group('请求与认证', () {
     test('令牌是密码加盐的摘要，密码本身不出现在地址里', () async {
@@ -92,7 +110,10 @@ void main() {
       final salt = uri.queryParameters['s']!;
       expect(salt, hasLength(8));
       expect(uri.queryParameters['u'], 'listen');
-      expect(uri.queryParameters['t'], md5.convert(utf8.encode('$password$salt')).toString());
+      expect(
+        uri.queryParameters['t'],
+        md5.convert(utf8.encode('$password$salt')).toString(),
+      );
       expect(uri.queryParameters['v'], SubsonicSource.apiVersion);
       expect(uri.queryParameters['c'], 'Muse');
       expect(uri.queryParameters['f'], 'json');
@@ -121,8 +142,16 @@ void main() {
     test('空列表的参数不会在地址里留下空键', () async {
       source = make((request) async => http.Response(envelope(const {}), 200));
       // 不带曲目新建歌单：地址里不该出现一个没有值的 songId。
-      await expectLater(source.createPlaylist('空的', const []), throwsA(isA<MusicSourceException>()));
-      expect(requestTo('createPlaylist.view').url.queryParameters.containsKey('songId'), isFalse);
+      await expectLater(
+        source.createPlaylist('空的', const []),
+        throwsA(isA<MusicSourceException>()),
+      );
+      expect(
+        requestTo(
+          'createPlaylist.view',
+        ).url.queryParameters.containsKey('songId'),
+        isFalse,
+      );
       expect(source.coverUri(''), isNull);
       expect(source.coverUri(null), isNull);
       source.close();
@@ -132,7 +161,10 @@ void main() {
   group('连接与错误', () {
     test('连通后拿到账号信息', () async {
       source = make(
-        (request) async => http.Response(envelope({'serverVersion': '0.53.3', 'type': 'navidrome'}), 200),
+        (request) async => http.Response(
+          envelope({'serverVersion': '0.53.3', 'type': 'navidrome'}),
+          200,
+        ),
       );
       final account = await source.ping();
       expect(account.username, 'listen');
@@ -151,7 +183,8 @@ void main() {
         70: '服务器上找不到这样东西',
       };
       for (final entry in cases.entries) {
-        var handler = (http.Request request) async => http.Response(failed(entry.key, 'raw detail'), 200);
+        var handler = (http.Request request) async =>
+            http.Response(failed(entry.key, 'raw detail'), 200);
         source = make(handler);
         await expectLater(
           source.ping(),
@@ -163,11 +196,18 @@ void main() {
         );
         source.close();
       }
-      var handler = (http.Request request) async => http.Response(failed(0, 'boom'), 200);
+      var handler = (http.Request request) async =>
+          http.Response(failed(0, 'boom'), 200);
       source = make(handler);
       await expectLater(
         source.ping(),
-        throwsA(isA<MusicSourceException>().having((error) => error.message, 'message', 'boom')),
+        throwsA(
+          isA<MusicSourceException>().having(
+            (error) => error.message,
+            'message',
+            'boom',
+          ),
+        ),
       );
       source.close();
     });
@@ -176,21 +216,41 @@ void main() {
       source = make((request) async => http.Response('nope', 503));
       await expectLater(
         source.ping(),
-        throwsA(isA<MusicSourceException>().having((error) => error.message, 'message', '服务器返回了 HTTP 503')),
+        throwsA(
+          isA<MusicSourceException>().having(
+            (error) => error.message,
+            'message',
+            '服务器返回了 HTTP 503',
+          ),
+        ),
       );
       source.close();
 
-      source = make((request) async => http.Response('<html>welcome</html>', 200));
+      source = make(
+        (request) async => http.Response('<html>welcome</html>', 200),
+      );
       await expectLater(
         source.ping(),
-        throwsA(isA<MusicSourceException>().having((error) => error.message, 'message', contains('看不懂'))),
+        throwsA(
+          isA<MusicSourceException>().having(
+            (error) => error.message,
+            'message',
+            contains('看不懂'),
+          ),
+        ),
       );
       source.close();
 
       source = make((request) async => throw http.ClientException('refused'));
       await expectLater(
         source.ping(),
-        throwsA(isA<MusicSourceException>().having((error) => error.message, 'message', '连不上服务器，请检查地址和网络')),
+        throwsA(
+          isA<MusicSourceException>().having(
+            (error) => error.message,
+            'message',
+            '连不上服务器，请检查地址和网络',
+          ),
+        ),
       );
       source.close();
     });
@@ -198,7 +258,14 @@ void main() {
 
   group('浏览', () {
     test('最近添加与分页：参数对，只有一条时写成对象也认', () async {
-      source = make((request) async => http.Response(envelope({'albumList2': {'album': albumJson('al-1', '夜航', 2)}}), 200));
+      source = make(
+        (request) async => http.Response(
+          envelope({
+            'albumList2': {'album': albumJson('al-1', '夜航', 2)},
+          }),
+          200,
+        ),
+      );
       final recent = await source.recentAlbums(limit: 12);
       expect(recent.single.id, 'al-1');
       expect(recent.single.name, '夜航');
@@ -225,15 +292,22 @@ void main() {
         ),
       );
       expect(await source.albums(page: 2, pageSize: 50), hasLength(2));
-      expect(requestTo('getAlbumList2.view').url.queryParameters['offset'], '100');
+      expect(
+        requestTo('getAlbumList2.view').url.queryParameters['offset'],
+        '100',
+      );
       source.close();
     });
 
     test('专辑详情带曲目，字段映射完整', () async {
       source = make(
         (request) async => http.Response(
-          envelope({'album': {...albumJson('al-1', '夜航', 2), 'song': [song('s-2', '末班车站', track: 2), song('s-1', '夜车窗外')]}},
-          ),
+          envelope({
+            'album': {
+              ...albumJson('al-1', '夜航', 2),
+              'song': [song('s-2', '末班车站', track: 2), song('s-1', '夜车窗外')],
+            },
+          }),
           200,
         ),
       );
@@ -268,10 +342,18 @@ void main() {
                 {
                   'name': 'Y',
                   'artist': [
-                    {'id': 'ar-1', 'name': '远灯', 'coverArt': 'ar-1', 'albumCount': 2},
+                    {
+                      'id': 'ar-1',
+                      'name': '远灯',
+                      'coverArt': 'ar-1',
+                      'albumCount': 2,
+                    },
                   ],
                 },
-                {'name': 'S', 'artist': {'id': 'ar-2', 'name': '苏晚', 'albumCount': 1}},
+                {
+                  'name': 'S',
+                  'artist': {'id': 'ar-2', 'name': '苏晚', 'albumCount': 1},
+                },
               ],
             },
           }),
@@ -296,7 +378,10 @@ void main() {
           200,
         ),
       );
-      expect((await source.artistAlbums('ar-1')).map((album) => album.id), ['al-1', 'al-2']);
+      expect((await source.artistAlbums('ar-1')).map((album) => album.id), [
+        'al-1',
+        'al-2',
+      ]);
       expect(requestTo('getArtist.view').url.queryParameters['id'], 'ar-1');
       source.close();
     });
@@ -382,7 +467,14 @@ void main() {
       source = make((request) async {
         final view = request.url.path.split('/').last;
         if (view == 'getPlaylists.view') {
-          final body = created ? {'playlist': [..._list(list), {'id': 'pl-3', 'name': '晨间'}]} : list['playlists'];
+          final body = created
+              ? {
+                  'playlist': [
+                    ..._list(list),
+                    {'id': 'pl-3', 'name': '晨间'},
+                  ],
+                }
+              : list['playlists'];
           return http.Response(envelope({'playlists': body}), 200);
         }
         if (view == 'createPlaylist.view') {
@@ -391,7 +483,10 @@ void main() {
         }
         return http.Response(failed(0, 'unexpected $view'), 200);
       });
-      final id = await source.createPlaylist('晨间', [_track('s-1'), _track('s-2')]);
+      final id = await source.createPlaylist('晨间', [
+        _track('s-1'),
+        _track('s-2'),
+      ]);
       expect(id, 'pl-3');
       final create = requestTo('createPlaylist.view').url.queryParametersAll;
       expect(create['name'], ['晨间']);
@@ -403,7 +498,13 @@ void main() {
       source = make((request) async => http.Response(envelope(list), 200));
       await expectLater(
         source.createPlaylist('晨间', const []),
-        throwsA(isA<MusicSourceException>().having((error) => error.message, 'message', contains('没能确认'))),
+        throwsA(
+          isA<MusicSourceException>().having(
+            (error) => error.message,
+            'message',
+            contains('没能确认'),
+          ),
+        ),
       );
       source.close();
 
@@ -483,7 +584,12 @@ void main() {
       source.close();
 
       source = make(
-        (request) async => http.Response(envelope({'playQueue': {'current': 's-2', 'position': 0}}), 200),
+        (request) async => http.Response(
+          envelope({
+            'playQueue': {'current': 's-2', 'position': 0},
+          }),
+          200,
+        ),
       );
       expect(await source.getPlayQueue(), isNull);
       source.close();
@@ -491,9 +597,13 @@ void main() {
   });
 }
 
-Track _track(String id) => Track(id: TrackId(kind: SourceKind.subsonic, value: id), title: '歌 $id');
+Track _track(String id) => Track(
+  id: TrackId(kind: SourceKind.subsonic, value: id),
+  title: '歌 $id',
+);
 
-List<Object?> _list(Map<String, Object?> body) => (body['playlist'] as List<Object?>);
+List<Object?> _list(Map<String, Object?> body) =>
+    (body['playlist'] as List<Object?>);
 
 /// 可复现的「随机」：测试里要比较令牌，盐必须是确定的。
 class _Seeded implements Random {
