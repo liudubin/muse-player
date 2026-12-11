@@ -191,10 +191,7 @@ void main() {
         70: '服务器上找不到这样东西',
       };
       for (final entry in cases.entries) {
-        source = make(
-          (request) async =>
-              ok(failed(entry.key, 'raw detail')),
-        );
+        source = make((request) async => ok(failed(entry.key, 'raw detail')));
         await expectLater(
           source.ping(),
           throwsA(
