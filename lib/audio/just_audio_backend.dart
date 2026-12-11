@@ -10,7 +10,9 @@ class JustAudioBackend implements AudioBackend {
   JustAudioBackend() {
     _player = AudioPlayer();
     _errors = StreamController<Object>.broadcast();
-    _subscriptions.add(_player.errorStream.listen(_errors.add, onError: _errors.add));
+    _subscriptions.add(
+      _player.errorStream.listen(_errors.add, onError: _errors.add),
+    );
     _subscriptions.add(
       _player.playbackEventStream.listen((event) {
         if (event.errorCode != null) {
@@ -28,7 +30,8 @@ class JustAudioBackend implements AudioBackend {
   Future<void> setQueue(List<Playable> items) async {
     final sources = <AudioSource>[
       for (final item in items)
-        if (item.uri case final uri?) AudioSource.uri(uri, headers: item.headers, tag: item.track.id.key),
+        if (item.uri case final uri?)
+          AudioSource.uri(uri, headers: item.headers, tag: item.track.id.key),
     ];
     if (sources.length != items.length) {
       throw StateError('有曲目没有播放地址');
@@ -73,7 +76,8 @@ class JustAudioBackend implements AudioBackend {
   Stream<Duration?> get duration => _player.durationStream;
 
   @override
-  Stream<bool> get playing => _player.playerStateStream.map((state) => state.playing).distinct();
+  Stream<bool> get playing =>
+      _player.playerStateStream.map((state) => state.playing).distinct();
 
   @override
   Stream<int?> get currentIndex => _player.currentIndexStream;

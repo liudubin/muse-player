@@ -106,7 +106,11 @@ class FakeBackend implements AudioBackend {
 }
 
 Track local(String name) {
-  return Track(id: TrackId(kind: SourceKind.local, value: '1/$name.mp3'), title: name.toUpperCase(), location: Uri.file('/$name.mp3'));
+  return Track(
+    id: TrackId(kind: SourceKind.local, value: '1/$name.mp3'),
+    title: name.toUpperCase(),
+    location: Uri.file('/$name.mp3'),
+  );
 }
 
 void main() {
@@ -132,7 +136,8 @@ void main() {
     final snapshots = <String>[];
     final watched = PlayerController(
       backend: backend,
-      onSnapshot: (queue, position, playing) => snapshots.add('${queue.index}:$playing'),
+      onSnapshot: (queue, position, playing) =>
+          snapshots.add('${queue.index}:$playing'),
     );
     await watched.setTracks([a, b, c], startIndex: 1);
 
@@ -249,19 +254,40 @@ void main() {
   });
 
   test('队列快照编解码往返，坏内容返回空', () {
-    final plain = const PlayQueue().replaceWith([a.id.key, b.id.key, c.id.key], startIndex: 1).setRepeat(RepeatMode.all);
-    final restored = decodeQueueSnapshot(encodeQueueSnapshot(plain, {a.id.key: a, b.id.key: b, c.id.key: c}, const Duration(seconds: 7)));
+    final plain = const PlayQueue()
+        .replaceWith([a.id.key, b.id.key, c.id.key], startIndex: 1)
+        .setRepeat(RepeatMode.all);
+    final restored = decodeQueueSnapshot(
+      encodeQueueSnapshot(plain, {
+        a.id.key: a,
+        b.id.key: b,
+        c.id.key: c,
+      }, const Duration(seconds: 7)),
+    );
     expect(restored, isNotNull);
     expect(restored!.queue, equals(plain));
-    expect(restored.tracks.map((track) => track.id.key), [a.id.key, b.id.key, c.id.key]);
+    expect(restored.tracks.map((track) => track.id.key), [
+      a.id.key,
+      b.id.key,
+      c.id.key,
+    ]);
     expect(restored.position, const Duration(seconds: 7));
 
     final shuffled = plain.setShuffle(true, random: Random(9));
-    final restoredShuffled = decodeQueueSnapshot(encodeQueueSnapshot(shuffled, {a.id.key: a, b.id.key: b, c.id.key: c}, Duration.zero));
+    final restoredShuffled = decodeQueueSnapshot(
+      encodeQueueSnapshot(shuffled, {
+        a.id.key: a,
+        b.id.key: b,
+        c.id.key: c,
+      }, Duration.zero),
+    );
     expect(restoredShuffled!.queue, equals(shuffled));
 
     expect(decodeQueueSnapshot('not json'), isNull);
     expect(decodeQueueSnapshot('{"v":1,"tracks":[]}'), isNull);
-    expect(decodeQueueSnapshot('{"v":1,"tracks":[{"kind":"bogus","value":"x"}]}'), isNull);
+    expect(
+      decodeQueueSnapshot('{"v":1,"tracks":[{"kind":"bogus","value":"x"}]}'),
+      isNull,
+    );
   });
 }

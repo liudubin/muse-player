@@ -67,10 +67,12 @@ class PlayerController {
 
   final AudioBackend _backend;
   final Random _random;
-  final void Function(PlayQueue queue, Duration position, bool playing)? _onSnapshot;
+  final void Function(PlayQueue queue, Duration position, bool playing)?
+  _onSnapshot;
   final List<StreamSubscription<Object?>> _subscriptions = [];
   final Map<String, Track> _tracks = {};
-  final StreamController<PlayerSnapshot> _snapshots = StreamController<PlayerSnapshot>.broadcast(sync: true);
+  final StreamController<PlayerSnapshot> _snapshots =
+      StreamController<PlayerSnapshot>.broadcast(sync: true);
   final StreamController<Object> _errors = StreamController<Object>.broadcast();
 
   PlayQueue _queue = const PlayQueue();
@@ -95,14 +97,20 @@ class PlayerController {
   );
 
   /// 用一批曲目替换队列并从 [startIndex] 开始播。
-  Future<void> setTracks(List<Track> tracks, {int startIndex = 0, bool autoplay = true}) async {
+  Future<void> setTracks(
+    List<Track> tracks, {
+    int startIndex = 0,
+    bool autoplay = true,
+  }) async {
     if (tracks.isEmpty) {
       return;
     }
     for (final track in tracks) {
       _tracks[track.id.key] = track;
     }
-    _queue = _queue.replaceWith([for (final track in tracks) track.id.key], startIndex: startIndex);
+    _queue = _queue.replaceWith([
+      for (final track in tracks) track.id.key,
+    ], startIndex: startIndex);
     _completed = false;
     await _applyQueue();
     if (autoplay) {
@@ -112,7 +120,11 @@ class PlayerController {
   }
 
   /// 冷启动时恢复上次的队列与进度。
-  Future<void> restore(PlayQueue queue, List<Track> tracks, Duration position) async {
+  Future<void> restore(
+    PlayQueue queue,
+    List<Track> tracks,
+    Duration position,
+  ) async {
     for (final track in tracks) {
       _tracks[track.id.key] = track;
     }
@@ -244,7 +256,10 @@ class PlayerController {
   }
 
   /// 把队列按播放顺序下发给引擎，并回到当前曲目的位置。
-  Future<void> _applyQueue({Duration? startPosition, bool startOver = false}) async {
+  Future<void> _applyQueue({
+    Duration? startPosition,
+    bool startOver = false,
+  }) async {
     _applying = true;
     try {
       final ordered = _orderedKeys();
@@ -264,7 +279,10 @@ class PlayerController {
       final current = _queue.current;
       final engineIndex = current == null ? -1 : order.indexOf(current);
       if (engineIndex >= 0) {
-        await _backend.playIndex(engineIndex, startPosition: startOver ? Duration.zero : startPosition);
+        await _backend.playIndex(
+          engineIndex,
+          startPosition: startOver ? Duration.zero : startPosition,
+        );
       }
     } finally {
       _applying = false;
@@ -288,11 +306,17 @@ class PlayerController {
     if (!_queue.shuffle) {
       return List.of(_queue.items);
     }
-    return [for (final index in _queue.shuffleOrder) if (index < _queue.items.length) _queue.items[index]];
+    return [
+      for (final index in _queue.shuffleOrder)
+        if (index < _queue.items.length) _queue.items[index],
+    ];
   }
 
   void _onEngineIndexChanged(int? engineIndex) {
-    if (_applying || engineIndex == null || engineIndex < 0 || engineIndex >= _engineOrder.length) {
+    if (_applying ||
+        engineIndex == null ||
+        engineIndex < 0 ||
+        engineIndex >= _engineOrder.length) {
       return;
     }
     final key = _engineOrder[engineIndex];
@@ -336,19 +360,35 @@ class PlayerController {
 }
 
 /// 把快照里的队列序列化成可存库的 JSON。
-String encodeQueueSnapshot(PlayQueue queue, Map<String, Track> tracks, Duration position) {
-  return const _QueueCodec().encode(_Snapshot(queue: queue, tracks: tracks, position: position));
+String encodeQueueSnapshot(
+  PlayQueue queue,
+  Map<String, Track> tracks,
+  Duration position,
+) {
+  return const _QueueCodec().encode(
+    _Snapshot(queue: queue, tracks: tracks, position: position),
+  );
 }
 
 /// 解析存下来的队列快照；内容不合法时返回 null。
-({PlayQueue queue, List<Track> tracks, Duration position})? decodeQueueSnapshot(String json) {
+({PlayQueue queue, List<Track> tracks, Duration position})? decodeQueueSnapshot(
+  String json,
+) {
   return const _QueueCodec().decode(json);
 }
 
-typedef RestoredQueue = ({PlayQueue queue, List<Track> tracks, Duration position});
+typedef RestoredQueue = ({
+  PlayQueue queue,
+  List<Track> tracks,
+  Duration position,
+});
 
 class _Snapshot {
-  const _Snapshot({required this.queue, required this.tracks, required this.position});
+  const _Snapshot({
+    required this.queue,
+    required this.tracks,
+    required this.position,
+  });
 
   final PlayQueue queue;
   final Map<String, Track> tracks;
@@ -404,7 +444,9 @@ class _QueueCodec {
       if (index != null && index >= 0 && index < items.length) {
         queue = queue.playAt(index);
       }
-      final repeat = RepeatMode.values.firstWhereOrNull((mode) => mode.name == raw['repeat']);
+      final repeat = RepeatMode.values.firstWhereOrNull(
+        (mode) => mode.name == raw['repeat'],
+      );
       if (repeat != null) {
         queue = queue.setRepeat(repeat);
       }
@@ -413,7 +455,8 @@ class _QueueCodec {
           for (final value in raw['shuffleOrder'] as List<Object?>? ?? const [])
             if (value is int && value >= 0 && value < items.length) value,
         ];
-        if (order.length == items.length && order.toSet().length == items.length) {
+        if (order.length == items.length &&
+            order.toSet().length == items.length) {
           queue = queue.setShuffle(true).copyWith(shuffleOrder: order);
         }
       }
@@ -421,7 +464,9 @@ class _QueueCodec {
       return (
         queue: queue,
         tracks: tracks,
-        position: positionMs == null || positionMs < 0 ? Duration.zero : Duration(milliseconds: positionMs),
+        position: positionMs == null || positionMs < 0
+            ? Duration.zero
+            : Duration(milliseconds: positionMs),
       );
     } on FormatException {
       return null;
