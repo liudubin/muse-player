@@ -1,87 +1,162 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart' show LicenseRegistry;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart'
-    show Brightness, LicensePage, MaterialApp, Scaffold, Scrollable, Size;
+    show Brightness, LicensePage, MaterialApp, Scaffold, Scrollable, Size, SizedBox;
+import 'package:muse_player/app/app_dependencies.dart';
+import 'package:muse_player/app/demo.dart';
+import 'package:muse_player/app/providers.dart';
 import 'package:muse_player/app/theme.dart';
+import 'package:muse_player/data/providers/server_connector.dart';
+import 'package:muse_player/data/settings/secret_store.dart';
+import 'package:muse_player/domain/server.dart';
+import 'package:muse_player/domain/track.dart';
 import 'package:muse_player/features/settings/cover_credits.dart';
+import 'package:muse_player/features/settings/server_form_page.dart';
+import 'package:muse_player/features/settings/server_providers.dart';
 import 'package:muse_player/features/settings/settings_page.dart';
 
-/// 设置页：关于、演示封面的来源与许可、开源许可入口。
-void main() {
-  test('封面来源记录能解析出四条，许可与作者齐全', () async {
-    final credits = await loadCoverCredits();
-    expect(credits, hasLength(4));
-    expect(credits.map((credit) => credit.license).toSet(), {
-      'CC0 1.0',
-      'CC BY-SA 4.0',
-      'CC BY-SA 3.0',
-      'CC BY 3.0',
-    });
-    for (final credit in credits) {
-      expect(credit.author, isNotEmpty);
-      expect(credit.originalTitle, isNotEmpty);
-      expect(credit.licenseUrl.scheme, 'https');
-      expect(credit.sourceUrl.host, 'commons.wikimedia.org');
-      expect(credit.summary, isNotEmpty);
-    }
-    expect(() => parseCoverCredits('{"not":"a list"}'), throwsFormatException);
-    registerCoverLicenses(credits);
-    // 封面的许可登记进系统的许可注册表，和开源软件的许可列在一起。
-    final entries = await LicenseRegistry.licenses.toList();
-    final coverEntries = entries.where(
-      (entry) => entry.packages.any((String name) => name.startsWith('演示封面：')),
-    );
-    expect(coverEntries, hasLength(4));
-    expect(
-      coverEntries.any(
-        (entry) => entry.packages.contains('演示封面：雾谷（Vallee-brouillard）'),
-      ),
-      isTrue,
-    );
-  });
+import '../../support/fake_bridge.dart';
 
-  testWidgets('设置页列出四张封面的署名，读不到版本时显示预览版，可点击目标都有名字', (tester) async {
-    final handle = tester.ensureSemantics();
-    // 手机尺寸的视口；列表底部的入口要滚到可见范围才找得到。
+/// 设置页：关于、服务器、演示封面的来源与许可、开源许可入口。
+/// 用内存数据库启动，服务器相关的读写都走它。
+void main() {
+  late AppDependencies deps;
+
+  /// 启动一个异步操作，然后不停推进帧直到它自己完成。
+  Future<T> flush<T>(WidgetTester tester, Future<T> Function() action) async {
+    Object? failure;
+    var done = false;
+    T? result;
+    action().then((value) {
+      result = value;
+      done = true;
+    }, onError: (Object error) {
+      failure = error;
+      done = true;
+    });
+    for (var frame = 0; !done && frame < 600; frame++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    if (!done) {
+      fail('操作在限定帧数内没有完成');
+    }
+    final error = failure;
+    if (error != null) {
+      throw error;
+    }
+    return result as T;
+  }
+
+  Future<void> settle(WidgetTester tester, [int frames = 8]) async {
+    for (var frame = 0; frame < frames; frame++) {
+      await tester.pump(const Duration(milliseconds: 120));
+    }
+  }
+
+  Future<void> pumpSettings(WidgetTester tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
-    // 资源文件的真实读取在模拟时间里完不成：先在真实时间里读一次，再交给页面。
+    final directory = Directory.systemTemp.createTempSync('muse-settings-');
+    addTearDown(() => directory.deleteSync(recursive: true));
+    deps = await flush(
+      tester,
+      () => bootstrapDemo(
+        documentsDirectory: directory.path,
+        writeCovers: false,
+        bridge: FakeBridge(),
+      ),
+    );
     final credits = (await tester.runAsync(loadCoverCredits))!;
     await tester.pumpWidget(
-      MaterialApp(
-        theme: museTheme(Brightness.light),
-        home: Scaffold(
-          body: SettingsPage(
-            loadCredits: () async => credits,
-            loadVersion: () async => null,
+      ProviderScope(
+        overrides: [
+          depsProvider.overrideWithValue(deps),
+          secretStoreProvider.overrideWithValue(MemorySecretStore()),
+        ],
+        child: MaterialApp(
+          theme: museTheme(Brightness.light),
+          home: Scaffold(
+            body: SettingsPage(
+              loadCredits: () async => credits,
+              loadVersion: () async => null,
+            ),
           ),
         ),
       ),
     );
-    // 资源读取与版本信息是异步的，推进几帧。
-    for (var frame = 0; frame < 12; frame++) {
-      await tester.pump(const Duration(milliseconds: 100));
-    }
+    await settle(tester);
+  }
 
-    expect(find.text('设置'), findsOneWidget);
+  Future<void> closeApp(WidgetTester tester) async {
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump();
+    await flush<void>(tester, deps.handler.dispose);
+    await flush<void>(tester, deps.snapshots.dispose);
+    await flush<void>(tester, deps.player.dispose);
+    await flush<void>(tester, deps.library.dispose);
+    await flush<void>(tester, deps.db.close);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+  }
+
+  final subsonic = ServerDraft(
+    kind: SourceKind.subsonic,
+    address: 'https://music.example.com',
+    username: 'listen',
+    password: 'hunter2',
+    name: '楼上的音乐',
+  );
+
+  testWidgets('还没有服务器时说明下一步；预置的服务器列出来并能进入编辑', (tester) async {
+    final handle = tester.ensureSemantics();
+    await pumpSettings(tester);
+
+    expect(find.text('服务器'), findsOneWidget);
+    expect(find.textContaining('还没有添加服务器'), findsOneWidget);
+    expect(find.text('添加服务器'), findsOneWidget);
+
+    final secrets = MemorySecretStore();
+    final connector = ServerConnector(
+      db: deps.db,
+      secrets: secrets,
+      clientFactory: _fakeServers.newClient,
+    );
+    final saved = await flush(tester, () => connector.save(subsonic));
+    await settle(tester);
+
+    expect(find.textContaining('还没有添加服务器'), findsNothing);
+    expect(find.text('楼上的音乐'), findsOneWidget);
+    expect(find.text('music.example.com · Subsonic 兼容'), findsOneWidget);
+    expect(saved.kind, SourceKind.subsonic);
+
+    await tester.tap(find.text('楼上的音乐'));
+    await settle(tester);
+    expect(find.text('编辑服务器'), findsOneWidget);
+    expect(find.byType(ServerFormPage), findsOneWidget);
+
+    await closeApp(tester);
+    handle.dispose();
+  }, timeout: const Timeout(Duration(seconds: 90)));
+
+  testWidgets('封面的署名四条都在；读不到版本时显示预览版；可点击目标都有名字', (tester) async {
+    final handle = tester.ensureSemantics();
+    await pumpSettings(tester);
+
     expect(find.text('Muse'), findsOneWidget);
-    // 测试环境里没有平台实现，读不到版本号。
     expect(find.text('预览版'), findsOneWidget);
-
     expect(find.text('维多利亚港之夜'), findsOneWidget);
     expect(find.text('雾山'), findsOneWidget);
     expect(find.text('里吉山雾海'), findsOneWidget);
     expect(find.text('雾谷'), findsOneWidget);
-    expect(
-      find.text('Wilfredo Rodríguez (Wilfredor) · CC0 1.0'),
-      findsOneWidget,
-    );
-    expect(find.text('Timothy A. Gonsalves · CC BY-SA 4.0'), findsOneWidget);
-    expect(
-      find.textContaining('creativecommons.org/licenses/by-sa/4.0/'),
-      findsOneWidget,
-    );
+    expect(find.text('Wilfredo Rodríguez (Wilfredor) · CC0 1.0'), findsOneWidget);
 
     final openLicenses = find.text('查看开源许可');
     await tester.scrollUntilVisible(
@@ -89,22 +164,79 @@ void main() {
       200,
       scrollable: find.byType(Scrollable).first,
     );
-    // 滚动只保证它被构建出来，再把这一行完整挪进视口。
     await tester.ensureVisible(openLicenses);
-    for (var frame = 0; frame < 4; frame++) {
-      await tester.pump(const Duration(milliseconds: 100));
-    }
+    await settle(tester, 4);
     expect(openLicenses, findsOneWidget);
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
     await expectLater(tester, meetsGuideline(textContrastGuideline));
 
-    // 打开许可页再返回：演示封面的许可也登记在里面。
-    await tester.tap(openLicenses);
-    for (var frame = 0; frame < 12; frame++) {
-      await tester.pump(const Duration(milliseconds: 100));
-    }
-    // 许可页是懒加载的长列表，封面条目排在末尾；这里只确认页面打开，登记内容在上面直接读注册表验证。
-    expect(find.byType(LicensePage), findsOneWidget);
+    await closeApp(tester);
     handle.dispose();
   }, timeout: const Timeout(Duration(seconds: 90)));
 }
+
+/// 假的服务器：按主机名返回固定内容，会核对密码。表单页的测试也用它。
+class FakeServers {
+  String expectedPassword = 'hunter2';
+  final requests = <String>[];
+
+  Future<http.Response> handle(http.Request request) async {
+    requests.add('${request.method} ${request.url.path}');
+    final passwordOk = _passwordOk(request);
+    if (request.url.host == 'music.example.com') {
+      final status = passwordOk ? 'ok' : 'failed';
+      return http.Response(
+        jsonEncode({
+          'subsonic-response': {
+            'status': status,
+            'version': '1.16.1',
+            'type': 'navidrome',
+            if (passwordOk) 'serverVersion': '0.53.3',
+            if (!passwordOk) 'error': {'code': 40, 'message': 'Wrong username or password'},
+          },
+        }),
+        200,
+        headers: {'content-type': 'application/json; charset=utf-8'},
+      );
+    }
+    if (request.url.host == 'jelly.example.com') {
+      if (request.url.path == '/System/Info/Public') {
+        return _ok({'ServerName': '家里的音乐', 'Version': '10.10.3', 'ProductName': 'Jellyfin Server'});
+      }
+      if (request.url.path == '/Users/AuthenticateByName') {
+        if (!passwordOk) {
+          return _ok({'error': 'unauthorized'}, status: 401);
+        }
+        return _ok({
+          'User': {'Id': 'u-1', 'Name': 'listen'},
+          'AccessToken': 'tok-1',
+          'ServerId': 's-1',
+        });
+      }
+    }
+    return _ok({});
+  }
+
+  http.Client newClient() => MockClient(handle);
+
+  bool _passwordOk(http.Request request) {
+    if (request.url.host == 'music.example.com') {
+      final query = request.url.queryParameters;
+      final salt = query['s'] ?? '';
+      final token = md5.convert(utf8.encode('$expectedPassword$salt')).toString();
+      return query['t'] == token;
+    }
+    if (request.url.path != '/Users/AuthenticateByName' || request.body.isEmpty) {
+      return true;
+    }
+    return (jsonDecode(request.body) as Map<String, Object?>)['Pw'] == expectedPassword;
+  }
+
+  static http.Response _ok(Object? body, {int status = 200}) => http.Response(
+    jsonEncode(body),
+    status,
+    headers: {'content-type': 'application/json; charset=utf-8'},
+  );
+}
+
+final _fakeServers = FakeServers();

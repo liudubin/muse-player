@@ -1,11 +1,15 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:muse_player/domain/server.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import 'cover_credits.dart';
+import 'server_providers.dart';
 
 /// 设置。现在只有关于、演示封面的来源与许可以及开源许可入口；
 /// 音质、均衡器、同步这些设置项随后续版本加入，没有的就不放空占位。
-class SettingsPage extends StatefulWidget {
+class SettingsPage extends ConsumerStatefulWidget {
   const SettingsPage({super.key, this.loadCredits, this.loadVersion});
 
   /// 读取封面来源记录；默认从随包资源里读。测试里注入，免得依赖真实文件读取。
@@ -15,10 +19,10 @@ class SettingsPage extends StatefulWidget {
   final Future<String?> Function()? loadVersion;
 
   @override
-  State<SettingsPage> createState() => _SettingsPageState();
+  ConsumerState<SettingsPage> createState() => _SettingsPageState();
 }
 
-class _SettingsPageState extends State<SettingsPage> {
+class _SettingsPageState extends ConsumerState<SettingsPage> {
   late final Future<(String?, List<CoverCredit>)> _loaded = _load();
 
   Future<(String?, List<CoverCredit>)> _load() async {
@@ -41,6 +45,7 @@ class _SettingsPageState extends State<SettingsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final servers = ref.watch(serversProvider).value ?? const <ServerConfig>[];
     return Scaffold(
       appBar: AppBar(title: const Text('设置')),
       body: FutureBuilder<(String?, List<CoverCredit>)>(
@@ -55,6 +60,25 @@ class _SettingsPageState extends State<SettingsPage> {
                 leading: const _AppMark(),
                 title: const Text('Muse'),
                 subtitle: Text(version == null ? '预览版' : '版本 $version'),
+              ),
+              const _SectionTitle('服务器'),
+              for (final server in servers)
+                ListTile(
+                  leading: Icon(Icons.dns_outlined, semanticLabel: ServerConfig.kindLabel(server.kind)),
+                  title: Text(server.name),
+                  subtitle: Text(server.subtitle),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => context.push('/settings/servers/${server.id}'),
+                ),
+              if (servers.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.fromLTRB(16, 0, 16, 4),
+                  child: Text('还没有添加服务器。添加 Navidrome、Jellyfin 这类自托管的音乐服务器，就能浏览和播放上面的歌。'),
+                ),
+              ListTile(
+                leading: const Icon(Icons.add),
+                title: const Text('添加服务器'),
+                onTap: () => context.push('/settings/servers/new'),
               ),
               const _SectionTitle('演示封面的来源'),
               const Padding(

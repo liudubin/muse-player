@@ -4,7 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../data/settings/secret_store.dart';
 import '../features/radio/radio_providers.dart';
+import '../features/settings/server_providers.dart';
 import 'app_dependencies.dart';
 import 'demo.dart';
 import 'home_shell.dart';
@@ -57,6 +59,8 @@ class _MuseAppState extends State<MuseApp> {
           radioBrowserApiProvider.overrideWithValue(
             _demoDirectory ??= DemoRadioDirectory(),
           ),
+        // 演示模式不碰系统钥匙串。
+        if (widget.demo != null) secretStoreProvider.overrideWithValue(MemorySecretStore()),
       ],
       child: MaterialApp.router(
         title: 'Muse',

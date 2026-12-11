@@ -7,6 +7,7 @@ import '../features/library/library_page.dart';
 import '../features/player/mini_player.dart';
 import '../features/player/now_playing_page.dart';
 import '../features/radio/radio_page.dart';
+import '../features/settings/server_form_page.dart';
 import '../features/settings/settings_page.dart';
 import 'providers.dart';
 
@@ -115,9 +116,13 @@ class PlaceholderPage extends StatelessWidget {
   }
 }
 
+/// 根导航的钥匙：全屏页和「添加服务器」要盖在页签外壳上面。
+final _rootNavigatorKey = GlobalKey<NavigatorState>();
+
 /// 路由：三页签外壳，加上一层全屏播放页。
 GoRouter buildRouter() {
   return GoRouter(
+    navigatorKey: _rootNavigatorKey,
     initialLocation: '/',
     routes: [
       StatefulShellRoute.indexedStack(
@@ -156,6 +161,20 @@ GoRouter buildRouter() {
               GoRoute(
                 path: '/settings',
                 builder: (context, state) => const SettingsPage(),
+                routes: [
+                  GoRoute(
+                    path: 'servers/new',
+                    // 「添加服务器」是新的一页，不在页签外壳里。
+                    parentNavigatorKey: _rootNavigatorKey,
+                    builder: (context, state) => const ServerFormPage(),
+                  ),
+                  GoRoute(
+                    path: 'servers/:serverId',
+                    parentNavigatorKey: _rootNavigatorKey,
+                    builder: (context, state) =>
+                        ServerFormPage(serverId: state.pathParameters['serverId']),
+                  ),
+                ],
               ),
             ],
           ),
