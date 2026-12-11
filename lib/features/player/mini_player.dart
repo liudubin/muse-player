@@ -35,15 +35,16 @@ class MiniPlayer extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // 顶上那条是真实的播放进度。
-          SizedBox(
-            height: 2,
-            child: LinearProgressIndicator(
-              value: progress,
-              minHeight: 2,
-              backgroundColor: scheme.onSurface.withValues(alpha: 0.08),
+          // 顶上那条是真实的播放进度；直播没有进度，就不画。
+          if (track.duration != null)
+            SizedBox(
+              height: 2,
+              child: LinearProgressIndicator(
+                value: progress,
+                minHeight: 2,
+                backgroundColor: scheme.onSurface.withValues(alpha: 0.08),
+              ),
             ),
-          ),
           Semantics(
             label: '正在播放：${track.displayTitle}，${track.displayArtist}。点按打开播放页',
             button: true,

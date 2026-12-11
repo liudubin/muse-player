@@ -304,7 +304,24 @@ class _ProgressState extends State<_Progress> {
   @override
   Widget build(BuildContext context) {
     final duration = widget.snapshot.current?.duration;
-    final total = duration?.inMilliseconds.toDouble() ?? 0;
+    if (duration == null) {
+      // 直播流没有进度可言：不放一条永远不会动的进度条，直接说明这是直播。
+      final scheme = Theme.of(context).colorScheme;
+      return Semantics(
+        label: '直播中',
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          child: Row(
+            children: [
+              Icon(Icons.circle, size: 8, color: scheme.primary),
+              const SizedBox(width: 8),
+              Text('直播', style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: scheme.primary)),
+            ],
+          ),
+        ),
+      );
+    }
+    final total = duration.inMilliseconds.toDouble();
     final position =
         (_dragging ?? widget.snapshot.position.inMilliseconds.toDouble()).clamp(
           0.0,

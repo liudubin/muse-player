@@ -6,10 +6,11 @@ import '../audio/player_controller.dart';
 import '../features/library/library_page.dart';
 import '../features/player/mini_player.dart';
 import '../features/player/now_playing_page.dart';
+import '../features/radio/radio_page.dart';
 import '../features/settings/settings_page.dart';
 import 'providers.dart';
 
-/// 资料库、歌单、设置三个页签共用一个外壳，底部导航上面挂着迷你播放条。
+/// 资料库、电台、歌单、设置四个页签共用一个外壳，底部导航上面挂着迷你播放条。
 class HomeShell extends StatelessWidget {
   const HomeShell({super.key, required this.navigationShell});
 
@@ -36,6 +37,11 @@ class HomeShell extends StatelessWidget {
             icon: Icon(Icons.library_music_outlined),
             selectedIcon: Icon(Icons.library_music),
             label: '资料库',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.radio_outlined),
+            selectedIcon: Icon(Icons.radio),
+            label: '电台',
           ),
           NavigationDestination(
             icon: Icon(Icons.queue_music_outlined),
@@ -125,6 +131,9 @@ GoRouter buildRouter() {
                 builder: (context, state) => const LibraryPage(),
               ),
             ],
+          ),
+          StatefulShellBranch(
+            routes: [GoRoute(path: '/radio', builder: (context, state) => const RadioPage())],
           ),
           StatefulShellBranch(
             routes: [
