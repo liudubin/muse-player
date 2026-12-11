@@ -264,7 +264,7 @@ class JellyfinSource implements MusicSource {
   }) async {
     final library = inMusicLibrary ? await _musicLibrary() : null;
     final merged = {
-      if (library != null) 'parentId': library,
+      'parentId': ?library,
       'userId': session.userId,
       ...query,
     };
