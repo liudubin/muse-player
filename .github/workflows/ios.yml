@@ -335,6 +335,7 @@ jobs:
       - name: Build for simulator
         run: flutter build ios --simulator
 
+      # 以演示模式启动四次，分别停在资料库、全屏播放页（深浅两种外观）和队列。
       - name: Boot, launch and capture
         env:
           UDID: ${{ steps.sim.outputs.udid }}
@@ -342,12 +343,25 @@ jobs:
           xcrun simctl boot "$UDID" || true
           xcrun simctl bootstatus "$UDID" -b
           xcrun simctl install "$UDID" build/ios/iphonesimulator/Runner.app
-          xcrun simctl launch "$UDID" "$BUNDLE_ID"
-          # 等首帧渲染与字体栅格化完成
-          sleep 15
+          # 状态栏固定成 9:41、满电、Wi-Fi，截图不随运行时刻变化。
+          xcrun simctl status_bar "$UDID" override --time "9:41" \
+            --dataNetwork wifi --wifiMode active --wifiBars 3 \
+            --cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100
           mkdir -p shots small
-          xcrun simctl io "$UDID" screenshot --type=png shots/01-home.png
+          shoot() {
+            xcrun simctl ui "$UDID" appearance "$2"
+            xcrun simctl terminate "$UDID" "$BUNDLE_ID" >/dev/null 2>&1 || true
+            xcrun simctl launch "$UDID" "$BUNDLE_ID" --muse-demo "--muse-screen=$1" >/dev/null
+            # 等首帧、封面解码、页面转场和淡入都结束。
+            sleep "$4"
+            xcrun simctl io "$UDID" screenshot --type=png "shots/$3.png"
+          }
+          shoot library light 01-library 10
+          shoot now-playing dark 02-now-playing-dark 14
+          shoot now-playing light 03-now-playing-light 14
+          shoot queue dark 04-queue-dark 16
           xcrun simctl terminate "$UDID" "$BUNDLE_ID" || true
+          xcrun simctl status_bar "$UDID" clear || true
           xcrun simctl shutdown "$UDID" || true
 
       - name: Downscale

@@ -1,0 +1,135 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:drift/native.dart';
+import 'package:flutter/services.dart' show rootBundle;
+import 'package:go_router/go_router.dart';
+
+import '../audio/play_queue.dart';
+import '../audio/silent_backend.dart';
+import '../data/db/database.dart';
+import '../data/library/library_scanner.dart' show joinPath;
+import '../domain/track.dart';
+import '../features/player/queue_page.dart';
+import 'app_dependencies.dart';
+
+/// 截图与预览用的启动参数：`--muse-demo` 开启演示模式，`--muse-screen=<画面>` 指定停在哪一页。
+class DemoPlan {
+  const DemoPlan({required this.screen});
+
+  final String screen;
+
+  static const screens = ['library', 'now-playing', 'queue'];
+
+  /// 参数里没有 `--muse-demo` 时返回 null，应用按正常方式启动。
+  static DemoPlan? parse(List<String> args) {
+    if (!args.contains('--muse-demo')) {
+      return null;
+    }
+    const prefix = '--muse-screen=';
+    for (final arg in args) {
+      if (arg.startsWith(prefix)) {
+        final name = arg.substring(prefix.length);
+        if (screens.contains(name)) {
+          return DemoPlan(screen: name);
+        }
+      }
+    }
+    return const DemoPlan(screen: 'library');
+  }
+}
+
+/// 演示曲目：几张虚构的中文专辑。封面是公开授权的照片，来源与许可见 assets/demo/CREDITS.md。
+class DemoCatalog {
+  const DemoCatalog._();
+
+  static const coverAssetPrefix = 'assets/demo/covers/cover-';
+  static const coverCount = 4;
+
+  /// [coverPaths] 把封面序号映射到本地文件；没有写出的封面传 null，界面会显示占位封面。
+  static List<Track> tracks(Map<int, String> coverPaths) {
+    var number = 0;
+    Track make(String title, String artist, String album, int seconds, int cover) {
+      number += 1;
+      return Track(
+        id: TrackId(kind: SourceKind.local, value: 'demo/${number.toString().padLeft(2, '0')}.mp3'),
+        title: title,
+        artist: artist,
+        album: album,
+        trackNumber: number,
+        duration: Duration(seconds: seconds),
+        coverPath: coverPaths[cover],
+      );
+    }
+
+    return [
+      make('夜车窗外', '远灯', '通勤', 232, 1),
+      make('末班车站', '远灯', '通勤', 258, 1),
+      make('雾谷', '林间电台', '晨雾', 306, 4),
+      make('山的呼吸', '林间电台', '晨雾', 273, 2),
+      make('海上来信', '苏晚', '慢船', 227, 3),
+      make('慢船', '苏晚', '慢船', 372, 3),
+      make('灯下', '木岛', '夜航', 245, 1),
+    ];
+  }
+}
+
+/// 以演示模式启动：内存数据库、预置曲目、不出声的引擎。正常使用不会走到这里。
+Future<AppDependencies> bootstrapDemo({
+  required String documentsDirectory,
+  DateTime Function()? now,
+  bool writeCovers = true,
+}) async {
+  final coverPaths = <int, String>{};
+  if (writeCovers) {
+    // 封面写成普通文件，这样封面组件、背景取色和锁屏封面都走同一条路径。
+    final covers = joinPath(documentsDirectory, 'DemoCovers');
+    await Directory(covers).create(recursive: true);
+    for (var i = 1; i <= DemoCatalog.coverCount; i++) {
+      final name = 'cover-${i.toString().padLeft(2, '0')}.jpg';
+      final data = await rootBundle.load('${DemoCatalog.coverAssetPrefix}${i.toString().padLeft(2, '0')}.jpg');
+      final file = File(joinPath(covers, name));
+      await file.writeAsBytes(data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes), flush: true);
+      coverPaths[i] = file.path;
+    }
+  }
+  final db = MuseDatabase(NativeDatabase.memory());
+  final deps = await AppDependencies.bootstrap(
+    database: db,
+    backend: SilentBackend(),
+    documentsDirectory: documentsDirectory,
+    now: now,
+    initializeAudioService: false,
+  );
+  final folder = await deps.library.ensureBuiltInFolder();
+  await db.upsertTracks([
+    for (final track in DemoCatalog.tracks(coverPaths))
+      trackRow(track, folderId: folder.id, addedAt: const DateTime(2026, 1, 1)),
+  ]);
+  return deps;
+}
+
+/// 按计划把应用带到指定画面，供截图使用。要在第一帧画出来之后调用。
+Future<void> runDemoPlan(DemoPlan plan, AppDependencies deps, GoRouter router) async {
+  if (plan.screen == 'library') {
+    return;
+  }
+  final tracks = [
+    for (final row in await deps.db.allTracks()) row.toDomain(folderRoot: deps.library.importedDirectory),
+  ];
+  if (tracks.isEmpty) {
+    return;
+  }
+  final start = tracks.indexWhere((track) => track.title == '夜车窗外');
+  await deps.player.setTracks(tracks, startIndex: start < 0 ? 0 : start, autoplay: true);
+  await deps.player.seek(const Duration(seconds: 94));
+  await Future<void>.delayed(const Duration(milliseconds: 700));
+  router.push('/now-playing');
+  await Future<void>.delayed(const Duration(milliseconds: 1200));
+  if (plan.screen == 'queue') {
+    final context = router.routerDelegate.navigatorKey.currentContext;
+    if (context != null) {
+      await showQueuePage(context, deps.player, deps.player.snapshot);
+    }
+  }
+}

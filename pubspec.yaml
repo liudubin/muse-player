@@ -33,3 +33,6 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  # 演示模式的封面，只在以 --muse-demo 启动时使用；来源与许可见 assets/demo/CREDITS.md。
+  assets:
+    - assets/demo/covers/
