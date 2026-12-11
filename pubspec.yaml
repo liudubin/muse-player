@@ -22,6 +22,7 @@ dependencies:
   material_ui: ^1.13.0
   palette_generator: ^0.3.3+7
   path_provider: ^2.1.6
+  rxdart: ^0.28.0
 
 dev_dependencies:
   build_runner: ^2.17.1
