@@ -23,10 +23,13 @@ public final class MuseNativePlugin: NSObject, FlutterPlugin, FlutterStreamHandl
 
   public static func register(with registrar: FlutterPluginRegistrar) {
     let plugin = shared
-    plugin.methodChannel = FlutterMethodChannel(name: channelName, binaryMessenger: registrar.messenger)
-    plugin.eventChannel = FlutterEventChannel(name: eventsName, binaryMessenger: registrar.messenger)
-    registrar.addMethodCallDelegate(plugin, channel: plugin.methodChannel)
-    plugin.eventChannel.setStreamHandler(plugin)
+    let messenger = registrar.messenger()
+    let methods = FlutterMethodChannel(name: channelName, binaryMessenger: messenger)
+    let events = FlutterEventChannel(name: eventsName, binaryMessenger: messenger)
+    plugin.methodChannel = methods
+    plugin.eventChannel = events
+    registrar.addMethodCallDelegate(plugin, channel: methods)
+    events.setStreamHandler(plugin)
   }
 
   public func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
