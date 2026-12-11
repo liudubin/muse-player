@@ -42,6 +42,11 @@ void main() {
     await db.upsertServer(base.copyWith(name: '楼上的音乐（新）'));
 
     final rows = await db.watchServers().first;
+    // 临时诊断：把两行实际存的创建时间写进日志。
+    for (final row in await db.select(db.servers).get()) {
+      // ignore: avoid_print
+      print('DIAG ${row.id} createdAt=${row.createdAt} raw=${row.rawData.data['created_at']}');
+    }
     expect(rows.map((row) => row.id), ['srv-1', 'srv-2']);
     expect(rows.first.toDomain().name, '楼上的音乐（新）');
     expect(rows.first.toDomain(), base.copyWith(name: '楼上的音乐（新）'));
