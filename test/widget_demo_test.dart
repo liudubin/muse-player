@@ -79,28 +79,6 @@ void main() {
     await advance(tester, settleFor);
   }
 
-  testWidgets('画面 radio：电台页有两台收藏，jazz 标签下三台，不联网', (tester) async {
-    final handle = tester.ensureSemantics();
-    await pumpDemo(
-      tester,
-      'radio',
-      settleFor: const Duration(milliseconds: 2200),
-    );
-
-    expect(find.text('我的电台'), findsOneWidget);
-    expect(find.text('夜航电台'), findsOneWidget);
-    expect(find.text('晨间新闻'), findsOneWidget);
-    expect(find.text('Night Waves Radio'), findsOneWidget);
-    expect(find.text('Blue Harbor Jazz'), findsOneWidget);
-    expect(find.text('City Pop 88'), findsNothing);
-    expect(find.byTooltip('取消收藏「夜航电台」'), findsOneWidget);
-    expect(find.byTooltip('收藏「Night Waves Radio」'), findsOneWidget);
-    expect(find.textContaining('电台目录暂时连不上'), findsNothing);
-
-    await closeApp(tester);
-    handle.dispose();
-  }, timeout: const Timeout(Duration(seconds: 90)));
-
   Future<void> closeApp(WidgetTester tester) async {
     await tester.pumpWidget(const SizedBox());
     await tester.pump();
@@ -165,6 +143,28 @@ void main() {
     expect(find.text('接下来播放'), findsOneWidget);
     expect(find.text('慢船'), findsOneWidget);
     expect(find.byTooltip('从队列移除'), findsNWidgets(7));
+
+    await closeApp(tester);
+    handle.dispose();
+  }, timeout: const Timeout(Duration(seconds: 90)));
+
+  testWidgets('画面 radio：电台页有两台收藏，jazz 标签下三台，不联网', (tester) async {
+    final handle = tester.ensureSemantics();
+    await pumpDemo(
+      tester,
+      'radio',
+      settleFor: const Duration(milliseconds: 2200),
+    );
+
+    expect(find.text('我的电台'), findsOneWidget);
+    expect(find.text('夜航电台'), findsOneWidget);
+    expect(find.text('晨间新闻'), findsOneWidget);
+    expect(find.text('Night Waves Radio'), findsOneWidget);
+    expect(find.text('Blue Harbor Jazz'), findsOneWidget);
+    expect(find.text('City Pop 88'), findsNothing);
+    expect(find.byTooltip('取消收藏「夜航电台」'), findsOneWidget);
+    expect(find.byTooltip('收藏「Night Waves Radio」'), findsOneWidget);
+    expect(find.textContaining('电台目录暂时连不上'), findsNothing);
 
     await closeApp(tester);
     handle.dispose();
