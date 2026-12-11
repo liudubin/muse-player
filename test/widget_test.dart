@@ -82,7 +82,9 @@ void main() {
     final container = ProviderScope.containerOf(
       tester.element(find.byType(HomeShell)),
     );
-    debugPrintSynchronously('STEP tracks=${container.read<AsyncValue<List<Track>>>(tracksProvider)}');
+    debugPrintSynchronously(
+      'STEP tracks=${container.read<AsyncValue<List<Track>>>(tracksProvider)}',
+    );
   }
 
   /// 卸载界面并关闭依赖后再推进几帧：数据库关闭时会排一个零时长的清理任务，
