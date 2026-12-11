@@ -86,6 +86,7 @@ class _RadioPageState extends ConsumerState<RadioPage> {
               _StationTile(
                 station: station,
                 playing: _isPlaying(snapshot, station),
+                sounding: _isPlaying(snapshot, station) && snapshot.playing && !snapshot.isStoppedAtEnd,
                 favorited: true,
                 onPlay: () => _play(station),
                 onPause: () => ref.read(depsProvider).player.pause(),
@@ -269,6 +270,8 @@ class _CatalogResults extends StatelessWidget {
               _StationTile(
                 station: station,
                 playing: _RadioPageState._isPlaying(snapshot, station),
+                sounding:
+                    _RadioPageState._isPlaying(snapshot, station) && snapshot.playing && !snapshot.isStoppedAtEnd,
                 favorited: savedUuids.contains(station.uuid),
                 onPlay: () => onPlay(station),
                 onPause: onPause,
@@ -292,6 +295,7 @@ class _StationTile extends StatelessWidget {
   const _StationTile({
     required this.station,
     required this.playing,
+    required this.sounding,
     required this.favorited,
     required this.onPlay,
     required this.onPause,
@@ -299,7 +303,12 @@ class _StationTile extends StatelessWidget {
   });
 
   final RadioStation station;
+
+  /// 是当前曲目：决定高亮与「正在播放」标记。
   final bool playing;
+
+  /// 现在正在出声：决定按钮是暂停还是播放。
+  final bool sounding;
   final bool favorited;
   final VoidCallback onPlay;
   final VoidCallback onPause;
@@ -343,11 +352,11 @@ class _StationTile extends StatelessWidget {
               color: scheme.primary,
               semanticLabel: '正在播放',
             ),
-          // 按钮上的字和它做的事必须一致：播放中就是暂停。
+          // 按钮上的字和它做的事必须一致：正在出声就是暂停，暂停了就是播放。
           TapIcon(
-            icon: playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
-            label: playing ? '暂停' : '播放${station.name}',
-            onPressed: playing ? onPause : onPlay,
+            icon: sounding ? Icons.pause_rounded : Icons.play_arrow_rounded,
+            label: sounding ? '暂停' : '播放${station.name}',
+            onPressed: sounding ? onPause : onPlay,
           ),
           TapIcon(
             icon: favorited ? Icons.star_rounded : Icons.star_border_rounded,
