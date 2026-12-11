@@ -29,7 +29,14 @@ class DemoPlan {
 
   final String screen;
 
-  static const screens = ['library', 'now-playing', 'queue', 'radio', 'settings', 'server-form'];
+  static const screens = [
+    'library',
+    'now-playing',
+    'queue',
+    'radio',
+    'settings',
+    'server-form',
+  ];
 
   /// 参数里没有 `--muse-demo` 时返回 null，应用按正常方式启动。
   static DemoPlan? parse(List<String> args) {
@@ -337,10 +344,9 @@ Future<void> runDemoPlan(
     await deps.db.upsertServer(kDemoServer);
     final container = router.routerDelegate.navigatorKey.currentContext;
     if (container != null && container.mounted) {
-      await ProviderScope.containerOf(
-        container,
-        listen: false,
-      ).read(secretStoreProvider).write(ServerConnector.passwordKey(kDemoServer.id), 'demo');
+      await ProviderScope.containerOf(container, listen: false)
+          .read(secretStoreProvider)
+          .write(ServerConnector.passwordKey(kDemoServer.id), 'demo');
     }
     router.go('/settings');
     await Future<void>.delayed(const Duration(milliseconds: 800));

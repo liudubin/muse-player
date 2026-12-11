@@ -173,7 +173,11 @@ void main() {
 
   testWidgets('画面 settings：设置页里有一台预置的服务器', (tester) async {
     final handle = tester.ensureSemantics();
-    await pumpDemo(tester, 'settings', settleFor: const Duration(milliseconds: 2200));
+    await pumpDemo(
+      tester,
+      'settings',
+      settleFor: const Duration(milliseconds: 2200),
+    );
 
     expect(find.text('设置'), findsOneWidget);
     expect(find.text('服务器'), findsOneWidget);
@@ -188,7 +192,11 @@ void main() {
 
   testWidgets('画面 server-form：盖在页签外壳上的添加服务器表单', (tester) async {
     final handle = tester.ensureSemantics();
-    await pumpDemo(tester, 'server-form', settleFor: const Duration(milliseconds: 2600));
+    await pumpDemo(
+      tester,
+      'server-form',
+      settleFor: const Duration(milliseconds: 2600),
+    );
 
     expect(find.text('添加服务器'), findsOneWidget);
     expect(find.text('服务器地址'), findsOneWidget);
