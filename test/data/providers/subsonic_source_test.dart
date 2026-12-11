@@ -169,10 +169,7 @@ void main() {
   group('连接与错误', () {
     test('连通后拿到账号信息', () async {
       source = make(
-        (request) async => http.Response(
-          envelope({'serverVersion': '0.53.3', 'type': 'navidrome'}),
-          200,
-        ),
+        (request) async => ok(envelope({'serverVersion': '0.53.3', 'type': 'navidrome'})),
       );
       final account = await source.ping();
       expect(account.username, 'listen');
@@ -263,12 +260,9 @@ void main() {
   group('浏览', () {
     test('最近添加与分页：参数对，只有一条时写成对象也认', () async {
       source = make(
-        (request) async => http.Response(
-          envelope({
+        (request) async => ok(envelope({
             'albumList2': {'album': albumJson('al-1', '夜航', 2)},
-          }),
-          200,
-        ),
+          })),
       );
       final recent = await source.recentAlbums(limit: 12);
       expect(recent.single.id, 'al-1');
@@ -286,14 +280,11 @@ void main() {
 
       source.close();
       source = make(
-        (request) async => http.Response(
-          envelope({
+        (request) async => ok(envelope({
             'albumList2': {
               'album': [albumJson('al-1', '一', 1), albumJson('al-2', '二', 1)],
             },
-          }),
-          200,
-        ),
+          })),
       );
       expect(await source.albums(page: 2, pageSize: 50), hasLength(2));
       expect(
@@ -305,15 +296,12 @@ void main() {
 
     test('专辑详情带曲目，字段映射完整', () async {
       source = make(
-        (request) async => http.Response(
-          envelope({
+        (request) async => ok(envelope({
             'album': {
               ...albumJson('al-1', '夜航', 2),
               'song': [song('s-2', '末班车站', track: 2), song('s-1', '夜车窗外')],
             },
-          }),
-          200,
-        ),
+          })),
       );
       final album = await source.album('al-1');
       expect(album.tracks, hasLength(2));
@@ -339,8 +327,7 @@ void main() {
 
     test('艺人与艺人的专辑', () async {
       source = make(
-        (request) async => http.Response(
-          envelope({
+        (request) async => ok(envelope({
             'artists': {
               'index': [
                 {
@@ -360,9 +347,7 @@ void main() {
                 },
               ],
             },
-          }),
-          200,
-        ),
+          })),
       );
       final artists = await source.artists();
       expect(artists.map((artist) => artist.name), ['远灯', '苏晚']);
@@ -371,16 +356,13 @@ void main() {
       source.close();
 
       source = make(
-        (request) async => http.Response(
-          envelope({
+        (request) async => ok(envelope({
             'artist': {
               'id': 'ar-1',
               'name': '远灯',
               'album': [albumJson('al-1', '一', 1), albumJson('al-2', '二', 1)],
             },
-          }),
-          200,
-        ),
+          })),
       );
       expect((await source.artistAlbums('ar-1')).map((album) => album.id), [
         'al-1',
@@ -397,16 +379,13 @@ void main() {
       source.close();
 
       source = make(
-        (request) async => http.Response(
-          envelope({
+        (request) async => ok(envelope({
             'searchResult3': {
               'album': albumJson('al-9', '慢船', 6),
               'artist': {'id': 'ar-3', 'name': '苏晚'},
               'song': [song('s-9', '海上来信', album: '慢船')],
             },
-          }),
-          200,
-        ),
+          })),
       );
       final results = await source.search(' 苏晚 ');
       expect(results.albums.single.name, '慢船');
@@ -450,16 +429,13 @@ void main() {
       source.close();
 
       source = make(
-        (request) async => http.Response(
-          envelope({
+        (request) async => ok(envelope({
             'playlist': {
               'id': 'pl-1',
               'name': '夜跑',
               'entry': song('s-1', '夜车窗外'),
             },
-          }),
-          200,
-        ),
+          })),
       );
       final playlist = await source.playlist('pl-1');
       expect(playlist.tracks!.single.id.value, 's-1');
@@ -564,8 +540,7 @@ void main() {
 
     test('读回播放队列；服务器上没有时返回空', () async {
       source = make(
-        (request) async => http.Response(
-          envelope({
+        (request) async => ok(envelope({
             'playQueue': {
               'current': 's-2',
               'position': 94000,
@@ -573,9 +548,7 @@ void main() {
               'changed': '2026-06-02T21:10:00.000Z',
               'entry': song('s-1', '夜车窗外'),
             },
-          }),
-          200,
-        ),
+          })),
       );
       final remote = (await source.getPlayQueue())!;
       expect(remote.entries.single.title, '夜车窗外');
@@ -589,12 +562,9 @@ void main() {
       source.close();
 
       source = make(
-        (request) async => http.Response(
-          envelope({
+        (request) async => ok(envelope({
             'playQueue': {'current': 's-2', 'position': 0},
-          }),
-          200,
-        ),
+          })),
       );
       expect(await source.getPlayQueue(), isNull);
       source.close();
