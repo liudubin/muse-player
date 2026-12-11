@@ -354,7 +354,7 @@ class _ProgressState extends State<_Progress> {
                 : null,
             semanticFormatterCallback: canSeek
                 ? (value) =>
-                      '播放进度 ${_format(Duration(milliseconds: value.round()))}，共 ${_format(duration!)}'
+                      '播放进度 ${_format(Duration(milliseconds: value.round()))}，共 ${_format(duration)}'
                 : null,
           ),
         ),
@@ -368,7 +368,7 @@ class _ProgressState extends State<_Progress> {
                 style: timeCodeStyle(context),
               ),
               Text(
-                duration == null ? '--:--' : _format(duration),
+                _format(duration),
                 style: timeCodeStyle(context),
               ),
             ],

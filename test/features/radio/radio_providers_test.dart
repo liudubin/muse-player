@@ -98,7 +98,7 @@ void main() {
 
   test('失败后保留搜索词，重试用同一个词并恢复', () async {
     await notifier().search('down');
-    expect(state().stations, isA<AsyncError>());
+    expect(state().stations, isA<AsyncError<List<RadioStation>>>());
     expect(state().query, 'down');
 
     await notifier().retry();
@@ -118,7 +118,7 @@ void main() {
   });
 
   test('收藏与取消收藏：取消时把电台返回来，收藏列表跟着变', () async {
-    const station = RadioStation(
+    final station = RadioStation(
       uuid: 'fav1',
       name: 'Favorites FM',
       streamUrl: Uri.parse('https://x.example.com/a'),

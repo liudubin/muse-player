@@ -8,11 +8,14 @@ import 'package:go_router/go_router.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart'
-    show ChoiceChip, MaterialApp, Size, SizedBox, TextField, TextInputAction;
+    show Brightness, ChoiceChip, MaterialApp, Size, SizedBox, TextField, TextInputAction;
+import 'package:muse_player/app/app_dependencies.dart';
 import 'package:muse_player/app/demo.dart';
 import 'package:muse_player/app/home_shell.dart';
 import 'package:muse_player/app/providers.dart';
 import 'package:muse_player/app/theme.dart';
+import 'package:muse_player/data/db/database.dart';
+import 'package:muse_player/data/radio/radio_browser_api.dart';
 import 'package:muse_player/features/radio/radio_providers.dart';
 
 import '../../support/fake_bridge.dart';
@@ -115,11 +118,11 @@ void main() {
   Future<void> closeApp(WidgetTester tester) async {
     await tester.pumpWidget(const SizedBox());
     await tester.pump();
-    await flush(tester, deps.handler.dispose);
-    await flush(tester, deps.snapshots.dispose);
-    await flush(tester, deps.player.dispose);
-    await flush(tester, deps.library.dispose);
-    await flush(tester, deps.db.close);
+    await flush<void>(tester, deps.handler.dispose);
+    await flush<void>(tester, deps.snapshots.dispose);
+    await flush<void>(tester, deps.player.dispose);
+    await flush<void>(tester, deps.library.dispose);
+    await flush<void>(tester, deps.db.close);
     api.close();
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));

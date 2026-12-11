@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/app_dependencies.dart';
 import '../../app/providers.dart';
+import '../../data/db/database.dart' show RadioStationRowMapper;
 import '../../data/radio/radio_browser_api.dart';
 import '../../domain/radio_station.dart';
 
