@@ -202,10 +202,9 @@ class JellyfinSource implements MusicSource {
     if (cached != null) {
       return cached;
     }
-    final views = _map(
-      _map(await _get('/UserViews', {'userId': session.userId}))['Items'],
-    );
-    for (final raw in _list(views)) {
+    // Items 是数组；先取外层对象再取数组，顺序不能反。
+    final views = _list(_map(await _get('/UserViews', {'userId': session.userId}))['Items']);
+    for (final raw in views) {
       final view = _map(raw);
       if (view['CollectionType'] == 'music') {
         final id = _text(view['Id']);
