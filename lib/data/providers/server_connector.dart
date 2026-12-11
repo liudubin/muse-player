@@ -29,7 +29,7 @@ class ServerConnector {
     http.Client Function()? clientFactory,
     Random? random,
     DateTime Function()? now,
-  }) : _clientFactory = clientFactory ?? () => http.Client(),
+  }) : _clientFactory = clientFactory ?? _newClient,
        _random = random ?? Random.secure(),
        _now = now ?? DateTime.now;
 
@@ -223,6 +223,8 @@ class ServerConnector {
         );
     }
   }
+
+  static http.Client _newClient() => http.Client();
 
   String _newId() => List.generate(
     16,
