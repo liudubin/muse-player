@@ -12,7 +12,9 @@ Future<void> main(List<String> args) async {
   WidgetsFlutterBinding.ensureInitialized();
   if (kDebugMode) {
     // 调试构建里记下启动参数：排查截图流程时用得上，里面没有敏感信息。
-    debugPrint('MUSE 启动参数：$args；MUSE_DEMO_SCREEN=${Platform.environment['MUSE_DEMO_SCREEN']}');
+    debugPrint(
+      'MUSE 启动参数：$args；MUSE_DEMO_SCREEN=${Platform.environment['MUSE_DEMO_SCREEN']}',
+    );
   }
   final plan = DemoPlan.detect(args: args, environment: Platform.environment);
   if (plan == null) {

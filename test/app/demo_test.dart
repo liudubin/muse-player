@@ -47,9 +47,15 @@ void main() {
       )?.screen,
       'queue',
     );
-    expect(DemoPlan.detect(args: const [], environment: environment)?.screen, 'queue');
     expect(
-      DemoPlan.detect(args: const [], environment: const {'MUSE_DEMO_SCREEN': 'bogus'})?.screen,
+      DemoPlan.detect(args: const [], environment: environment)?.screen,
+      'queue',
+    );
+    expect(
+      DemoPlan.detect(
+        args: const [],
+        environment: const {'MUSE_DEMO_SCREEN': 'bogus'},
+      )?.screen,
       'library',
     );
     expect(DemoPlan.detect(args: const [], environment: const {}), isNull);
