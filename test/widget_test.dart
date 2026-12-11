@@ -66,8 +66,10 @@ void main() {
         now: () => addedAt,
         initializeAudioService: false,
       );
+        debugPrintSynchronously('STEP bootstrap done');
       if (tracks.isNotEmpty) {
         final folder = await deps.library.ensureBuiltInFolder();
+        debugPrintSynchronously('STEP inserting ${tracks.length} rows');
         await db.upsertTracks([
           for (final track in tracks)
             trackRow(
@@ -76,9 +78,11 @@ void main() {
               addedAt: addedAt,
             ),
         ]);
+        debugPrintSynchronously('STEP inserted');
       }
     });
     await tester.pumpWidget(MuseApp(deps: deps));
+    debugPrintSynchronously('STEP pumped');
     await settle(tester);
     final container = ProviderScope.containerOf(
       tester.element(find.byType(HomeShell)),
