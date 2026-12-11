@@ -22,7 +22,6 @@ import 'package:muse_player/app/app_dependencies.dart';
 import 'package:muse_player/app/demo.dart';
 import 'package:muse_player/app/providers.dart';
 import 'package:muse_player/app/theme.dart';
-import 'package:muse_player/data/db/database.dart';
 import 'package:muse_player/data/providers/server_connector.dart';
 import 'package:muse_player/data/settings/secret_store.dart';
 import 'package:muse_player/domain/track.dart';
