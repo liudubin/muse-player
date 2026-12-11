@@ -242,8 +242,14 @@ void main() {
 
     await tester.tap(inQueue(firstTitle));
     await settle(tester);
+    // 点选后队列保持打开，方便继续调整；关闭交给下滑或点遮罩。
     expect(deps.player.snapshot.queue.index, 0);
+    expect(find.text('接下来播放'), findsOneWidget);
+    expect(find.bySemanticsLabel('正在播放'), findsOneWidget);
+    await tester.tapAt(const Offset(195, 80));
+    await settle(tester);
     expect(find.text('接下来播放'), findsNothing);
+    mark('TEST flow queue closed');
 
     await tester.tap(find.byTooltip('收起播放页'));
     await settle(tester);
