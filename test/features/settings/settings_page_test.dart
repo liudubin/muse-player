@@ -89,6 +89,11 @@ void main() {
       200,
       scrollable: find.byType(Scrollable).first,
     );
+    // 滚动只保证它被构建出来，再把这一行完整挪进视口。
+    await tester.ensureVisible(openLicenses);
+    for (var frame = 0; frame < 4; frame++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
     expect(openLicenses, findsOneWidget);
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
     await expectLater(tester, meetsGuideline(textContrastGuideline));
