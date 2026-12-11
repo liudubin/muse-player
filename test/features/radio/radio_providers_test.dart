@@ -103,7 +103,8 @@ void main() {
     expect(state().query, 'down');
 
     await notifier().retry();
-    expect(requests, hasLength(2));
+    // 目录连不上时每次都会把轮询域名和三个镜像都试一遍，所以一次请求是四个。
+    expect(requests, hasLength(8));
     expect(state().stations, isA<AsyncData<List<RadioStation>>>());
     expect(state().query, 'down');
   });
@@ -138,9 +139,8 @@ void main() {
       (previous, next) {},
     );
     addTearDown(subscription.close);
-    expect(
-      container.read(favoriteStationsProvider).value?.single.name,
-      'Favorites FM',
-    );
+    // 流式提供者要先等到它的第一个值。
+    final favorites = await container.read(favoriteStationsProvider.future);
+    expect(favorites.single.name, 'Favorites FM');
   });
 }

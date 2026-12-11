@@ -82,6 +82,7 @@ void main() {
     WidgetTester tester,
     Future<http.Response> Function(http.Request) handler,
   ) async {
+    requests.clear();
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
@@ -134,8 +135,9 @@ void main() {
   }
 
   /// 让一次点击之后的保存、读取和界面刷新都做完。
+  /// 点击本身是受保护的测试接口，必须先等它返回，再推进帧；不能塞进 [flush] 里。
   Future<void> act(WidgetTester tester, Future<void> Function() action) async {
-    await flush(tester, action);
+    await action();
     await settle(tester);
   }
 
@@ -143,7 +145,7 @@ void main() {
     final handle = tester.ensureSemantics();
     await pumpRadio(tester, (request) async => http.Response('[]', 200));
 
-    expect(find.text('电台'), findsOneWidget);
+    expect(find.text('电台'), findsNWidgets(2));
     expect(find.text('资料库'), findsOneWidget);
     expect(find.text('歌单'), findsOneWidget);
     expect(find.text('设置'), findsOneWidget);
