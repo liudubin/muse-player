@@ -76,10 +76,8 @@ class SubsonicSource implements MusicSource {
   Uri _uri(String view, Map<String, List<String>> params) {
     final salt = _salt();
     final base = _base;
-    return Uri(
-      scheme: base.scheme,
-      host: base.host,
-      port: base.port,
+    // 多值参数只有 replace 支持；Uri 的构造函数不认重复的键。
+    return base.replace(
       path: '${base.path}/rest/$view',
       queryParametersAll: {
         'u': [credentials.username],

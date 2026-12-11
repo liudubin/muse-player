@@ -78,7 +78,7 @@ void main() {
   late SubsonicSource source;
 
   SubsonicSource make(
-    http.Response Function(http.Request request) handler, {
+    Future<http.Response> Function(http.Request request) handler, {
     Uri address = Uri.parse('https://music.example.com'),
     Random? random,
     int seed = 7,
@@ -183,9 +183,7 @@ void main() {
         70: '服务器上找不到这样东西',
       };
       for (final entry in cases.entries) {
-        var handler = (http.Request request) async =>
-            http.Response(failed(entry.key, 'raw detail'), 200);
-        source = make(handler);
+        source = make((request) async => http.Response(failed(entry.key, 'raw detail'), 200));
         await expectLater(
           source.ping(),
           throwsA(
@@ -196,9 +194,7 @@ void main() {
         );
         source.close();
       }
-      var handler = (http.Request request) async =>
-          http.Response(failed(0, 'boom'), 200);
-      source = make(handler);
+      source = make((request) async => http.Response(failed(0, 'boom'), 200));
       await expectLater(
         source.ping(),
         throwsA(
