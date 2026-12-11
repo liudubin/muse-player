@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:drift/native.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show ListTile, SizedBox;
 import 'package:muse_player/app/app_dependencies.dart';
@@ -155,7 +154,7 @@ void main() {
     await tester.tap(find.text('Big Endian Title'));
     await settle(tester);
     mark('TEST flow tapped');
-    final position = deps.player.snapshot.queue.index;
+    final position = deps.player.snapshot.queue.index!;
     final length = deps.player.snapshot.queue.items.length;
     expect(length, 3);
     expect(deps.player.snapshot.current?.title, 'Big Endian Title');
