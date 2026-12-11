@@ -83,8 +83,17 @@ void main() {
     expect(m4a.bitrate, 128000);
     expect(m4a.trackTotal, 8);
     expect(m4a.toDomain().location, isNull);
-    expect(m4a.toDomain(folderRoot: '/music').location, Uri.file('/music/c.m4a'));
-    expect(rows.firstWhere((row) => row.path == '$folderId/sub/b.flac').toDomain(folderRoot: '/music/').location, Uri.file('/music/sub/b.flac'));
+    expect(
+      m4a.toDomain(folderRoot: '/music').location,
+      Uri.file('/music/c.m4a'),
+    );
+    expect(
+      rows
+          .firstWhere((row) => row.path == '$folderId/sub/b.flac')
+          .toDomain(folderRoot: '/music/')
+          .location,
+      Uri.file('/music/sub/b.flac'),
+    );
 
     expect(reader.written, hasLength(2));
     expect(
