@@ -315,7 +315,12 @@ class _ProgressState extends State<_Progress> {
             children: [
               Icon(Icons.circle, size: 8, color: scheme.primary),
               const SizedBox(width: 8),
-              Text('直播', style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: scheme.primary)),
+              Text(
+                '直播',
+                style: Theme.of(
+                  context,
+                ).textTheme.bodyMedium?.copyWith(color: scheme.primary),
+              ),
             ],
           ),
         ),

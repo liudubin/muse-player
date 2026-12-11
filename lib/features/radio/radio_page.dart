@@ -66,9 +66,11 @@ class _RadioPageState extends ConsumerState<RadioPage> {
 
   @override
   Widget build(BuildContext context) {
-    final favorites = ref.watch(favoriteStationsProvider).value ?? const <RadioStation>[];
+    final favorites =
+        ref.watch(favoriteStationsProvider).value ?? const <RadioStation>[];
     final catalog = ref.watch(radioCatalogProvider);
-    final snapshot = ref.watch(playerSnapshotProvider).value ?? PlayerSnapshot.empty;
+    final snapshot =
+        ref.watch(playerSnapshotProvider).value ?? PlayerSnapshot.empty;
     final savedUuids = {for (final station in favorites) station.uuid};
 
     return Scaffold(
@@ -94,7 +96,8 @@ class _RadioPageState extends ConsumerState<RadioPage> {
             child: TextField(
               controller: _search,
               textInputAction: TextInputAction.search,
-              onSubmitted: (value) => ref.read(radioCatalogProvider.notifier).search(value),
+              onSubmitted: (value) =>
+                  ref.read(radioCatalogProvider.notifier).search(value),
               decoration: InputDecoration(
                 // 标签始终在，占位只放补充提示。
                 labelText: '搜索电台',
@@ -106,7 +109,11 @@ class _RadioPageState extends ConsumerState<RadioPage> {
                     if (_search.text.isEmpty) {
                       return const SizedBox.shrink();
                     }
-                    return TapIcon(icon: Icons.clear, label: '清除搜索词', onPressed: _search.clear);
+                    return TapIcon(
+                      icon: Icons.clear,
+                      label: '清除搜索词',
+                      onPressed: _search.clear,
+                    );
                   },
                 ),
                 border: const OutlineInputBorder(),
@@ -128,7 +135,9 @@ class _RadioPageState extends ConsumerState<RadioPage> {
                         // 这些是目录的检索词，按原文显示。
                         tooltip: '看 $tag 标签下的电台',
                         selected: tag == catalog.selectedTag,
-                        onSelected: (_) => ref.read(radioCatalogProvider.notifier).browseTag(tag),
+                        onSelected: (_) => ref
+                            .read(radioCatalogProvider.notifier)
+                            .browseTag(tag),
                       ),
                     ),
                 ],
@@ -151,7 +160,9 @@ class _RadioPageState extends ConsumerState<RadioPage> {
 
   static bool _isPlaying(PlayerSnapshot snapshot, RadioStation station) {
     final current = snapshot.current;
-    return current != null && current.id.kind == SourceKind.radio && current.id.value == station.uuid;
+    return current != null &&
+        current.id.kind == SourceKind.radio &&
+        current.id.value == station.uuid;
   }
 }
 
@@ -169,7 +180,9 @@ class _SectionTitle extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 20, 16, 4),
       child: Text(
         text,
-        style: Theme.of(context).textTheme.titleSmall?.copyWith(color: secondary, letterSpacing: 0.3),
+        style: Theme.of(
+          context,
+        ).textTheme.titleSmall?.copyWith(color: secondary, letterSpacing: 0.3),
       ),
     );
   }
@@ -184,7 +197,10 @@ class _Hint extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-      child: Text(text, style: Theme.of(context).textTheme.bodyMedium?.copyWith(height: 1.6)),
+      child: Text(
+        text,
+        style: Theme.of(context).textTheme.bodyMedium?.copyWith(height: 1.6),
+      ),
     );
   }
 }
@@ -231,7 +247,10 @@ class _CatalogResults extends StatelessWidget {
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
               ),
-              TextButton(onPressed: () => onRetry(context), child: const Text('重试')),
+              TextButton(
+                onPressed: () => onRetry(context),
+                child: const Text('重试'),
+              ),
             ],
           ),
         ),
@@ -261,7 +280,10 @@ class _CatalogResults extends StatelessWidget {
   }
 
   void onRetry(BuildContext context) {
-    ProviderScope.containerOf(context, listen: false).read(radioCatalogProvider.notifier).retry();
+    ProviderScope.containerOf(
+      context,
+      listen: false,
+    ).read(radioCatalogProvider.notifier).retry();
   }
 }
 
@@ -289,7 +311,8 @@ class _StationTile extends StatelessWidget {
     final details = [
       if (station.bitrate != null) '${station.bitrate} kbps',
       if (station.codec != null && station.codec!.isNotEmpty) station.codec!,
-      if (station.countryCode != null && station.countryCode!.isNotEmpty) station.countryCode!,
+      if (station.countryCode != null && station.countryCode!.isNotEmpty)
+        station.countryCode!,
     ].join(' · ');
     return ListTile(
       contentPadding: const EdgeInsets.only(left: 16, right: 4),
@@ -298,7 +321,12 @@ class _StationTile extends StatelessWidget {
         station.name,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: playing ? textTheme.bodyLarge?.copyWith(color: scheme.primary, fontWeight: FontWeight.w600) : null,
+        style: playing
+            ? textTheme.bodyLarge?.copyWith(
+                color: scheme.primary,
+                fontWeight: FontWeight.w600,
+              )
+            : null,
       ),
       subtitle: Text(
         [station.subtitle, if (details.isNotEmpty) details].join(' · '),
@@ -308,7 +336,12 @@ class _StationTile extends StatelessWidget {
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (playing) Icon(Icons.graphic_eq, color: scheme.primary, semanticLabel: '正在播放'),
+          if (playing)
+            Icon(
+              Icons.graphic_eq,
+              color: scheme.primary,
+              semanticLabel: '正在播放',
+            ),
           // 按钮上的字和它做的事必须一致：播放中就是暂停。
           TapIcon(
             icon: playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
@@ -340,7 +373,11 @@ class StationIcon extends StatelessWidget {
     final radius = BorderRadius.circular(6);
     final favicon = station.favicon;
     if (favicon == null) {
-      return Semantics(label: station.name, image: true, child: _placeholder(context, radius));
+      return Semantics(
+        label: station.name,
+        image: true,
+        child: _placeholder(context, radius),
+      );
     }
     return Semantics(
       label: '${station.name} 的图标',
@@ -352,7 +389,8 @@ class StationIcon extends StatelessWidget {
           width: size,
           height: size,
           fit: BoxFit.cover,
-          errorBuilder: (context, error, stackTrace) => _placeholder(context, radius),
+          errorBuilder: (context, error, stackTrace) =>
+              _placeholder(context, radius),
         ),
       ),
     );
@@ -360,7 +398,10 @@ class StationIcon extends StatelessWidget {
 
   Widget _placeholder(BuildContext context, BorderRadius radius) {
     final scheme = Theme.of(context).colorScheme;
-    final hash = station.uuid.runes.fold<int>(0, (sum, rune) => (sum + rune) % 997);
+    final hash = station.uuid.runes.fold<int>(
+      0,
+      (sum, rune) => (sum + rune) % 997,
+    );
     final tint = hash.isEven ? scheme.primary : scheme.onSurface;
     return Container(
       width: size,

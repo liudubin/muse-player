@@ -56,7 +56,10 @@ void main() {
       initializeAudioService: false,
     );
     container = ProviderContainer(
-      overrides: [depsProvider.overrideWithValue(deps), radioBrowserApiProvider.overrideWithValue(api)],
+      overrides: [
+        depsProvider.overrideWithValue(deps),
+        radioBrowserApiProvider.overrideWithValue(api),
+      ],
     );
     addTearDown(container.dispose);
   });
@@ -67,7 +70,8 @@ void main() {
     api.close();
   });
 
-  RadioCatalogNotifier notifier() => container.read(radioCatalogProvider.notifier);
+  RadioCatalogNotifier notifier() =>
+      container.read(radioCatalogProvider.notifier);
   RadioCatalogState state() => container.read(radioCatalogProvider);
 
   test('按标签浏览：带上标签，结果放进状态', () async {
@@ -114,7 +118,11 @@ void main() {
   });
 
   test('收藏与取消收藏：取消时把电台返回来，收藏列表跟着变', () async {
-    const station = RadioStation(uuid: 'fav1', name: 'Favorites FM', streamUrl: Uri.parse('https://x.example.com/a'));
+    const station = RadioStation(
+      uuid: 'fav1',
+      name: 'Favorites FM',
+      streamUrl: Uri.parse('https://x.example.com/a'),
+    );
 
     expect(await toggleFavorite(deps, station, now: addedAt), isNull);
     expect(await deps.db.watchRadioStations().first, hasLength(1));
@@ -124,8 +132,14 @@ void main() {
     expect(await deps.db.watchRadioStations().first, isEmpty);
 
     await favorite(deps, station, now: addedAt);
-    final subscription = container.listen(favoriteStationsProvider, (previous, next) {});
+    final subscription = container.listen(
+      favoriteStationsProvider,
+      (previous, next) {},
+    );
     addTearDown(subscription.close);
-    expect(container.read(favoriteStationsProvider).value?.single.name, 'Favorites FM');
+    expect(
+      container.read(favoriteStationsProvider).value?.single.name,
+      'Favorites FM',
+    );
   });
 }

@@ -14,11 +14,22 @@ final radioBrowserApiProvider = Provider<RadioBrowserApi>((ref) {
 /// 收藏的电台，按收藏先后排。
 final favoriteStationsProvider = StreamProvider<List<RadioStation>>((ref) {
   final db = ref.watch(depsProvider).db;
-  return db.watchRadioStations().map((rows) => [for (final row in rows) row.toDomain()]);
+  return db.watchRadioStations().map(
+    (rows) => [for (final row in rows) row.toDomain()],
+  );
 });
 
 /// 目录里常见的几个标签。它们是检索词，按原文显示，翻译了就对不上。
-const kRadioTags = ['pop', 'news', 'rock', 'jazz', 'classical', 'electronic', 'chinese', 'talk'];
+const kRadioTags = [
+  'pop',
+  'news',
+  'rock',
+  'jazz',
+  'classical',
+  'electronic',
+  'chinese',
+  'talk',
+];
 
 /// 电台目录浏览的状态：选中的标签、搜索词，以及对应的结果。
 class RadioCatalogState {
@@ -45,9 +56,15 @@ class RadioCatalogNotifier extends Notifier<RadioCatalogState> {
     state = RadioCatalogState(selectedTag: tag, stations: const AsyncLoading());
     try {
       final stations = await _api.search(tag: tag);
-      state = RadioCatalogState(selectedTag: tag, stations: AsyncData(stations));
+      state = RadioCatalogState(
+        selectedTag: tag,
+        stations: AsyncData(stations),
+      );
     } on RadioBrowserException catch (error, stackTrace) {
-      state = RadioCatalogState(selectedTag: tag, stations: AsyncError(error, stackTrace));
+      state = RadioCatalogState(
+        selectedTag: tag,
+        stations: AsyncError(error, stackTrace),
+      );
     }
   }
 
@@ -65,7 +82,10 @@ class RadioCatalogNotifier extends Notifier<RadioCatalogState> {
       final stations = await _api.search(name: query);
       state = RadioCatalogState(query: query, stations: AsyncData(stations));
     } on RadioBrowserException catch (error, stackTrace) {
-      state = RadioCatalogState(query: query, stations: AsyncError(error, stackTrace));
+      state = RadioCatalogState(
+        query: query,
+        stations: AsyncError(error, stackTrace),
+      );
     }
   }
 
@@ -88,10 +108,17 @@ class RadioCatalogNotifier extends Notifier<RadioCatalogState> {
   }
 }
 
-final radioCatalogProvider = NotifierProvider<RadioCatalogNotifier, RadioCatalogState>(RadioCatalogNotifier.new);
+final radioCatalogProvider =
+    NotifierProvider<RadioCatalogNotifier, RadioCatalogState>(
+      RadioCatalogNotifier.new,
+    );
 
 /// 收藏与取消收藏。取消收藏后把那台电台返回出来，方便界面提供「撤销」。
-Future<RadioStation?> toggleFavorite(AppDependencies deps, RadioStation station, {required DateTime now}) async {
+Future<RadioStation?> toggleFavorite(
+  AppDependencies deps,
+  RadioStation station, {
+  required DateTime now,
+}) async {
   final existing = await deps.db.radioStationByUuid(station.uuid);
   if (existing != null) {
     await deps.db.removeRadioStation(station.uuid);
@@ -101,6 +128,10 @@ Future<RadioStation?> toggleFavorite(AppDependencies deps, RadioStation station,
   return null;
 }
 
-Future<void> favorite(AppDependencies deps, RadioStation station, {required DateTime now}) {
+Future<void> favorite(
+  AppDependencies deps,
+  RadioStation station, {
+  required DateTime now,
+}) {
   return deps.db.saveRadioStation(station, addedAt: now);
 }

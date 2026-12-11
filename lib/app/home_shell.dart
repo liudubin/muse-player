@@ -133,7 +133,12 @@ GoRouter buildRouter() {
             ],
           ),
           StatefulShellBranch(
-            routes: [GoRoute(path: '/radio', builder: (context, state) => const RadioPage())],
+            routes: [
+              GoRoute(
+                path: '/radio',
+                builder: (context, state) => const RadioPage(),
+              ),
+            ],
           ),
           StatefulShellBranch(
             routes: [

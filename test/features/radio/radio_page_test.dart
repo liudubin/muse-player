@@ -17,17 +17,18 @@ import 'package:muse_player/features/radio/radio_providers.dart';
 
 import '../../support/fake_bridge.dart';
 
-String stationJson(String uuid, String name, {String tag = 'jazz'}) => jsonEncode({
-  'stationuuid': uuid,
-  'name': name,
-  'url': 'https://example.com/$uuid',
-  'url_resolved': 'https://edge.example.com/$uuid/128',
-  'tags': tag,
-  'country': 'The Netherlands',
-  'countrycode': 'NL',
-  'codec': 'AAC',
-  'bitcode': 128,
-});
+String stationJson(String uuid, String name, {String tag = 'jazz'}) =>
+    jsonEncode({
+      'stationuuid': uuid,
+      'name': name,
+      'url': 'https://example.com/$uuid',
+      'url_resolved': 'https://edge.example.com/$uuid/128',
+      'tags': tag,
+      'country': 'The Netherlands',
+      'countrycode': 'NL',
+      'codec': 'AAC',
+      'bitcode': 128,
+    });
 
 void main() {
   late AppDependencies deps;
@@ -40,13 +41,16 @@ void main() {
     Object? failure;
     var done = false;
     T? result;
-    action().then((value) {
-      result = value;
-      done = true;
-    }, onError: (Object error) {
-      failure = error;
-      done = true;
-    });
+    action().then(
+      (value) {
+        result = value;
+        done = true;
+      },
+      onError: (Object error) {
+        failure = error;
+        done = true;
+      },
+    );
     for (var frame = 0; !done && frame < 600; frame++) {
       await tester.pump(const Duration(milliseconds: 50));
     }
@@ -66,7 +70,10 @@ void main() {
     }
   }
 
-  Future<void> pumpRadio(WidgetTester tester, Future<http.Response> Function(http.Request) handler) async {
+  Future<void> pumpRadio(
+    WidgetTester tester,
+    Future<http.Response> Function(http.Request) handler,
+  ) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
@@ -80,13 +87,23 @@ void main() {
     );
     deps = await flush(
       tester,
-      () => bootstrapDemo(documentsDirectory: directory.path, writeCovers: false, bridge: FakeBridge()),
+      () => bootstrapDemo(
+        documentsDirectory: directory.path,
+        writeCovers: false,
+        bridge: FakeBridge(),
+      ),
     );
     router = buildRouter();
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [depsProvider.overrideWithValue(deps), radioBrowserApiProvider.overrideWithValue(api)],
-        child: MaterialApp.router(theme: museTheme(Brightness.light), routerConfig: router),
+        overrides: [
+          depsProvider.overrideWithValue(deps),
+          radioBrowserApiProvider.overrideWithValue(api),
+        ],
+        child: MaterialApp.router(
+          theme: museTheme(Brightness.light),
+          routerConfig: router,
+        ),
       ),
     );
     await tester.pump();
@@ -138,7 +155,8 @@ void main() {
     final handle = tester.ensureSemantics();
     await pumpRadio(
       tester,
-      (request) async => http.Response('[${stationJson('u1', 'Night Waves Radio')}]', 200),
+      (request) async =>
+          http.Response('[${stationJson('u1', 'Night Waves Radio')}]', 200),
     );
 
     await tester.tap(find.widgetWithText(ChoiceChip, 'jazz'));
@@ -175,7 +193,8 @@ void main() {
     final handle = tester.ensureSemantics();
     await pumpRadio(
       tester,
-      (request) async => http.Response('[${stationJson('u1', 'Night Waves Radio')}]', 200),
+      (request) async =>
+          http.Response('[${stationJson('u1', 'Night Waves Radio')}]', 200),
     );
     await tester.tap(find.widgetWithText(ChoiceChip, 'jazz'));
     await settle(tester);
@@ -230,7 +249,9 @@ void main() {
     var failing = true;
     await pumpRadio(
       tester,
-      (request) async => failing ? http.Response('busy', 503) : http.Response('[${stationJson('u2', 'News Talk')}]', 200),
+      (request) async => failing
+          ? http.Response('busy', 503)
+          : http.Response('[${stationJson('u2', 'News Talk')}]', 200),
     );
 
     await tester.tap(find.widgetWithText(ChoiceChip, 'news'));
