@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart'
-    show Brightness, MaterialApp, Scaffold;
+    show Brightness, MaterialApp, Scaffold, Scrollable, Size;
 import 'package:muse_player/app/theme.dart';
 import 'package:muse_player/features/settings/cover_credits.dart';
 import 'package:muse_player/features/settings/settings_page.dart';
@@ -29,6 +29,10 @@ void main() {
 
   testWidgets('设置页列出四张封面的署名，读不到版本时显示预览版，可点击目标都有名字', (tester) async {
     final handle = tester.ensureSemantics();
+    // 手机尺寸的视口；列表底部的入口要滚到可见范围才找得到。
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
     // 资源文件的真实读取在模拟时间里完不成：先在真实时间里读一次，再交给页面。
     final credits = (await tester.runAsync(loadCoverCredits))!;
     await tester.pumpWidget(
@@ -66,12 +70,14 @@ void main() {
       findsOneWidget,
     );
 
-    expect(find.text('查看开源许可'), findsOneWidget);
+    final openLicenses = find.text('查看开源许可');
+    await tester.scrollUntilVisible(openLicenses, 200, scrollable: find.byType(Scrollable).first);
+    expect(openLicenses, findsOneWidget);
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
     await expectLater(tester, meetsGuideline(textContrastGuideline));
 
     // 打开许可页再返回：演示封面的许可也登记在里面。
-    await tester.tap(find.text('查看开源许可'));
+    await tester.tap(openLicenses);
     for (var frame = 0; frame < 12; frame++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
