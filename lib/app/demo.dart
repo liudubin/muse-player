@@ -11,11 +11,15 @@ import 'package:http/http.dart' as http;
 import '../audio/silent_backend.dart';
 import '../data/db/database.dart';
 import '../data/library/library_scanner.dart' show joinPath;
+import '../data/providers/server_connector.dart';
 import '../data/radio/radio_browser_api.dart';
+import '../data/settings/secret_store.dart';
 import '../domain/radio_station.dart';
+import '../domain/server.dart';
 import '../domain/track.dart';
 import '../features/player/queue_page.dart';
 import '../features/radio/radio_providers.dart';
+import '../features/settings/server_providers.dart';
 import '../platform/native_bridge.dart';
 import 'app_dependencies.dart';
 
@@ -25,7 +29,7 @@ class DemoPlan {
 
   final String screen;
 
-  static const screens = ['library', 'now-playing', 'queue', 'radio'];
+  static const screens = ['library', 'now-playing', 'queue', 'radio', 'settings', 'server-form'];
 
   /// 参数里没有 `--muse-demo` 时返回 null，应用按正常方式启动。
   static DemoPlan? parse(List<String> args) {
@@ -177,6 +181,18 @@ class _FixedClient extends http.BaseClient {
   }
 }
 
+/// 截图时预置的一台服务器。地址指向不存在的域名。
+final kDemoServer = ServerConfig(
+  id: 'demo-server',
+  kind: SourceKind.subsonic,
+  name: '家里的音乐',
+  address: Uri.parse('https://music.demo.example.com'),
+  username: 'listen',
+  deviceId: 'demo-device',
+  serverVersion: '0.53.3',
+  createdAt: DateTime(2026, 5, 1, 9),
+);
+
 /// 截图时预置为收藏的两台电台。
 const kDemoFavoriteStationIds = {'demo-night', 'demo-news'};
 
@@ -313,6 +329,23 @@ Future<void> runDemoPlan(
         context,
         listen: false,
       ).read(radioCatalogProvider.notifier).browseTag('jazz');
+    }
+    return;
+  }
+  if (plan.screen == 'settings' || plan.screen == 'server-form') {
+    // 预置一台服务器，设置页才有东西可看；密码只在内存里。
+    await deps.db.upsertServer(kDemoServer);
+    final container = router.routerDelegate.navigatorKey.currentContext;
+    if (container != null && container.mounted) {
+      await ProviderScope.containerOf(
+        container,
+        listen: false,
+      ).read(secretStoreProvider).write(ServerConnector.passwordKey(kDemoServer.id), 'demo');
+    }
+    router.go('/settings');
+    await Future<void>.delayed(const Duration(milliseconds: 800));
+    if (plan.screen == 'server-form') {
+      router.push('/settings/servers/new');
     }
     return;
   }

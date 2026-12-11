@@ -1,7 +1,8 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show ListTile, Size, SizedBox;
+import 'package:material_ui/material_ui.dart'
+    show ListTile, NavigationBar, Size, SizedBox;
 import 'package:muse_player/app/app_dependencies.dart';
 import 'package:muse_player/app/demo.dart';
 import 'package:muse_player/app/muse_app.dart';
@@ -165,6 +166,38 @@ void main() {
     expect(find.byTooltip('取消收藏「夜航电台」'), findsOneWidget);
     expect(find.byTooltip('收藏「Night Waves Radio」'), findsOneWidget);
     expect(find.textContaining('电台目录暂时连不上'), findsNothing);
+
+    await closeApp(tester);
+    handle.dispose();
+  }, timeout: const Timeout(Duration(seconds: 90)));
+
+  testWidgets('画面 settings：设置页里有一台预置的服务器', (tester) async {
+    final handle = tester.ensureSemantics();
+    await pumpDemo(tester, 'settings', settleFor: const Duration(milliseconds: 2200));
+
+    expect(find.text('设置'), findsOneWidget);
+    expect(find.text('服务器'), findsOneWidget);
+    expect(find.text('家里的音乐'), findsOneWidget);
+    expect(find.text('music.demo.example.com · Subsonic 兼容'), findsOneWidget);
+    expect(find.text('添加服务器'), findsOneWidget);
+    expect(find.textContaining('还没有添加服务器'), findsNothing);
+
+    await closeApp(tester);
+    handle.dispose();
+  }, timeout: const Timeout(Duration(seconds: 90)));
+
+  testWidgets('画面 server-form：盖在页签外壳上的添加服务器表单', (tester) async {
+    final handle = tester.ensureSemantics();
+    await pumpDemo(tester, 'server-form', settleFor: const Duration(milliseconds: 2600));
+
+    expect(find.text('添加服务器'), findsOneWidget);
+    expect(find.text('服务器地址'), findsOneWidget);
+    expect(find.text('用户名'), findsOneWidget);
+    expect(find.text('密码'), findsOneWidget);
+    expect(find.text('名字（可选）'), findsOneWidget);
+    expect(find.text('测试连接'), findsOneWidget);
+    expect(find.text('保存'), findsOneWidget);
+    expect(find.byType(NavigationBar), findsNothing);
 
     await closeApp(tester);
     handle.dispose();
