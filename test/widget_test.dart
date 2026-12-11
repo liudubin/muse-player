@@ -57,6 +57,13 @@ void main() {
     await db.close();
   });
 
+  /// 卸载界面后多走几帧：数据库的流订阅在取消时会排一个零时长的清理任务，让它跑完再结束测试。
+  Future<void> closeApp(WidgetTester tester) async {
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump();
+    await tester.pump();
+  }
+
   Finder miniPlayer() => find.bySemanticsLabel(RegExp('正在播放：'));
 
   Finder inQueue(String text) =>
@@ -73,6 +80,7 @@ void main() {
     expect(find.text('设置'), findsOneWidget);
     expect(find.text('正在播放'), findsNothing);
     expect(miniPlayer(), findsNothing);
+    await closeApp(tester);
     handle.dispose();
   });
 
@@ -100,6 +108,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(backend.index, 2);
     expect(find.bySemanticsLabel(RegExp('正在播放：C，歌手丙')), findsOneWidget);
+    await closeApp(tester);
     handle.dispose();
   });
 
@@ -149,6 +158,7 @@ void main() {
     // 可点击目标都有可读的名字，文字对比度达标。
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
     await expectLater(tester, meetsGuideline(textContrastGuideline));
+    await closeApp(tester);
     handle.dispose();
   });
 }
