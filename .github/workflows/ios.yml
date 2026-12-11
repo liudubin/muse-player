@@ -75,7 +75,7 @@ jobs:
             echo "## exportOptions 可用键"
             echo
             echo '```'
-            xcodebuild -help 2>&1 | sed -n '/Available keys for -exportOptionsPlist/,/^$/p'
+            xcodebuild -help 2>&1 | awk '/Available keys for -exportOptionsPlist/{f=1} f && NR>1 && /^[A-Za-z]/ && !/Available keys/{exit} f'
             echo '```'
             echo
             echo "## 可用模拟器（iPhone / iPad）"
@@ -223,6 +223,8 @@ jobs:
               -authenticationKeyID "$APPSTORE_API_KEY_ID" \
               -authenticationKeyIssuerID "$APPSTORE_ISSUER_ID"
           else
+            # 未签名归档：工程默认是自动签名，Xcode 仍会要求开发团队，这里显式改成手动并不签名。
+            export CODE_SIGN_STYLE=Manual
             export CODE_SIGNING_ALLOWED=NO
             export CODE_SIGNING_REQUIRED=NO
             export CODE_SIGN_IDENTITY=""
