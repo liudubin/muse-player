@@ -171,30 +171,34 @@ extension TrackRowMapper on TrackRow {
         ? path.substring(prefix.length)
         : path;
     return Track(
-    id: TrackId(kind: kind, value: path),
-    title: title,
-    artist: artist,
-    album: album,
-    albumArtist: albumArtist,
-    genre: genre,
-    year: year,
-    trackNumber: trackNumber,
-    trackTotal: trackTotal,
-    discNumber: discNumber,
-    discTotal: discTotal,
-    duration: durationMs == null ? null : Duration(milliseconds: durationMs!),
-    sampleRate: sampleRate,
-    channels: channels,
-    bitrate: bitrate,
-    coverPath: coverPath,
-    sizeBytes: sizeBytes,
-    modifiedAt: modifiedAt,
-    addedAt: addedAt,
-    lastPlayedAt: lastPlayedAt,
-    playCount: playCount,
-    location: folderRoot == null || relative.isEmpty
-        ? null
-        : Uri.file(folderRoot.endsWith('/') ? '$folderRoot$relative' : '$folderRoot/$relative'),
+      id: TrackId(kind: kind, value: path),
+      title: title,
+      artist: artist,
+      album: album,
+      albumArtist: albumArtist,
+      genre: genre,
+      year: year,
+      trackNumber: trackNumber,
+      trackTotal: trackTotal,
+      discNumber: discNumber,
+      discTotal: discTotal,
+      duration: durationMs == null ? null : Duration(milliseconds: durationMs!),
+      sampleRate: sampleRate,
+      channels: channels,
+      bitrate: bitrate,
+      coverPath: coverPath,
+      sizeBytes: sizeBytes,
+      modifiedAt: modifiedAt,
+      addedAt: addedAt,
+      lastPlayedAt: lastPlayedAt,
+      playCount: playCount,
+      location: folderRoot == null || relative.isEmpty
+          ? null
+          : Uri.file(
+              folderRoot.endsWith('/')
+                  ? '$folderRoot$relative'
+                  : '$folderRoot/$relative',
+            ),
     );
   }
 }
