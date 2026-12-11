@@ -16,13 +16,16 @@ void main() {
     Object? failure;
     var done = false;
     T? result;
-    action().then((value) {
-      result = value;
-      done = true;
-    }, onError: (Object error) {
-      failure = error;
-      done = true;
-    });
+    action().then(
+      (value) {
+        result = value;
+        done = true;
+      },
+      onError: (Object error) {
+        failure = error;
+        done = true;
+      },
+    );
     for (var frame = 0; !done && frame < 600; frame++) {
       await tester.pump(const Duration(milliseconds: 50));
     }
@@ -46,7 +49,11 @@ void main() {
     }
   }
 
-  Future<void> pumpDemo(WidgetTester tester, String screen, {required Duration settleFor}) async {
+  Future<void> pumpDemo(
+    WidgetTester tester,
+    String screen, {
+    required Duration settleFor,
+  }) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
@@ -55,9 +62,15 @@ void main() {
     deps = await flush(
       tester,
       // 不写封面：测试里不去解码图片，画面显示占位封面。
-      () => bootstrapDemo(documentsDirectory: directory.path, writeCovers: false),
+      () =>
+          bootstrapDemo(documentsDirectory: directory.path, writeCovers: false),
     );
-    await tester.pumpWidget(MuseApp(deps: deps, demo: DemoPlan(screen: screen)));
+    await tester.pumpWidget(
+      MuseApp(
+        deps: deps,
+        demo: DemoPlan(screen: screen),
+      ),
+    );
     await advance(tester, settleFor);
   }
 
@@ -74,7 +87,11 @@ void main() {
   }
 
   testWidgets('画面 library：资料库里是七首演示曲目', (tester) async {
-    await pumpDemo(tester, 'library', settleFor: const Duration(milliseconds: 1400));
+    await pumpDemo(
+      tester,
+      'library',
+      settleFor: const Duration(milliseconds: 1400),
+    );
 
     expect(find.text('还没有歌曲'), findsNothing);
     expect(find.byType(ListTile), findsNWidgets(7));
@@ -88,7 +105,11 @@ void main() {
 
   testWidgets('画面 now-playing：自动开始播放并停在全屏播放页', (tester) async {
     final handle = tester.ensureSemantics();
-    await pumpDemo(tester, 'now-playing', settleFor: const Duration(milliseconds: 2000));
+    await pumpDemo(
+      tester,
+      'now-playing',
+      settleFor: const Duration(milliseconds: 2000),
+    );
 
     expect(find.text('正在播放'), findsOneWidget);
     expect(find.text('夜车窗外'), findsWidgets);
@@ -107,7 +128,11 @@ void main() {
   testWidgets('画面 queue：在全屏播放页上打开播放队列', (tester) async {
     final handle = tester.ensureSemantics();
     // 队列要等演示计划的延时走完才打开，多推进一会儿。
-    await pumpDemo(tester, 'queue', settleFor: const Duration(milliseconds: 3200));
+    await pumpDemo(
+      tester,
+      'queue',
+      settleFor: const Duration(milliseconds: 3200),
+    );
 
     expect(find.byType(QueueSheet), findsOneWidget);
     expect(find.text('接下来播放'), findsOneWidget);

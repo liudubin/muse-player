@@ -49,10 +49,19 @@ class DemoCatalog {
   /// [coverPaths] 把封面序号映射到本地文件；没有写出的封面传 null，界面会显示占位封面。
   static List<Track> tracks(Map<int, String> coverPaths) {
     var number = 0;
-    Track make(String title, String artist, String album, int seconds, int cover) {
+    Track make(
+      String title,
+      String artist,
+      String album,
+      int seconds,
+      int cover,
+    ) {
       number += 1;
       return Track(
-        id: TrackId(kind: SourceKind.local, value: 'demo/${number.toString().padLeft(2, '0')}.mp3'),
+        id: TrackId(
+          kind: SourceKind.local,
+          value: 'demo/${number.toString().padLeft(2, '0')}.mp3',
+        ),
         title: title,
         artist: artist,
         album: album,
@@ -87,9 +96,14 @@ Future<AppDependencies> bootstrapDemo({
     await Directory(covers).create(recursive: true);
     for (var i = 1; i <= DemoCatalog.coverCount; i++) {
       final name = 'cover-${i.toString().padLeft(2, '0')}.jpg';
-      final data = await rootBundle.load('${DemoCatalog.coverAssetPrefix}${i.toString().padLeft(2, '0')}.jpg');
+      final data = await rootBundle.load(
+        '${DemoCatalog.coverAssetPrefix}${i.toString().padLeft(2, '0')}.jpg',
+      );
       final file = File(joinPath(covers, name));
-      await file.writeAsBytes(data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes), flush: true);
+      await file.writeAsBytes(
+        data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
+        flush: true,
+      );
       coverPaths[i] = file.path;
     }
   }
@@ -110,18 +124,27 @@ Future<AppDependencies> bootstrapDemo({
 }
 
 /// 按计划把应用带到指定画面，供截图使用。要在第一帧画出来之后调用。
-Future<void> runDemoPlan(DemoPlan plan, AppDependencies deps, GoRouter router) async {
+Future<void> runDemoPlan(
+  DemoPlan plan,
+  AppDependencies deps,
+  GoRouter router,
+) async {
   if (plan.screen == 'library') {
     return;
   }
   final tracks = [
-    for (final row in await deps.db.allTracks()) row.toDomain(folderRoot: deps.library.importedDirectory),
+    for (final row in await deps.db.allTracks())
+      row.toDomain(folderRoot: deps.library.importedDirectory),
   ];
   if (tracks.isEmpty) {
     return;
   }
   final start = tracks.indexWhere((track) => track.title == '夜车窗外');
-  await deps.player.setTracks(tracks, startIndex: start < 0 ? 0 : start, autoplay: true);
+  await deps.player.setTracks(
+    tracks,
+    startIndex: start < 0 ? 0 : start,
+    autoplay: true,
+  );
   await deps.player.seek(const Duration(seconds: 94));
   await Future<void>.delayed(const Duration(milliseconds: 700));
   router.push('/now-playing');

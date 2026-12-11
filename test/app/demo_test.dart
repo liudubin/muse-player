@@ -19,9 +19,21 @@ void main() {
 
     test('带 --muse-demo 时默认停在资料库，画面参数可以指定', () {
       expect(DemoPlan.parse(const ['--muse-demo'])?.screen, 'library');
-      expect(DemoPlan.parse(const ['--muse-demo', '--muse-screen=queue'])?.screen, 'queue');
-      expect(DemoPlan.parse(const ['--muse-demo', '--muse-screen=now-playing'])?.screen, 'now-playing');
-      expect(DemoPlan.parse(const ['--muse-demo', '--muse-screen=bogus'])?.screen, 'library');
+      expect(
+        DemoPlan.parse(const ['--muse-demo', '--muse-screen=queue'])?.screen,
+        'queue',
+      );
+      expect(
+        DemoPlan.parse(const [
+          '--muse-demo',
+          '--muse-screen=now-playing',
+        ])?.screen,
+        'now-playing',
+      );
+      expect(
+        DemoPlan.parse(const ['--muse-demo', '--muse-screen=bogus'])?.screen,
+        'library',
+      );
     });
   });
 
@@ -59,8 +71,18 @@ void main() {
     expect(tracks, hasLength(7));
     expect(tracks.map((track) => track.id.key).toSet(), hasLength(7));
     expect(tracks.every((track) => track.id.kind == SourceKind.local), isTrue);
-    expect(tracks.every((track) => track.duration != null && track.duration! > Duration.zero), isTrue);
-    final withCovers = DemoCatalog.tracks(const {1: '/c/1.jpg', 2: '/c/2.jpg', 3: '/c/3.jpg', 4: '/c/4.jpg'});
+    expect(
+      tracks.every(
+        (track) => track.duration != null && track.duration! > Duration.zero,
+      ),
+      isTrue,
+    );
+    final withCovers = DemoCatalog.tracks(const {
+      1: '/c/1.jpg',
+      2: '/c/2.jpg',
+      3: '/c/3.jpg',
+      4: '/c/4.jpg',
+    });
     expect(withCovers.map((track) => track.coverPath).toSet(), hasLength(4));
     expect(withCovers.first.title, '夜车窗外');
   });
@@ -81,7 +103,10 @@ void main() {
     }
     expect(deps.library.folders(), completion(hasLength(1)));
 
-    final tracks = [for (final row in rows) row.toDomain(folderRoot: deps.library.importedDirectory)];
+    final tracks = [
+      for (final row in rows)
+        row.toDomain(folderRoot: deps.library.importedDirectory),
+    ];
     await deps.player.setTracks(tracks, startIndex: 0, autoplay: true);
     expect(deps.player.snapshot.current, isNotNull);
     expect(deps.player.snapshot.playing, isTrue);
