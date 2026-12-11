@@ -48,11 +48,15 @@ void main() {
       print('DIAG row ${row.id} createdAt=${row.createdAt}');
     }
     final raw = await db
-        .customSelect('SELECT id, created_at, typeof(created_at) AS t FROM servers ORDER BY created_at ASC, name ASC')
+        .customSelect(
+          'SELECT id, created_at, typeof(created_at) AS t FROM servers ORDER BY created_at ASC, name ASC',
+        )
         .get();
     for (final row in raw) {
       // ignore: avoid_print
-      print('DIAG sql ${row.read<String>('id')} created=${row.read<Object>('created_at')} type=${row.read<String>('t')}');
+      print(
+        'DIAG sql ${row.read<String>('id')} created=${row.read<Object>('created_at')} type=${row.read<String>('t')}',
+      );
     }
     for (final row in rows) {
       // ignore: avoid_print
