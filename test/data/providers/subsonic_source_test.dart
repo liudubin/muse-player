@@ -52,6 +52,13 @@ Map<String, Object?> albumJson(String id, String name, int songCount) => {
   'genre': 'Indie',
 };
 
+/// 服务器返回的 JSON 都带字符集声明；不带的话字符串会按 latin1 编码，遇到中文就报错。
+http.Response ok(String body) => http.Response(
+  body,
+  200,
+  headers: {'content-type': 'application/json; charset=utf-8'},
+);
+
 String envelope(Object? body, {String status = 'ok'}) => jsonEncode({
   'subsonic-response': {
     'status': status,
@@ -105,7 +112,7 @@ void main() {
 
   group('请求与认证', () {
     test('令牌是密码加盐的摘要，密码本身不出现在地址里', () async {
-      source = make((request) async => http.Response(envelope(const {}), 200));
+      source = make((request) async => ok(envelope(const {})));
       await source.ping();
       final uri = requestTo('ping.view').url;
       final salt = uri.queryParameters['s']!;
@@ -125,7 +132,7 @@ void main() {
 
     test('每次请求换一个盐；地址带子路径和末尾斜杠时路径拼得对', () async {
       source = make(
-        (request) async => http.Response(envelope(const {}), 200),
+        (request) async => ok(envelope(const {})),
         address: Uri.parse('https://example.com/music/'),
         random: _Seeded(11),
       );
@@ -141,7 +148,7 @@ void main() {
     });
 
     test('空列表的参数不会在地址里留下空键', () async {
-      source = make((request) async => http.Response(envelope(const {}), 200));
+      source = make((request) async => ok(envelope(const {})));
       // 不带曲目新建歌单：地址里不该出现一个没有值的 songId。
       await expectLater(
         source.createPlaylist('空的', const []),
@@ -186,7 +193,7 @@ void main() {
       for (final entry in cases.entries) {
         source = make(
           (request) async =>
-              http.Response(failed(entry.key, 'raw detail'), 200),
+              ok(failed(entry.key, 'raw detail')),
         );
         await expectLater(
           source.ping(),
@@ -198,7 +205,7 @@ void main() {
         );
         source.close();
       }
-      source = make((request) async => http.Response(failed(0, 'boom'), 200));
+      source = make((request) async => ok(failed(0, 'boom')));
       await expectLater(
         source.ping(),
         throwsA(
@@ -387,7 +394,7 @@ void main() {
     });
 
     test('搜索：空词不发请求；结果分三类', () async {
-      source = make((request) async => http.Response(envelope(const {}), 200));
+      source = make((request) async => ok(envelope(const {})));
       expect((await source.search('   ')).isEmpty, isTrue);
       expect(requests, isEmpty);
       source.close();
@@ -435,7 +442,7 @@ void main() {
     };
 
     test('歌单列表与详情', () async {
-      source = make((request) async => http.Response(envelope(list), 200));
+      source = make((request) async => ok(envelope(list)));
       final playlists = await source.playlists();
       expect(playlists.map((playlist) => playlist.name), ['夜跑', '开车']);
       expect(playlists.first.isPublic, isTrue);
@@ -475,13 +482,13 @@ void main() {
                   ],
                 }
               : list['playlists'];
-          return http.Response(envelope({'playlists': body}), 200);
+          return ok(envelope({'playlists': body}));
         }
         if (view == 'createPlaylist.view') {
           created = true;
-          return http.Response(envelope(const {}), 200);
+          return ok(envelope(const {}));
         }
-        return http.Response(failed(0, 'unexpected $view'), 200);
+        return ok(failed(0, 'unexpected $view'));
       });
       final id = await source.createPlaylist('晨间', [
         _track('s-1'),
@@ -495,7 +502,7 @@ void main() {
     });
 
     test('认不出新建的歌单时报错；增删歌单曲目时参数对，空列表不发请求', () async {
-      source = make((request) async => http.Response(envelope(list), 200));
+      source = make((request) async => ok(envelope(list)));
       await expectLater(
         source.createPlaylist('晨间', const []),
         throwsA(
@@ -508,7 +515,7 @@ void main() {
       );
       source.close();
 
-      source = make((request) async => http.Response(envelope(const {}), 200));
+      source = make((request) async => ok(envelope(const {})));
       await source.addToPlaylist('pl-1', [_track('s-1'), _track('s-2')]);
       await source.removeFromPlaylist('pl-1', [0, 3]);
       await source.addToPlaylist('pl-1', const []);
@@ -525,7 +532,7 @@ void main() {
 
   group('播放与同步', () {
     test('播放地址与封面地址带认证，不带密码', () {
-      source = make((request) async => http.Response(envelope(const {}), 200));
+      source = make((request) async => ok(envelope(const {})));
       final playable = source.resolvePlayable(_track('s-42'));
       expect(playable.track.id.value, 's-42');
       final stream = playable.uri!;
@@ -543,7 +550,7 @@ void main() {
     });
 
     test('保存播放队列：带全部曲目、当前曲与进度；空队列不发请求', () async {
-      source = make((request) async => http.Response(envelope(const {}), 200));
+      source = make((request) async => ok(envelope(const {})));
       final queue = [_track('s-1'), _track('s-2'), _track('s-3')];
       await source.savePlayQueue(queue, 1, const Duration(seconds: 94));
       await source.savePlayQueue(const [], 0, Duration.zero);
@@ -580,7 +587,7 @@ void main() {
       expect(remote.changed, DateTime.utc(2026, 6, 2, 21, 10));
       source.close();
 
-      source = make((request) async => http.Response(envelope(const {}), 200));
+      source = make((request) async => ok(envelope(const {})));
       expect(await source.getPlayQueue(), isNull);
       source.close();
 
