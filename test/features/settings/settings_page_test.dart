@@ -194,23 +194,17 @@ class FakeServers {
     requests.add('${request.method} ${request.url.path}');
     final passwordOk = _passwordOk(request);
     if (request.url.host == 'music.example.com') {
-      final status = passwordOk ? 'ok' : 'failed';
-      return http.Response(
-        jsonEncode({
-          'subsonic-response': {
-            'status': status,
-            'version': '1.16.1',
-            'type': 'navidrome',
-            if (passwordOk) 'serverVersion': '0.53.3',
-            if (!passwordOk) {
-              'error': {'code': 40, 'message': 'Wrong username or password'},
-          },
-        }),
-        200,
-        headers: {'content-type': 'application/json; charset=utf-8'},
-      );
-            }
-            }
+      return _ok({
+        'subsonic-response': {
+          'status': passwordOk ? 'ok' : 'failed',
+          'version': '1.16.1',
+          'type': 'navidrome',
+          if (passwordOk) 'serverVersion': '0.53.3',
+          if (!passwordOk) {
+            'error': {'code': 40, 'message': 'Wrong username or password'},
+        },
+      });
+          }
     }
     if (request.url.host == 'jelly.example.com') {
       if (request.url.path == '/System/Info/Public') {
