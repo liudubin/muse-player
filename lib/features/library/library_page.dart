@@ -5,8 +5,16 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/providers.dart';
 import '../../domain/track.dart';
 import '../../widgets/cover_art.dart';
+import '../../widgets/row_menu.dart';
+import '../../widgets/tap_icon.dart';
 
 enum _LibraryMenu { addFolder, scan, manageFolders }
+
+const _libraryMenu = <PopupMenuEntry<_LibraryMenu>>[
+  PopupMenuItem(value: _LibraryMenu.addFolder, child: Text('添加文件夹')),
+  PopupMenuItem(value: _LibraryMenu.scan, child: Text('重新扫描曲库')),
+  PopupMenuItem(value: _LibraryMenu.manageFolders, child: Text('管理文件夹')),
+];
 
 /// 资料库：所有歌曲按歌手、专辑、音轨号排列；添加文件夹、重新扫描、管理文件夹都在右上角。
 class LibraryPage extends ConsumerStatefulWidget {
@@ -35,35 +43,35 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
       appBar: AppBar(
         title: const Text('资料库'),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.folder_open, semanticLabel: '管理文件夹'),
-            tooltip: '管理文件夹',
+          TapIcon(
+            icon: Icons.folder_open,
+            label: '管理文件夹',
             onPressed: action.busy ? null : () => _manageFolders(context),
           ),
-          PopupMenuButton<_LibraryMenu>(
-            tooltip: '更多操作',
-            icon: const Icon(Icons.more_vert, semanticLabel: '更多操作'),
-            onSelected: (item) {
-              switch (item) {
-                case _LibraryMenu.addFolder:
-                  _addFolder();
-                case _LibraryMenu.scan:
-                  ref.read(libraryActionProvider.notifier).scanAll();
-                case _LibraryMenu.manageFolders:
-                  _manageFolders(context);
-              }
-            },
-            itemBuilder: (context) => const [
-              PopupMenuItem(
-                value: _LibraryMenu.addFolder,
-                child: Text('添加文件夹'),
-              ),
-              PopupMenuItem(value: _LibraryMenu.scan, child: Text('重新扫描曲库')),
-              PopupMenuItem(
-                value: _LibraryMenu.manageFolders,
-                child: Text('管理文件夹'),
-              ),
-            ],
+          Builder(
+            builder: (context) => TapIcon(
+              icon: Icons.more_vert,
+              label: '更多操作',
+              onPressed: action.busy
+                  ? null
+                  : () async {
+                      final item = await showMenuBelow<_LibraryMenu>(
+                        context: context,
+                        items: _libraryMenu,
+                      );
+                      if (item == null || !context.mounted) {
+                        return;
+                      }
+                      switch (item) {
+                        case _LibraryMenu.addFolder:
+                          _addFolder();
+                        case _LibraryMenu.scan:
+                          ref.read(libraryActionProvider.notifier).scanAll();
+                        case _LibraryMenu.manageFolders:
+                          _manageFolders(context);
+                      }
+                    },
+            ),
           ),
         ],
       ),
@@ -130,6 +138,13 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
   }
 }
 
+enum _TrackMenu { playNext, addToQueue }
+
+const _trackMenu = <PopupMenuEntry<_TrackMenu>>[
+  PopupMenuItem(value: _TrackMenu.playNext, child: Text('下一首播放')),
+  PopupMenuItem(value: _TrackMenu.addToQueue, child: Text('加入队列')),
+];
+
 class _TrackTile extends StatelessWidget {
   const _TrackTile({
     required this.track,
@@ -169,21 +184,27 @@ class _TrackTile extends StatelessWidget {
               _format(track.duration!),
               style: TextStyle(fontSize: 12, color: secondary),
             ),
-          PopupMenuButton<String>(
-            tooltip: '更多操作',
-            icon: const Icon(Icons.more_horiz, semanticLabel: '更多操作'),
-            onSelected: (item) {
-              switch (item) {
-                case 'next':
-                  onPlayNext();
-                case 'queue':
-                  onAddToQueue();
-              }
-            },
-            itemBuilder: (context) => const [
-              PopupMenuItem(value: 'next', child: Text('下一首播放')),
-              PopupMenuItem(value: 'queue', child: Text('加入队列')),
-            ],
+          Builder(
+            builder: (context) => TapIcon(
+              icon: Icons.more_horiz,
+              label: '「${track.displayTitle}」的更多操作',
+              size: 22,
+              onPressed: () async {
+                final item = await showMenuBelow<_TrackMenu>(
+                  context: context,
+                  items: _trackMenu,
+                );
+                if (item == null) {
+                  return;
+                }
+                switch (item) {
+                  case _TrackMenu.playNext:
+                    onPlayNext();
+                  case _TrackMenu.addToQueue:
+                    onAddToQueue();
+                }
+              },
+            ),
           ),
         ],
       ),
@@ -318,12 +339,9 @@ class _FolderSheet extends ConsumerWidget {
                       ),
                       trailing: folder.isBuiltIn
                           ? null
-                          : IconButton(
-                              icon: Icon(
-                                Icons.delete_outline,
-                                semanticLabel: '移除文件夹「${folder.displayName}」',
-                              ),
-                              tooltip: '移除文件夹「${folder.displayName}」',
+                          : TapIcon(
+                              icon: Icons.delete_outline,
+                              label: '移除文件夹「${folder.displayName}」',
                               onPressed: action.busy
                                   ? null
                                   : () => ref

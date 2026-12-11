@@ -178,14 +178,19 @@ class _QueueTile extends StatelessWidget {
               color: scheme.primary,
               semanticLabel: '正在播放',
             ),
-          ReorderableDragStartListener(
-            index: index,
-            child: Tooltip(
-              message: '拖动排序',
-              child: Icon(
-                Icons.drag_handle,
-                semanticLabel: '拖动排序',
-                color: scheme.onSurface.withValues(alpha: 0.45),
+          // 长按把手会成为一个带长按动作的节点：把名字和动作合并到同一个节点上。
+          MergeSemantics(
+            child: Semantics(
+              label: '拖动排序',
+              child: ReorderableDragStartListener(
+                index: index,
+                child: Tooltip(
+                  message: '拖动排序',
+                  child: Icon(
+                    Icons.drag_handle,
+                    color: scheme.onSurface.withValues(alpha: 0.45),
+                  ),
+                ),
               ),
             ),
           ),
