@@ -188,11 +188,12 @@ void main() {
     expect(current?.duration, isNull);
     expect(deps.player.snapshot.playing, isTrue);
     // 列表行会把子节点的语义合并进自己，所以直接找正在播放的图标。
-    expect(find.byIcon(Icons.graphic_eq), findsOneWidget);
-    expect(find.byTooltip('暂停'), findsOneWidget);
+    expect(find.byIcon(Icons.graphic_eq), findsWidgets);
+    // 电台行和迷你条上都有暂停。
+    expect(find.byTooltip('暂停'), findsWidgets);
 
     await act(tester, () async {
-      await tester.tap(find.byTooltip('暂停'));
+      await tester.tap(find.byTooltip('暂停').first);
     });
     expect(deps.player.snapshot.playing, isFalse);
     expect(find.byTooltip('播放Night Waves Radio'), findsOneWidget);

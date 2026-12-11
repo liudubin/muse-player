@@ -106,8 +106,8 @@ void main() {
     directoryIsDown = false;
 
     await notifier().retry();
-    // 目录连不上时每次都会把轮询域名和三个镜像都试一遍，所以一次请求是四个。
-    expect(requests, hasLength(8));
+    // 第一次失败时把轮询域名和三个镜像都试了一遍（四次），重试时第一个就通了（一次）。
+    expect(requests, hasLength(5));
     expect(state().stations, isA<AsyncData<List<RadioStation>>>());
     expect(state().query, 'down');
   });
