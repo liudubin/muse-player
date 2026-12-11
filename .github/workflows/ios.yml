@@ -360,12 +360,7 @@ jobs:
           dest="design/evidence/$(date -u +%Y%m%d)-${GITHUB_SHA::7}"
           mkdir -p "$dest"
           mv "$RUNNER_TEMP/evidence"/*.jpg "$dest"/
-          sed -e 's/^          //' > README.md <<'EOF'
-          # 设计评审证据
-
-          每次推送 main 后，iOS 流水线的截图作业会把降采样后的截图提交到这里，
-          目录名是「日期-提交短哈希」。原始分辨率截图在该次运行的 artifacts 里（保留 14 天）。
-          EOF
+          printf '%s\n' '# 设计评审证据' '' '每次推送 main 后，iOS 流水线的截图作业会把降采样后的截图提交到这里，' '目录名是「日期-提交短哈希」。原始分辨率截图在该次运行的 artifacts 里（保留 14 天）。' > README.md
           git add README.md "$dest"
           git commit -m "evidence: screenshots for ${GITHUB_SHA::7}"
           git push origin evidence
