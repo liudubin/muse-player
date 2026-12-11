@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "project": "Muse Player",
+  "created_at": "2026-12-11T21:00:19.143641+08:00",
+  "proposal": {
+    "text": "面向通勤与夜间戴耳机听歌的中文用户，完成找歌、播放、看歌词时呈现安静、专注、封面主导的沉浸感，通过大面积真实封面、单一强调色、以封面放大为标志动作的紧凑态展开、真实波形进度条表达",
+    "at": "2026-12-11T21:00:25.466102+08:00"
+  },
+  "brief": {
+    "purpose": "让用户在手机上安静地找到并播放自己收藏的歌曲，夜间与通勤时专注听歌而不被打扰",
+    "audience": "通勤与夜间戴耳机听歌的中文用户，曲库以本地文件和自托管服务器为主",
+    "signature": "迷你条里的小封面原地长成全屏播放页的大封面，标题与控件随后淡入",
+    "dislike": "玻璃拟态、发光、频谱墙、多色渐变卡片堆叠、仿系统模板的设置感、首屏推荐流与运营位、琥珀色直接配白字",
+    "like": "大面积真实专辑封面、单一强调色、安静的中性底色、清晰的中文文字层级、真实进度条、封面从迷你条原地放大的展开动作",
+    "evidence_refs": [
+      "/tmp/muse-aos/home-63b98ed.jpg"
+    ],
+    "non_goals": [
+      "不做视觉均衡器与频谱墙",
+      "不做推荐流与运营卡片",
+      "不做多套主题皮肤",
+      "不堆叠多层毛玻璃面板"
+    ],
+    "at": "2026-12-11T21:03:17.898897+08:00",
+    "decisions": [
+      "强调色只有一个，并按明暗模式换值：深色模式用琥珀 #F2A33A 配深字 #1C1409（对比度 8.74:1），浅色模式用深琥珀 #9A5B00 配白字（5.43:1）；琥珀不直接配白字（只有 2.08:1）。",
+      "全屏播放页只有播放键有实心底（72pt 圆形），其余动作都是无底板图标按钮（点击区不小于 44×44，按下缩到 82% 再回弹），避免多个焦点竞争。",
+      "全屏播放页背景取封面主色：深色模式把明度压到 0.18、饱和度上限 0.45，浅色模式明度提到 0.92、饱和度上限 0.35；背景切换用 380 毫秒过渡，没有封面时回到中性底色。",
+      "迷你条与全屏播放页的封面共用同一个过渡标识：路由转场 380 毫秒、曲线 Cubic(0.2,0.8,0.2,1)，页面从下方 8% 处推入；标题、歌手、进度在封面到位后 120 至 160 毫秒淡入；系统开启减弱动效时转场与淡入时长都为 0。",
+      "封面只有两级尺寸：列表与迷你条 44pt、圆角 6、不投影；全屏页最大 420pt、圆角 12、投影 6 级。其余内容不投影，避免到处是浮起的卡片。"
+    ]
+  },
+  "evidence": [
+    {
+      "path": "/tmp/muse-aos/home-63b98ed.jpg",
+      "sha256": "d48bd0a81c6cc4593e740edf7d2f4781bf1acce430c0d9780f69ef3ffcc6b057",
+      "w": 359,
+      "h": 780,
+      "format": "jpeg",
+      "surface": "mobile",
+      "at": "2026-12-11T21:03:18.031661+08:00",
+      "measured": false,
+      "measure_error": "not a PNG"
+    },
+    {
+      "path": "/tmp/muse-aos/01-home.png",
+      "sha256": "7722a3bb5c2c82d5787361a3e5b8161a18bc68fe2c9c546ccdc551e52e5e8687",
+      "w": 359,
+      "h": 780,
+      "format": "png",
+      "surface": "mobile",
+      "at": "2026-12-11T21:16:00.696030+08:00",
+      "metrics": {
+        "flat_area": 0.9287,
+        "edge_density": 0.0661,
+        "edge_mean": 0.0146,
+        "mean_lum": 0.9532,
+        "contrast_range": 0.2513,
+        "entropy": 1.5099,
+        "hue_concentration": 0.9748,
+        "hue_families": 1,
+        "sat_mean": 0.0579,
+        "chroma_share": 0.0222,
+        "dark_share": 0.0121,
+        "light_share": 0.9498,
+        "centroid_x": 0.3772,
+        "centroid_y": 0.3971,
+        "quadrant_tl": 0.4527,
+        "quadrant_tr": 0.2124,
+        "quadrant_bl": 0.2701,
+        "quadrant_br": 0.0648,
+        "aspect": 0.4603,
+        "pixels": "359×780"
+      },
+      "measured": true
+    }
+  ],
+  "rejections": [],
+  "verdicts": [],
+  "measurements": [
+    {
+      "path": "/tmp/muse-aos/01-home.png",
+      "sha256": "7722a3bb5c2c82d5787361a3e5b8161a18bc68fe2c9c546ccdc551e52e5e8687",
+      "metrics": {
+        "flat_area": 0.9287,
+        "edge_density": 0.0661,
+        "edge_mean": 0.0146,
+        "mean_lum": 0.9532,
+        "contrast_range": 0.2513,
+        "entropy": 1.5099,
+        "hue_concentration": 0.9748,
+        "hue_families": 1,
+        "sat_mean": 0.0579,
+        "chroma_share": 0.0222,
+        "dark_share": 0.0121,
+        "light_share": 0.9498,
+        "centroid_x": 0.3772,
+        "centroid_y": 0.3971,
+        "quadrant_tl": 0.4527,
+        "quadrant_tr": 0.2124,
+        "quadrant_bl": 0.2701,
+        "quadrant_br": 0.0648,
+        "aspect": 0.4603,
+        "pixels": "359×780"
+      },
+      "at": "2026-12-11T21:16:11.751901+08:00"
+    }
+  ]
+}
