@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:drift/native.dart';
@@ -46,6 +47,32 @@ class DemoPlan {
       return DemoPlan(screen: screens.contains(fromEnvironment) ? fromEnvironment : 'library');
     }
     return parse(args);
+  }
+
+  static const planFile = '.muse-demo-plan.json';
+
+  /// 从文档目录里的计划文件读取，内容形如 `{"screen":"now-playing"}`。
+  /// 截图流程在启动前把它写进应用容器：文件系统没有歧义，
+  /// 而 `simctl launch` 的命令行参数和环境变量在隐式引擎模板下都到不了 Dart 入口。
+  /// 文件不存在或内容不合法时返回 null。
+  static Future<DemoPlan?> readPlan(String documentsDirectory) async {
+    final file = File(joinPath(documentsDirectory, planFile));
+    try {
+      final raw = await file.readAsString();
+      final decoded = jsonDecode(raw);
+      if (decoded is! Map<String, Object?>) {
+        return null;
+      }
+      final screen = decoded['screen'];
+      if (screen is! String) {
+        return null;
+      }
+      return DemoPlan(screen: screens.contains(screen) ? screen : 'library');
+    } on FileSystemException {
+      return null;
+    } on FormatException {
+      return null;
+    }
   }
 }
 

@@ -62,6 +62,25 @@ void main() {
     );
   });
 
+  test('文档目录里的计划文件决定画面；文件缺失或内容不合法时返回 null', () async {
+    final directory = Directory.systemTemp.createTempSync('muse-demo-plan-');
+    addTearDown(() => directory.deleteSync(recursive: true));
+    expect(await DemoPlan.readPlan(directory.path), isNull);
+
+    final file = File('${directory.path}/${DemoPlan.planFile}');
+    await file.writeAsString('{"screen":"queue"}');
+    expect((await DemoPlan.readPlan(directory.path))?.screen, 'queue');
+
+    await file.writeAsString('{"screen":"nope"}');
+    expect((await DemoPlan.readPlan(directory.path))?.screen, 'library');
+
+    await file.writeAsString('{not json');
+    expect(await DemoPlan.readPlan(directory.path), isNull);
+
+    await file.writeAsString('["now-playing"]');
+    expect(await DemoPlan.readPlan(directory.path), isNull);
+  });
+
   test('不出声的引擎：播放后进度按秒前进，暂停后停住，定位立即生效', () {
     fakeAsync((async) {
       final backend = SilentBackend();
