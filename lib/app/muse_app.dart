@@ -1,4 +1,3 @@
-import 'package:audio_service/audio_service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -17,15 +16,12 @@ class MuseApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return ProviderScope(
       overrides: [depsProvider.overrideWithValue(deps)],
-      child: AudioServiceWidget(
-        // AudioServiceWidget 负责与系统媒体控制的连接，本身不是界面。
-        child: MaterialApp(
-          title: 'Muse',
-          debugShowCheckedModeBanner: false,
-          theme: museTheme(Brightness.light),
-          darkTheme: museTheme(Brightness.dark),
-          routerConfig: buildRouter(),
-        ),
+      child: MaterialApp.router(
+        title: 'Muse',
+        debugShowCheckedModeBanner: false,
+        theme: museTheme(Brightness.light),
+        darkTheme: museTheme(Brightness.dark),
+        routerConfig: buildRouter(),
       ),
     );
   }

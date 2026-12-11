@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../audio/player_controller.dart';
-import '../../domain/track.dart';
 import '../../widgets/cover_art.dart';
 import '../../widgets/tap_icon.dart';
 import 'now_playing_page.dart';

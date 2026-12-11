@@ -1,5 +1,3 @@
-import 'dart:ui' show FontFeature;
-
 import 'package:material_ui/material_ui.dart';
 
 /// 配色的每一组搭配都按 WCAG 算过对比度，数值写在旁边。
@@ -75,12 +73,12 @@ ThemeData museTheme(Brightness brightness) {
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: background,
       indicatorColor: accent.withValues(alpha: 0.16),
-      iconTheme: WidgetStateProperty.resolveAll((states) {
+      iconTheme: WidgetStateProperty.resolveWith<IconThemeData>((Set<WidgetState> states) {
         return IconThemeData(
           color: states.contains(WidgetState.selected) ? accent : secondaryText,
         );
       }),
-      labelTextStyle: WidgetStateProperty.resolveAll((states) {
+      labelTextStyle: WidgetStateProperty.resolveWith<TextStyle>((Set<WidgetState> states) {
         return TextStyle(
           fontSize: 11,
           color: states.contains(WidgetState.selected) ? accent : secondaryText,

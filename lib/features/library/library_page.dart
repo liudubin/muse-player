@@ -2,12 +2,9 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../audio/player_controller.dart';
-import '../../data/library/library_manager.dart';
+import '../../app/providers.dart';
 import '../../domain/track.dart';
 import '../../widgets/cover_art.dart';
-import '../../widgets/tap_icon.dart';
-import '../../app/providers.dart';
 
 enum _LibraryMenu { addFolder, scan, manageFolders }
 

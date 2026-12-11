@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../audio/player_controller.dart';
+import '../data/db/database.dart';
 import '../data/library/library_manager.dart';
 import '../domain/track.dart';
 import 'app_dependencies.dart';

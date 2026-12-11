@@ -18,11 +18,9 @@ class HomeShell extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       body: Column(
-        children: [
-          Expanded(child: navigationShell),
-          const _MiniPlayerHost(),
-        ],
-        bottomNavigationBar: NavigationBar(
+        children: [Expanded(child: navigationShell), const _MiniPlayerHost()],
+      ),
+      bottomNavigationBar: NavigationBar(
           selectedIndex: navigationShell.currentIndex,
           onDestinationSelected: (index) => navigationShell.goBranch(
             index,
