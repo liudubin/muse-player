@@ -6,6 +6,7 @@
       --prefix lib/domain --prefix lib/data --min 80 --summary "$GITHUB_STEP_SUMMARY"
 
 匹配不到任何源文件时视为「暂无可统计代码」：输出提示并以 0 退出，不拦流水线。
+生成代码（*.g.dart、*.freezed.dart 等）不计入：它们不是手写逻辑，会严重拉低分母。
 低于门槛时输出 GitHub 的 error 注解并以 1 退出。
 """
 
@@ -14,6 +15,8 @@ from __future__ import annotations
 import argparse
 import fnmatch
 import sys
+
+GENERATED_SUFFIXES = (".g.dart", ".freezed.dart", ".gr.dart", ".mocks.dart", ".pigeon.dart")
 
 
 def parse_lcov(path: str) -> list[dict[str, object]]:
@@ -44,15 +47,21 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("lcov")
     parser.add_argument("--prefix", action="append", default=[])
+    parser.add_argument("--exclude", action="append", default=[], help="额外排除的路径通配符，可重复")
     parser.add_argument("--min", type=float, default=80.0)
     parser.add_argument("--summary", help="把 Markdown 摘要追加到该文件")
     args = parser.parse_args()
 
     records = parse_lcov(args.lcov)
+
+    def generated(file: str) -> bool:
+        return file.endswith(GENERATED_SUFFIXES) or any(fnmatch.fnmatch(file, pattern) for pattern in args.exclude)
+
     selected = [
         record
         for record in records
-        if not args.prefix or any(matches(str(record["file"]), prefix) for prefix in args.prefix)
+        if not generated(str(record["file"]))
+        and (not args.prefix or any(matches(str(record["file"]), prefix) for prefix in args.prefix))
     ]
     lines_found = sum(int(record["lf"]) for record in selected)
     lines_hit = sum(int(record["lh"]) for record in selected)
