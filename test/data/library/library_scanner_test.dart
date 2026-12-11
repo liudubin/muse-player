@@ -19,14 +19,13 @@ class FakeFolderReader extends FolderReader {
     final names = files.keys.toList()..sort();
     return [
       for (final name in names)
-        if (hasAudioExtension(name)) {
+        if (hasAudioExtension(name))
           FoundFile(
             relativePath: name,
             sizeBytes: files[name]!.length,
             modifiedAt: modified[name] ?? DateTime(2026, 1, 1),
           ),
     ];
-        }
   }
 
   @override
