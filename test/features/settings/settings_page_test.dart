@@ -200,11 +200,10 @@ class FakeServers {
           'version': '1.16.1',
           'type': 'navidrome',
           if (passwordOk) 'serverVersion': '0.53.3',
-          if (!passwordOk) {
+          if (!passwordOk)
             'error': {'code': 40, 'message': 'Wrong username or password'},
         },
       });
-          }
     }
     if (request.url.host == 'jelly.example.com') {
       if (request.url.path == '/System/Info/Public') {
