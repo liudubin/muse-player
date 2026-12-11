@@ -3,12 +3,13 @@ import 'dart:io';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:muse_player/data/db/database.dart';
+import 'package:muse_player/domain/server.dart';
 import 'package:muse_player/domain/track.dart';
 
 /// 服务器表：读写，以及从第 2 版升级上来时旧数据还在。
 void main() {
   final createdAt = DateTime(2026, 5, 1, 9);
-  const base = ServerConfig(
+  final base = ServerConfig(
     id: 'srv-1',
     kind: SourceKind.subsonic,
     name: '楼上的音乐',

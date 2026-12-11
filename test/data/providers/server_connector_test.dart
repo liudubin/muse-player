@@ -11,7 +11,6 @@ import 'package:muse_player/data/providers/server_connector.dart';
 import 'package:muse_player/data/providers/subsonic_source.dart';
 import 'package:muse_player/data/settings/secret_store.dart';
 import 'package:muse_player/domain/library_models.dart';
-import 'package:muse_player/domain/music_source.dart';
 import 'package:muse_player/domain/server.dart';
 import 'package:muse_player/domain/track.dart';
 

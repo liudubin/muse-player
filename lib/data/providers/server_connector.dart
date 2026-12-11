@@ -29,7 +29,7 @@ class ServerConnector {
     http.Client Function()? clientFactory,
     Random? random,
     DateTime Function()? now,
-  }) : _clientFactory = clientFactory ?? http.Client,
+  }) : _clientFactory = clientFactory ?? () => http.Client(),
        _random = random ?? Random.secure(),
        _now = now ?? DateTime.now;
 
