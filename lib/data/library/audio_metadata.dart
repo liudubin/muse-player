@@ -137,12 +137,15 @@ AudioMetadata parseAudioMetadata(
   }
   final reader = _Reader(bytes);
   try {
-    if (reader.startsWith(_id3Magic))
+    if (reader.startsWith(_id3Magic)) {
       return _parseId3(reader, extractPicture: extractPicture);
-    if (reader.startsWith(_flacMagic))
+    }
+    if (reader.startsWith(_flacMagic)) {
       return _parseFlac(reader, extractPicture: extractPicture);
-    if (reader.startsWith(_ftyp, 4))
+    }
+    if (reader.startsWith(_ftyp, 4)) {
       return _parseMp4(reader, extractPicture: extractPicture);
+    }
     if (_readMpegFrameHeader(reader, 0) case final first?) {
       return _mpegOnly(reader, 0, first, 'mp3');
     }
@@ -313,8 +316,9 @@ AudioMetadata _parseId3(_Reader reader, {required bool extractPicture}) {
     }
 
     var payload = frames.slice(payloadStart, payloadEnd);
-    if (major == 4 && frameFlags & 0x0002 != 0)
+    if (major == 4 && frameFlags & 0x0002 != 0) {
       payload = _removeUnsynchronisation(payload);
+    }
     if (major == 4 && frameFlags & 0x0001 != 0) {
       if (payload.length < 4) {
         continue;
@@ -587,15 +591,18 @@ ImageSize? _readImageSize(Uint8List bytes) {
 }
 
 String _sniffImageMime(Uint8List bytes) {
-  if (bytes.length >= 8 && bytes[0] == 0x89 && bytes[1] == 0x50)
+  if (bytes.length >= 8 && bytes[0] == 0x89 && bytes[1] == 0x50) {
     return 'image/png';
-  if (bytes.length >= 3 && bytes[0] == 0xFF && bytes[1] == 0xD8)
+  }
+  if (bytes.length >= 3 && bytes[0] == 0xFF && bytes[1] == 0xD8) {
     return 'image/jpeg';
+  }
   if (bytes.length >= 6 &&
       bytes[0] == 0x47 &&
       bytes[1] == 0x49 &&
-      bytes[2] == 0x46)
+      bytes[2] == 0x46) {
     return 'image/gif';
+  }
   if (bytes.length >= 12 &&
       bytes[0] == 0x52 &&
       bytes[1] == 0x49 &&
@@ -734,8 +741,9 @@ _MpegFrame? _readMpegFrameHeader(_Reader reader, int offset) {
   final bitrateIndex = third >> 4;
   final sampleRateIndex = (third >> 2) & 0x03;
   final padding = (third >> 1) & 0x01;
-  if (bitrateIndex == 0 || bitrateIndex == 15 || sampleRateIndex == 3)
+  if (bitrateIndex == 0 || bitrateIndex == 15 || sampleRateIndex == 3) {
     return null;
+  }
 
   final isMpeg1 = versionBits == 3;
   final layer = 4 - layerBits;
@@ -800,8 +808,9 @@ _MpegScan? _findMpegFrames(_Reader reader, int start) {
       Duration.microsecondsPerSecond ~/
       first.sampleRate;
   final rest = reader.length - position;
-  if (rest > first.frameLength)
+  if (rest > first.frameLength) {
     microseconds += rest * 8 * Duration.microsecondsPerSecond ~/ first.bitrate;
+  }
   return _MpegScan(first, Duration(microseconds: microseconds));
 }
 
@@ -883,8 +892,9 @@ AudioMetadata _parseFlac(_Reader reader, {required bool extractPicture}) {
       break;
     }
   }
-  if (sampleRate == null)
+  if (sampleRate == null) {
     throw const AudioMetadataException('FLAC 缺少 STREAMINFO');
+  }
   return AudioMetadata(
     tags: builder.build(),
     properties: AudioProperties(
@@ -1097,7 +1107,7 @@ void _walkMp4Boxes(
       case 'stsd':
         _parseMp4SampleDescription(reader, bodyStart, bodyEnd, state);
       default:
-        if (parent == 'ilst')
+        if (parent == 'ilst') {
           _parseMp4Item(
             reader,
             type,
@@ -1108,6 +1118,7 @@ void _walkMp4Boxes(
           );
     }
     position = bodyEnd;
+        }
   }
 }
 
@@ -1154,8 +1165,9 @@ void _parseMp4SampleDescription(
         if (childSize < 8) {
           break;
         }
-        if (childType == 'esds')
+        if (childType == 'esds') {
           _parseEsds(reader, child + 12, child + childSize, state);
+        }
         child += childSize;
       }
     }
@@ -1216,8 +1228,9 @@ void _parseEsds(_Reader reader, int start, int end, _Mp4State state) {
       8000,
       7350,
     ];
-    if (frequencyIndex < frequencies.length)
+    if (frequencyIndex < frequencies.length) {
       state.sampleRate = frequencies[frequencyIndex];
+    }
     if (channelConfiguration > 0) {
       state.channels = channelConfiguration;
     }
@@ -1228,8 +1241,9 @@ void _parseEsds(_Reader reader, int start, int end, _Mp4State state) {
 
 /// 校验描述符标签并返回「标签 + 可变长度字段」之后的偏移；不是该标签返回 -1。
 int _enterDescriptor(Uint8List body, int position, int tag) {
-  if (position < 0 || position >= body.length || body[position] != tag)
+  if (position < 0 || position >= body.length || body[position] != tag) {
     return -1;
+  }
   var cursor = position + 1;
   var length = 0;
   var count = 0;
