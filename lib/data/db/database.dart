@@ -18,6 +18,7 @@ part 'database.g.dart';
     PlaylistItems,
     PlayHistory,
     QueueSnapshots,
+    RadioStations,
   ],
 )
 class MuseDatabase extends _$MuseDatabase {

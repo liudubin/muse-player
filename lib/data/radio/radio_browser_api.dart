@@ -29,10 +29,7 @@ class RadioBrowserApi {
       'MusePlayer/0.2 (https://github.com/liudubin/muse-player)';
 
   /// 官方给的轮询域名，会解析到各个镜像。
-  static const defaultBase = Uri(
-    scheme: 'https',
-    host: 'all.api.radio-browser.info',
-  );
+  static final Uri defaultBase = Uri(scheme: 'https', host: 'all.api.radio-browser.info');
 
   /// 轮询域名不通时逐个试的镜像。
   static const fallbackHosts = [
@@ -124,9 +121,14 @@ List<RadioStation> parseRadioStations(String body) {
   if (decoded is! List<Object?>) {
     throw const RadioBrowserException('电台目录返回的内容看不懂');
   }
-  return [
-    for (final item in decoded)
-      if (item is Map<String, Object?>)
-        if (RadioStation.fromRadioBrowser(item) case final station?) station,
-  ];
+  final stations = <RadioStation>[];
+  for (final item in decoded) {
+    if (item is Map<String, Object?>) {
+      final station = RadioStation.fromRadioBrowser(item);
+      if (station != null) {
+        stations.add(station);
+      }
+    }
+  }
+  return stations;
 }
