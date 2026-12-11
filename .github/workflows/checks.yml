@@ -1,0 +1,90 @@
+# 静态检查：格式、analyze、单测与覆盖率门槛、代码生成一致性。全部跑在 ubuntu（免费分钟）。
+name: Checks
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  static:
+    name: Format, analyze, test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.3
+          cache: true
+
+      - name: Resolve dependencies
+        run: flutter pub get
+
+      # 标签解析的测试素材现生成，并用 mutagen（独立实现）回读核对，再交给 Dart 单测。
+      - name: Build tag fixtures and verify with mutagen
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet mutagen
+          "$RUNNER_TEMP/venv/bin/python" tool/make_fixtures.py --verify
+
+      # 开发机没有 Dart SDK，格式差异由 CI 自动修复并回推，不阻塞流水线。
+      - name: Format
+        run: dart format .
+
+      - name: Push formatting fixes
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          if git diff --quiet; then
+            echo "格式无变化。"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "style: dart format"
+          for attempt in 1 2 3; do
+            if git pull --rebase origin main && git push origin HEAD:main; then
+              echo "::notice::已自动格式化并回推，请基于最新 main 继续。"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::格式化结果回推失败，请在本地运行 dart format 后推送。"
+          exit 1
+
+      - name: Analyze
+        run: flutter analyze --fatal-infos
+
+      - name: Test with coverage
+        run: flutter test --coverage --reporter expanded
+
+      - name: Coverage gate
+        run: |
+          python3 tool/coverage_gate.py coverage/lcov.info \
+            --prefix lib/domain --prefix lib/data --prefix lib/audio \
+            --min 80 --summary "$GITHUB_STEP_SUMMARY"
+
+      # drift / pigeon 的重生成与「无 diff」校验放在脚本里，引入代码生成时再添加该脚本。
+      - name: Code generation is in sync
+        if: hashFiles('tool/gen_check.sh') != ''
+        run: tool/gen_check.sh
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: coverage-lcov
+          path: coverage/lcov.info
+          if-no-files-found: ignore
+          retention-days: 14

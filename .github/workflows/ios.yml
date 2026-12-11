@@ -1,0 +1,348 @@
+# iOS：环境探测、模拟器构建 + XCTest、真机归档 + 导出 + TestFlight、设计评审截图。
+# 自动签名走手工 xcodebuild 路径（flutter 工具不向 xcodebuild 传 API Key 认证参数）。
+name: iOS
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: 3.50.3
+  APPSTORE_API_PRIVATE_KEY: ${{ secrets.APPSTORE_API_PRIVATE_KEY }}
+  APPSTORE_API_KEY_ID: ${{ vars.APPSTORE_API_KEY_ID }}
+  APPSTORE_ISSUER_ID: ${{ vars.APPSTORE_ISSUER_ID }}
+  APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+  BUNDLE_ID: com.liudubin.museplayer
+  # 导出方式名以 xcodebuild -help 为准（见 docs/ci-environment.md 的探测结果）。
+  EXPORT_METHOD: app-store-connect
+
+jobs:
+  # 闸门：iOS 工程文件由 Bootstrap 生成，之前不跑后面的 job（跳过而不是失败）。
+  gate:
+    name: Are iOS project files present?
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      ready: ${{ steps.check.outputs.ready }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: ios
+      - name: Check
+        id: check
+        run: |
+          if [ -f ios/Runner.xcodeproj/project.pbxproj ]; then
+            echo "ready=1" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=0" >> "$GITHUB_OUTPUT"
+          fi
+
+  probe:
+    name: CI environment probe
+    needs: gate
+    if: needs.gate.outputs.ready == '1'
+    runs-on: macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Collect facts
+        run: |
+          {
+            echo "# CI 环境探测"
+            echo
+            echo "生成时间：$(date -u +%Y-%m-%dT%H:%M:%SZ)，runner：macos-latest"
+            echo
+            echo "## Xcode"
+            echo
+            echo '```'
+            xcodebuild -version
+            xcode-select -p
+            echo '```'
+            echo
+            echo "## exportOptions 可用键"
+            echo
+            echo '```'
+            xcodebuild -help 2>&1 | sed -n '/Available keys for -exportOptionsPlist/,/^$/p'
+            echo '```'
+            echo
+            echo "## 可用模拟器（iPhone / iPad）"
+            echo
+            echo '```'
+            xcrun simctl list devices available | grep -E '^-- |iPhone|iPad'
+            echo '```'
+            echo
+            echo "## 工具版本"
+            echo
+            echo '```'
+            swift --version 2>&1 | head -2
+            pod --version
+            fastlane --version 2>/dev/null | tail -1
+            rustc --version 2>/dev/null
+            python3 --version
+            echo '```'
+          } > docs/ci-environment.md
+
+      - name: Commit probe
+        if: startsWith(github.ref, 'refs/heads/')
+        run: |
+          BRANCH="${GITHUB_REF_NAME:-main}"
+          git fetch origin "$BRANCH"
+          git checkout -B "$BRANCH" "origin/$BRANCH"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/ci-environment.md
+          git commit -m "docs: refresh CI environment probe" || echo "probe unchanged"
+          git pull --rebase origin "$BRANCH"
+          git push origin "HEAD:$BRANCH"
+
+  simulator:
+    name: Simulator build + XCTest
+    needs: [gate, probe]
+    if: needs.gate.outputs.ready == '1'
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.3
+          cache: true
+
+      - name: Pick a simulator
+        id: sim
+        run: |
+          xcrun simctl list devices available -j > simulators.json
+          python3 tool/pick_simulator.py < simulators.json | tee -a "$GITHUB_OUTPUT"
+
+      - name: Resolve dependencies
+        run: flutter pub get
+
+      - name: Build for simulator
+        run: flutter build ios --simulator
+
+      - name: XCTest (native unit tests)
+        run: |
+          set -o pipefail
+          xcodebuild test \
+            -workspace ios/Runner.xcworkspace \
+            -scheme Runner \
+            -destination "platform=iOS Simulator,id=${{ steps.sim.outputs.udid }}" \
+            -only-testing:RunnerTests \
+            -resultBundlePath "$RUNNER_TEMP/XCTest.xcresult" \
+            2>&1 | tee xcodebuild-test.log | tail -n 60
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: simulator-app-and-xctest
+          path: |
+            build/ios/iphonesimulator/Runner.app
+            xcodebuild-test.log
+          if-no-files-found: warn
+          retention-days: 14
+
+  device:
+    name: Archive, export, TestFlight
+    needs: [gate, probe]
+    if: needs.gate.outputs.ready == '1'
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.3
+          cache: true
+
+      - name: Decide signing mode
+        id: signing
+        run: |
+          if [ -n "$APPSTORE_API_PRIVATE_KEY" ] && [ -n "$APPSTORE_API_KEY_ID" ] && [ -n "$APPSTORE_ISSUER_ID" ] && [ -n "$APPLE_TEAM_ID" ]; then
+            echo "signed=1" >> "$GITHUB_OUTPUT"
+            echo "SIGNED=1" >> "$GITHUB_ENV"
+          else
+            echo "signed=0" >> "$GITHUB_OUTPUT"
+            echo "SIGNED=0" >> "$GITHUB_ENV"
+            echo "未配置 App Store Connect API Key，本次只产出未签名归档。"
+          fi
+
+      - name: Resolve dependencies
+        run: flutter pub get
+
+      - name: Write signing material
+        if: steps.signing.outputs.signed == '1'
+        run: |
+          mkdir -p "$RUNNER_TEMP/private_keys"
+          KEY_PATH="$RUNNER_TEMP/private_keys/AuthKey_${APPSTORE_API_KEY_ID}.p8"
+          printf '%s' "$APPSTORE_API_PRIVATE_KEY" > "$KEY_PATH"
+          chmod 600 "$KEY_PATH"
+          echo "KEY_PATH=$KEY_PATH" >> "$GITHUB_ENV"
+
+      - name: Configure iOS build (no compile)
+        run: flutter build ios --release --config-only
+
+      - name: Write export options
+        run: python3 tool/write_export_options.py ios/ExportOptions.plist
+
+      - name: Archive
+        run: |
+          set -o pipefail
+          archive() {
+            xcodebuild \
+              -workspace ios/Runner.xcworkspace \
+              -scheme Runner \
+              -configuration Release \
+              -sdk iphoneos \
+              -destination generic/platform=iOS \
+              -archivePath "$RUNNER_TEMP/Muse.xcarchive" \
+              archive "$@" \
+              2>&1 | tee xcodebuild-archive.log | tail -n 60
+          }
+          if [ "${{ steps.signing.outputs.signed }}" = "1" ]; then
+            export DEVELOPMENT_TEAM="$APPLE_TEAM_ID"
+            export CODE_SIGN_STYLE=Automatic
+            archive \
+              -allowProvisioningUpdates \
+              -authenticationKeyPath "$KEY_PATH" \
+              -authenticationKeyID "$APPSTORE_API_KEY_ID" \
+              -authenticationKeyIssuerID "$APPSTORE_ISSUER_ID"
+          else
+            export CODE_SIGNING_ALLOWED=NO
+            export CODE_SIGNING_REQUIRED=NO
+            export CODE_SIGN_IDENTITY=""
+            archive
+          fi
+
+      - name: Export
+        if: steps.signing.outputs.signed == '1'
+        run: |
+          set -o pipefail
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/Muse.xcarchive" \
+            -exportOptionsPlist ios/ExportOptions.plist \
+            -exportPath "$RUNNER_TEMP/export" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$KEY_PATH" \
+            -authenticationKeyID "$APPSTORE_API_KEY_ID" \
+            -authenticationKeyIssuerID "$APPSTORE_ISSUER_ID" \
+            2>&1 | tee xcodebuild-export.log | tail -n 60
+          ls -la "$RUNNER_TEMP/export"
+
+      - name: Upload to TestFlight
+        if: steps.signing.outputs.signed == '1'
+        uses: Apple-Actions/upload-testflight-build@v5
+        with:
+          app-path: ${{ runner.temp }}/export/*.ipa
+          app-type: ios
+          issuer-id: ${{ env.APPSTORE_ISSUER_ID }}
+          api-key-id: ${{ env.APPSTORE_API_KEY_ID }}
+          api-private-key: ${{ env.APPSTORE_API_PRIVATE_KEY }}
+
+      - name: Package unsigned archive
+        if: steps.signing.outputs.signed != '1'
+        run: |
+          cd "$RUNNER_TEMP"
+          ditto -c -k --keepParent Muse.xcarchive Muse-unsigned.xcarchive.zip
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: device-build
+          path: |
+            ${{ runner.temp }}/export/*.ipa
+            ${{ runner.temp }}/Muse-unsigned.xcarchive.zip
+            xcodebuild-archive.log
+            xcodebuild-export.log
+          if-no-files-found: warn
+          retention-days: 14
+
+  screenshots:
+    name: Screenshots for design review
+    needs: [gate, probe]
+    if: needs.gate.outputs.ready == '1'
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.3
+          cache: true
+
+      - name: Pick a simulator
+        id: sim
+        run: |
+          xcrun simctl list devices available -j > simulators.json
+          python3 tool/pick_simulator.py < simulators.json | tee -a "$GITHUB_OUTPUT"
+
+      - name: Resolve dependencies
+        run: flutter pub get
+
+      - name: Build for simulator
+        run: flutter build ios --simulator
+
+      - name: Boot, launch and capture
+        env:
+          UDID: ${{ steps.sim.outputs.udid }}
+        run: |
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl install "$UDID" build/ios/iphonesimulator/Runner.app
+          xcrun simctl launch "$UDID" "$BUNDLE_ID"
+          # 等首帧渲染与字体栅格化完成
+          sleep 15
+          mkdir -p shots small
+          xcrun simctl io "$UDID" screenshot --type=png shots/01-home.png
+          xcrun simctl terminate "$UDID" "$BUNDLE_ID" || true
+          xcrun simctl shutdown "$UDID" || true
+
+      - name: Downscale
+        run: |
+          for f in shots/*.png; do
+            sips -Z 780 -s format jpeg -s formatOptions 72 "$f" --out "small/$(basename "${f%.png}").jpg"
+          done
+          ls -la small
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: screenshots
+          path: |
+            shots/*.png
+            small/*.jpg
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Commit evidence
+        if: startsWith(github.ref, 'refs/heads/')
+        run: |
+          BRANCH="${GITHUB_REF_NAME:-main}"
+          git fetch origin "$BRANCH"
+          git checkout -B "$BRANCH" "origin/$BRANCH"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          dest="design/evidence/$(date -u +%Y%m%d)-${GITHUB_SHA::7}"
+          mkdir -p "$dest"
+          cp small/*.jpg "$dest"/
+          git add "$dest"
+          git commit -m "design: evidence screenshots ${GITHUB_SHA::7}" || echo "no screenshots to commit"
+          git pull --rebase origin "$BRANCH"
+          git push origin "HEAD:$BRANCH"

@@ -26,7 +26,13 @@
 
 三条工作流（`bootstrap.yml`、`checks.yml`、`ios.yml`）与 `tool/` 下三个辅助脚本已写好并通过本地校验（YAML 结构、needs 引用、shell 语法、脚本行为），只差推送到仓库。
 
-已就绪的 M1 前置：`docs/notes/audio-api.md`（audio_service 0.18.19 与 just_audio 0.10.6 的确切签名与弃用项）。Checks 的格式步骤改为「CI 自动格式化并回推」，因为开发机没有 Dart SDK。
+已就绪的 M1 前置：
+
+- `docs/notes/audio-api.md`：audio_service 0.18.19 与 just_audio 0.10.6 的确切签名与弃用项。
+- `docs/notes/ui-data-api.md`：Riverpod 3、go_router 18、drift 2.36、file_picker 13、flutter_secure_storage 11 的变化与写法。
+- `tool/make_fixtures.py`：15 个标签解析素材（ID3v2.2 / 2.3 / 2.4、FLAC、MP4 与三个坏文件），已用 mutagen 独立核对通过；Checks 在跑单测前现生成并复核，素材不入库。
+- M1 写 Dart 解析器时注意：`expected.json` 里缺失的标签字段要断言为空，不只断言存在的字段。
+- Checks 的格式步骤改为「CI 自动格式化并回推」，因为开发机没有 Dart SDK。
 
 ## 当前阻塞
 
