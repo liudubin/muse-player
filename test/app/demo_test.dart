@@ -35,7 +35,10 @@ void main() {
         DemoPlan.parse(const ['--muse-demo', '--muse-screen=bogus'])?.screen,
         'library',
       );
-      expect(DemoPlan.parse(const ['--muse-demo', '--muse-screen=radio'])?.screen, 'radio');
+      expect(
+        DemoPlan.parse(const ['--muse-demo', '--muse-screen=radio'])?.screen,
+        'radio',
+      );
     });
   });
 
@@ -92,10 +95,24 @@ void main() {
     final stations = demoStations();
     expect(stations, hasLength(6));
     expect(stations.map((station) => station.uuid).toSet(), hasLength(6));
-    expect(stations.every((station) => station.streamUrl.host == 'demo.example.com'), isTrue);
-    expect(stations.where((station) => station.tags.contains('jazz')), hasLength(3));
-    expect(stations.where((station) => kDemoFavoriteStationIds.contains(station.uuid)), hasLength(2));
-    expect(stations.every((station) => station.toTrack().duration == null), isTrue);
+    expect(
+      stations.every((station) => station.streamUrl.host == 'demo.example.com'),
+      isTrue,
+    );
+    expect(
+      stations.where((station) => station.tags.contains('jazz')),
+      hasLength(3),
+    );
+    expect(
+      stations.where(
+        (station) => kDemoFavoriteStationIds.contains(station.uuid),
+      ),
+      hasLength(2),
+    );
+    expect(
+      stations.every((station) => station.toTrack().duration == null),
+      isTrue,
+    );
 
     final directory = DemoRadioDirectory();
     addTearDown(directory.close);

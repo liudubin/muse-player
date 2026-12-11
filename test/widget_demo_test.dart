@@ -81,7 +81,11 @@ void main() {
 
   testWidgets('画面 radio：电台页有两台收藏，jazz 标签下三台，不联网', (tester) async {
     final handle = tester.ensureSemantics();
-    await pumpDemo(tester, 'radio', settleFor: const Duration(milliseconds: 2200));
+    await pumpDemo(
+      tester,
+      'radio',
+      settleFor: const Duration(milliseconds: 2200),
+    );
 
     expect(find.text('我的电台'), findsOneWidget);
     expect(find.text('夜航电台'), findsOneWidget);
