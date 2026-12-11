@@ -52,7 +52,8 @@ jobs:
     needs: gate
     if: needs.gate.outputs.ready == '1'
     runs-on: macos-latest
-    timeout-minutes: 10
+    # 作业的超时包含排队等机器的时间，预算要给排队留余量。
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
         with:
@@ -115,10 +116,11 @@ jobs:
 
   simulator:
     name: Simulator build + XCTest
-    needs: [gate, probe]
+    # 不等环境探测：它只是收集信息，被排队超时取消时不应拖累构建与截图。
+    needs: gate
     if: needs.gate.outputs.ready == '1'
     runs-on: macos-latest
-    timeout-minutes: 45
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v7
 
@@ -171,10 +173,11 @@ jobs:
 
   device:
     name: Archive, export, TestFlight
-    needs: [gate, probe]
+    # 不等环境探测：它只是收集信息，被排队超时取消时不应拖累构建与截图。
+    needs: gate
     if: needs.gate.outputs.ready == '1'
     runs-on: macos-latest
-    timeout-minutes: 60
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v7
 
@@ -300,10 +303,11 @@ jobs:
 
   screenshots:
     name: Screenshots for design review
-    needs: [gate, probe]
+    # 不等环境探测：它只是收集信息，被排队超时取消时不应拖累构建与截图。
+    needs: gate
     if: needs.gate.outputs.ready == '1'
     runs-on: macos-latest
-    timeout-minutes: 45
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v7
         with:
