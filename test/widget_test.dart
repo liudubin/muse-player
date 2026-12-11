@@ -1,4 +1,5 @@
 import 'package:drift/native.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show SizedBox;
 import 'package:muse_player/app/app_dependencies.dart';
@@ -106,12 +107,16 @@ void main() {
   testWidgets('点一首歌开始播放，迷你条出现并能收发播放控制', (tester) async {
     final handle = tester.ensureSemantics();
     await pumpApp(tester, songs);
+    debugPrint('STEP pumpApp');
 
     expect(find.text('A'), findsOneWidget);
     expect(find.text('歌手乙 · 专辑二'), findsOneWidget);
 
     await tester.tap(find.text('B'));
+    debugPrint('STEP tap B');
+    debugPrint('STEP settle+');
     await tester.pumpAndSettle();
+    debugPrint('STEP settle-');
 
     expect(backend.index, 1);
     expect(backend.isPlaying, isTrue);
@@ -119,15 +124,22 @@ void main() {
     expect(find.bySemanticsLabel(RegExp('正在播放：B，歌手乙')), findsOneWidget);
 
     await tester.tap(find.byTooltip('暂停'));
+    debugPrint('STEP tap pause');
+    debugPrint('STEP settle+');
     await tester.pumpAndSettle();
+    debugPrint('STEP settle-');
     expect(backend.isPlaying, isFalse);
     expect(find.byTooltip('播放'), findsOneWidget);
 
     await tester.tap(find.byTooltip('下一首'));
+    debugPrint('STEP tap next');
+    debugPrint('STEP settle+');
     await tester.pumpAndSettle();
+    debugPrint('STEP settle-');
     expect(backend.index, 2);
     expect(find.bySemanticsLabel(RegExp('正在播放：C，歌手丙')), findsOneWidget);
     await closeApp(tester);
+    debugPrint('STEP close');
     handle.dispose();
   }, timeout: const Timeout(Duration(seconds: 90)));
 
