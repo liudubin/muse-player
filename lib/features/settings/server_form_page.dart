@@ -189,7 +189,10 @@ class _ServerFormPageState extends ConsumerState<ServerFormPage> {
             onPressed: () async {
               await deps.db.upsertServer(config);
               if (password != null && password.isNotEmpty) {
-                await secrets.write(ServerConnector.passwordKey(config.id), password);
+                await secrets.write(
+                  ServerConnector.passwordKey(config.id),
+                  password,
+                );
               }
             },
           ),
@@ -223,8 +226,14 @@ class _ServerFormPageState extends ConsumerState<ServerFormPage> {
                   const SizedBox(height: 8),
                   SegmentedButton<SourceKind>(
                     segments: const [
-                      ButtonSegment(value: SourceKind.subsonic, label: Text('Subsonic 兼容')),
-                      ButtonSegment(value: SourceKind.jellyfin, label: Text('Jellyfin')),
+                      ButtonSegment(
+                        value: SourceKind.subsonic,
+                        label: Text('Subsonic 兼容'),
+                      ),
+                      ButtonSegment(
+                        value: SourceKind.jellyfin,
+                        label: Text('Jellyfin'),
+                      ),
                     ],
                     selected: {_kind},
                     // 选类型只是切换，不会顺手提交任何东西。
@@ -235,14 +244,12 @@ class _ServerFormPageState extends ConsumerState<ServerFormPage> {
                     }),
                   ),
                   const SizedBox(height: 4),
-                  Text(
-                    switch (_kind) {
-                      SourceKind.subsonic => 'Navidrome、Airsonic 这类用 Subsonic 兼容。',
-                      SourceKind.jellyfin => 'Jellyfin 10.8 及以上。',
-                      _ => '',
-                    },
-                    style: textTheme.bodySmall?.copyWith(height: 1.5),
-                  ),
+                  Text(switch (_kind) {
+                    SourceKind.subsonic =>
+                      'Navidrome、Airsonic 这类用 Subsonic 兼容。',
+                    SourceKind.jellyfin => 'Jellyfin 10.8 及以上。',
+                    _ => '',
+                  }, style: textTheme.bodySmall?.copyWith(height: 1.5)),
                 ] else ...[
                   ListTile(
                     contentPadding: EdgeInsets.zero,
@@ -308,7 +315,9 @@ class _ServerFormPageState extends ConsumerState<ServerFormPage> {
                       padding: const EdgeInsets.only(bottom: 12),
                       child: Text(
                         _formError!,
-                        style: textTheme.bodyMedium?.copyWith(color: scheme.error),
+                        style: textTheme.bodyMedium?.copyWith(
+                          color: scheme.error,
+                        ),
                       ),
                     ),
                   ),
@@ -336,7 +345,10 @@ class _ServerFormPageState extends ConsumerState<ServerFormPage> {
                   const SizedBox(height: 12),
                   TextButton(
                     onPressed: _saving || _testing ? null : _remove,
-                    child: Text('移除这台服务器', style: TextStyle(color: scheme.error)),
+                    child: Text(
+                      '移除这台服务器',
+                      style: TextStyle(color: scheme.error),
+                    ),
                   ),
                 ],
               ],
@@ -362,7 +374,10 @@ class _ServerFormPageState extends ConsumerState<ServerFormPage> {
     }
     final error = _testError;
     if (error != null) {
-      return Text(error, style: textTheme.bodyMedium?.copyWith(color: scheme.error));
+      return Text(
+        error,
+        style: textTheme.bodyMedium?.copyWith(color: scheme.error),
+      );
     }
     return null;
   }

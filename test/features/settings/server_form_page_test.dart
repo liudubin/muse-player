@@ -38,13 +38,16 @@ void main() {
     Object? failure;
     var done = false;
     T? result;
-    action().then((value) {
-      result = value;
-      done = true;
-    }, onError: (Object error) {
-      failure = error;
-      done = true;
-    });
+    action().then(
+      (value) {
+        result = value;
+        done = true;
+      },
+      onError: (Object error) {
+        failure = error;
+        done = true;
+      },
+    );
     for (var frame = 0; !done && frame < 600; frame++) {
       await tester.pump(const Duration(milliseconds: 50));
     }
@@ -71,12 +74,18 @@ void main() {
   }
 
   /// [fresh] 为假时沿用上一次的数据库与钥匙串，只在同一个用例里再次进入表单时用。
-  Future<void> pumpForm(WidgetTester tester, {String? serverId, bool fresh = true}) async {
+  Future<void> pumpForm(
+    WidgetTester tester, {
+    String? serverId,
+    bool fresh = true,
+  }) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
     if (fresh) {
-      final directory = Directory.systemTemp.createTempSync('muse-server-form-');
+      final directory = Directory.systemTemp.createTempSync(
+        'muse-server-form-',
+      );
       addTearDown(() => directory.deleteSync(recursive: true));
       deps = await flush(
         tester,
@@ -89,7 +98,11 @@ void main() {
       secrets = MemorySecretStore();
       servers = FakeServers();
     }
-    final connector = ServerConnector(db: deps.db, secrets: secrets, clientFactory: servers.newClient);
+    final connector = ServerConnector(
+      db: deps.db,
+      secrets: secrets,
+      clientFactory: servers.newClient,
+    );
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -118,11 +131,22 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
   }
 
-  Future<void> fill(WidgetTester tester, {String address = 'https://music.example.com', String username = 'listen', String password = 'hunter2'}) async {
-    await tester.enterText(find.widgetWithText(TextFormField, '服务器地址'), address);
+  Future<void> fill(
+    WidgetTester tester, {
+    String address = 'https://music.example.com',
+    String username = 'listen',
+    String password = 'hunter2',
+  }) async {
+    await tester.enterText(
+      find.widgetWithText(TextFormField, '服务器地址'),
+      address,
+    );
     await tester.enterText(find.widgetWithText(TextFormField, '用户名'), username);
     if (password.isNotEmpty) {
-      await tester.enterText(find.widgetWithText(TextFormField, '密码'), password);
+      await tester.enterText(
+        find.widgetWithText(TextFormField, '密码'),
+        password,
+      );
     }
   }
 
@@ -146,11 +170,17 @@ void main() {
     await act(tester, () => tester.tap(saveButton()));
     expect(find.text('需要填写服务器地址'), findsOneWidget);
     // 错误在保存按钮上方。
-    expect(tester.getTopLeft(find.text('需要填写服务器地址')).dy, lessThan(tester.getTopLeft(saveButton()).dy));
+    expect(
+      tester.getTopLeft(find.text('需要填写服务器地址')).dy,
+      lessThan(tester.getTopLeft(saveButton()).dy),
+    );
 
     await fill(tester, address: 'music.example.com');
     await act(tester, () => tester.tap(saveButton()));
-    expect(find.text('服务器地址要像 https://music.example.com 这样，以 http:// 或 https:// 开头'), findsOneWidget);
+    expect(
+      find.text('服务器地址要像 https://music.example.com 这样，以 http:// 或 https:// 开头'),
+      findsOneWidget,
+    );
 
     await fill(tester, username: ' ');
     await act(tester, () => tester.tap(saveButton()));
@@ -182,11 +212,17 @@ void main() {
 
     servers.expectedPassword = 'hunter2';
     await fill(tester);
-    await tester.enterText(find.widgetWithText(TextFormField, '名字（可选）'), '楼上的音乐');
+    await tester.enterText(
+      find.widgetWithText(TextFormField, '名字（可选）'),
+      '楼上的音乐',
+    );
     await act(tester, () => tester.tap(saveButton()));
     final rows = await deps.db.watchServers().first;
     expect(rows.single.name, '楼上的音乐');
-    expect(await secrets.read(ServerConnector.passwordKey(rows.single.id)), 'hunter2');
+    expect(
+      await secrets.read(ServerConnector.passwordKey(rows.single.id)),
+      'hunter2',
+    );
 
     await closeApp(tester);
     handle.dispose();
@@ -205,7 +241,9 @@ void main() {
     expect(find.byType(SegmentedButton<SourceKind>), findsNothing);
     expect(find.text('Subsonic 兼容'), findsOneWidget);
     // 没填名字时默认用了主机名。
-    final nameField = tester.widget<TextFormField>(find.widgetWithText(TextFormField, '名字（可选）'));
+    final nameField = tester.widget<TextFormField>(
+      find.widgetWithText(TextFormField, '名字（可选）'),
+    );
     expect(nameField.controller!.text, 'music.example.com');
     expect(find.text('留空表示不修改'), findsOneWidget);
 
@@ -243,7 +281,10 @@ void main() {
     expect(find.text('连上了：家里的音乐 · Jellyfin Server · 10.10.3'), findsOneWidget);
     expect(
       servers.requests,
-      containsAll(['GET /System/Info/Public', 'POST /Users/AuthenticateByName']),
+      containsAll([
+        'GET /System/Info/Public',
+        'POST /Users/AuthenticateByName',
+      ]),
     );
 
     await act(tester, () => tester.tap(saveButton()));

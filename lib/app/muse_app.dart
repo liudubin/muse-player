@@ -60,7 +60,8 @@ class _MuseAppState extends State<MuseApp> {
             _demoDirectory ??= DemoRadioDirectory(),
           ),
         // 演示模式不碰系统钥匙串。
-        if (widget.demo != null) secretStoreProvider.overrideWithValue(MemorySecretStore()),
+        if (widget.demo != null)
+          secretStoreProvider.overrideWithValue(MemorySecretStore()),
       ],
       child: MaterialApp.router(
         title: 'Muse',

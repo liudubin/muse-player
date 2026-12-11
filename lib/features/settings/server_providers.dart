@@ -38,7 +38,8 @@ class ServerSources extends Notifier<Map<String, MusicSource>> {
       return cached;
     }
     final connector = ref.read(serverConnectorProvider);
-    final server = (await ref.read(depsProvider).db.serverById(serverId))?.toDomain();
+    final server = (await ref.read(depsProvider).db.serverById(serverId))
+        ?.toDomain();
     if (server == null) {
       throw const MusicSourceException('这台服务器已经被移除了');
     }
@@ -55,4 +56,7 @@ class ServerSources extends Notifier<Map<String, MusicSource>> {
   }
 }
 
-final serverSourcesProvider = NotifierProvider<ServerSources, Map<String, MusicSource>>(ServerSources.new);
+final serverSourcesProvider =
+    NotifierProvider<ServerSources, Map<String, MusicSource>>(
+      ServerSources.new,
+    );

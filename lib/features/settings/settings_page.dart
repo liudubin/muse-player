@@ -64,7 +64,10 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
               const _SectionTitle('服务器'),
               for (final server in servers)
                 ListTile(
-                  leading: Icon(Icons.dns_outlined, semanticLabel: ServerConfig.kindLabel(server.kind)),
+                  leading: Icon(
+                    Icons.dns_outlined,
+                    semanticLabel: ServerConfig.kindLabel(server.kind),
+                  ),
                   title: Text(server.name),
                   subtitle: Text(server.subtitle),
                   trailing: const Icon(Icons.chevron_right),
@@ -73,7 +76,9 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
               if (servers.isEmpty)
                 const Padding(
                   padding: EdgeInsets.fromLTRB(16, 0, 16, 4),
-                  child: Text('还没有添加服务器。添加 Navidrome、Jellyfin 这类自托管的音乐服务器，就能浏览和播放上面的歌。'),
+                  child: Text(
+                    '还没有添加服务器。添加 Navidrome、Jellyfin 这类自托管的音乐服务器，就能浏览和播放上面的歌。',
+                  ),
                 ),
               ListTile(
                 leading: const Icon(Icons.add),

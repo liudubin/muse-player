@@ -8,7 +8,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart'
-    show Brightness, LicensePage, MaterialApp, Scaffold, Scrollable, Size, SizedBox;
+    show
+        Brightness,
+        LicensePage,
+        MaterialApp,
+        Scaffold,
+        Scrollable,
+        Size,
+        SizedBox;
 import 'package:muse_player/app/app_dependencies.dart';
 import 'package:muse_player/app/demo.dart';
 import 'package:muse_player/app/providers.dart';
@@ -34,13 +41,16 @@ void main() {
     Object? failure;
     var done = false;
     T? result;
-    action().then((value) {
-      result = value;
-      done = true;
-    }, onError: (Object error) {
-      failure = error;
-      done = true;
-    });
+    action().then(
+      (value) {
+        result = value;
+        done = true;
+      },
+      onError: (Object error) {
+        failure = error;
+        done = true;
+      },
+    );
     for (var frame = 0; !done && frame < 600; frame++) {
       await tester.pump(const Duration(milliseconds: 50));
     }
@@ -156,7 +166,10 @@ void main() {
     expect(find.text('雾山'), findsOneWidget);
     expect(find.text('里吉山雾海'), findsOneWidget);
     expect(find.text('雾谷'), findsOneWidget);
-    expect(find.text('Wilfredo Rodríguez (Wilfredor) · CC0 1.0'), findsOneWidget);
+    expect(
+      find.text('Wilfredo Rodríguez (Wilfredor) · CC0 1.0'),
+      findsOneWidget,
+    );
 
     final openLicenses = find.text('查看开源许可');
     await tester.scrollUntilVisible(
@@ -192,7 +205,8 @@ class FakeServers {
             'version': '1.16.1',
             'type': 'navidrome',
             if (passwordOk) 'serverVersion': '0.53.3',
-            if (!passwordOk) 'error': {'code': 40, 'message': 'Wrong username or password'},
+            if (!passwordOk)
+              'error': {'code': 40, 'message': 'Wrong username or password'},
           },
         }),
         200,
@@ -201,7 +215,11 @@ class FakeServers {
     }
     if (request.url.host == 'jelly.example.com') {
       if (request.url.path == '/System/Info/Public') {
-        return _ok({'ServerName': '家里的音乐', 'Version': '10.10.3', 'ProductName': 'Jellyfin Server'});
+        return _ok({
+          'ServerName': '家里的音乐',
+          'Version': '10.10.3',
+          'ProductName': 'Jellyfin Server',
+        });
       }
       if (request.url.path == '/Users/AuthenticateByName') {
         if (!passwordOk) {
@@ -223,13 +241,17 @@ class FakeServers {
     if (request.url.host == 'music.example.com') {
       final query = request.url.queryParameters;
       final salt = query['s'] ?? '';
-      final token = md5.convert(utf8.encode('$expectedPassword$salt')).toString();
+      final token = md5
+          .convert(utf8.encode('$expectedPassword$salt'))
+          .toString();
       return query['t'] == token;
     }
-    if (request.url.path != '/Users/AuthenticateByName' || request.body.isEmpty) {
+    if (request.url.path != '/Users/AuthenticateByName' ||
+        request.body.isEmpty) {
       return true;
     }
-    return (jsonDecode(request.body) as Map<String, Object?>)['Pw'] == expectedPassword;
+    return (jsonDecode(request.body) as Map<String, Object?>)['Pw'] ==
+        expectedPassword;
   }
 
   static http.Response _ok(Object? body, {int status = 200}) => http.Response(

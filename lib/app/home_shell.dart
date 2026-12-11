@@ -171,8 +171,9 @@ GoRouter buildRouter() {
                   GoRoute(
                     path: 'servers/:serverId',
                     parentNavigatorKey: _rootNavigatorKey,
-                    builder: (context, state) =>
-                        ServerFormPage(serverId: state.pathParameters['serverId']),
+                    builder: (context, state) => ServerFormPage(
+                      serverId: state.pathParameters['serverId'],
+                    ),
                   ),
                 ],
               ),
