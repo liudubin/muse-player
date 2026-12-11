@@ -84,7 +84,8 @@ class _QueueSheetState extends State<QueueSheet> {
                     buildDefaultDragHandles: false,
                     itemCount: keys.length,
                     // Flutter 已经把「拖到下方时多算一位」调整过了，直接用新位置。
-                    onReorderItem: (oldIndex, newIndex) => widget.controller.move(oldIndex, newIndex),
+                    onReorderItem: (oldIndex, newIndex) =>
+                        widget.controller.move(oldIndex, newIndex),
                     proxyDecorator: (child, index, animation) => Material(
                       elevation: 4,
                       color: Theme.of(context).colorScheme.surface,

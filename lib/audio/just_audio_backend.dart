@@ -61,13 +61,11 @@ class JustAudioBackend implements AudioBackend {
 
   @override
   Future<void> setRepeat(LoopMode mode) {
-    return _player.setLoopMode(
-      switch (mode) {
-        LoopMode.off => ja.LoopMode.off,
-        LoopMode.all => ja.LoopMode.all,
-        LoopMode.one => ja.LoopMode.one,
-      },
-    );
+    return _player.setLoopMode(switch (mode) {
+      LoopMode.off => ja.LoopMode.off,
+      LoopMode.all => ja.LoopMode.all,
+      LoopMode.one => ja.LoopMode.one,
+    });
   }
 
   @override

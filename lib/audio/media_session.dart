@@ -68,8 +68,7 @@ PlaybackState playbackStateFor(
 LoopMode repeatModeFrom(AudioServiceRepeatMode mode) {
   return switch (mode) {
     AudioServiceRepeatMode.one => LoopMode.one,
-    AudioServiceRepeatMode.all ||
-    AudioServiceRepeatMode.group => LoopMode.all,
+    AudioServiceRepeatMode.all || AudioServiceRepeatMode.group => LoopMode.all,
     AudioServiceRepeatMode.none => LoopMode.off,
   };
 }
