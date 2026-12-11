@@ -33,7 +33,11 @@ class ScanReport {
 
 /// 扫描一个本地文件夹，把解析结果同步进数据库。增量的判定在 [planScan] 里。
 class LibraryScanner {
-  LibraryScanner({required this.db, required this.reader, required this.coversDirectory});
+  LibraryScanner({
+    required this.db,
+    required this.reader,
+    required this.coversDirectory,
+  });
 
   final MuseDatabase db;
   final FolderReader reader;
@@ -52,7 +56,9 @@ class LibraryScanner {
       existing: [
         for (final row in existingRows)
           ExistingFile(
-            relativePath: row.path.startsWith(prefix) ? row.path.substring(prefix.length) : row.path,
+            relativePath: row.path.startsWith(prefix)
+                ? row.path.substring(prefix.length)
+                : row.path,
             sizeBytes: row.sizeBytes,
             modifiedAt: row.modifiedAt,
           ),
@@ -60,7 +66,9 @@ class LibraryScanner {
       found: found,
     );
 
-    final addedAtByPath = {for (final row in existingRows) row.path: row.addedAt};
+    final addedAtByPath = {
+      for (final row in existingRows) row.path: row.addedAt,
+    };
     var unreadable = 0;
     final companions = <TracksCompanion>[];
     for (final file in plan.changed) {
@@ -84,8 +92,13 @@ class LibraryScanner {
       String? coverPath;
       final picture = metadata.picture;
       if (picture != null) {
-        final digest = crypto.sha1.convert(utf8.encode('local:$value')).toString();
-        final target = joinPath(coversDirectory, '$digest.${_extensionFor(picture.mimeType)}');
+        final digest = crypto.sha1
+            .convert(utf8.encode('local:$value'))
+            .toString();
+        final target = joinPath(
+          coversDirectory,
+          '$digest.${_extensionFor(picture.mimeType)}',
+        );
         await reader.writeBytes(target, picture.bytes);
         coverPath = target;
       }
@@ -135,7 +148,8 @@ class LibraryScanner {
   }
 }
 
-String joinPath(String base, String relative) => base.endsWith('/') ? '$base$relative' : '$base/$relative';
+String joinPath(String base, String relative) =>
+    base.endsWith('/') ? '$base$relative' : '$base/$relative';
 
 String _extensionFor(String mimeType) {
   switch (mimeType.toLowerCase()) {

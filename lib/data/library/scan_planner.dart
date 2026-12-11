@@ -16,10 +16,14 @@ const Set<String> kLocalAudioExtensions = {
 };
 
 /// 本地曲目标识的值：「文件夹 id/相对路径」。
-String localTrackValue(int folderId, String relativePath) => '$folderId/$relativePath';
+String localTrackValue(int folderId, String relativePath) =>
+    '$folderId/$relativePath';
 
 TrackId localTrackId(int folderId, String relativePath) {
-  return TrackId(kind: SourceKind.local, value: localTrackValue(folderId, relativePath));
+  return TrackId(
+    kind: SourceKind.local,
+    value: localTrackValue(folderId, relativePath),
+  );
 }
 
 /// 小写扩展名；没有扩展名时为空。
@@ -47,7 +51,11 @@ String normalizeRelativePath(String path) {
 
 /// 扫描时发现的一个文件。
 class FoundFile {
-  const FoundFile({required this.relativePath, required this.sizeBytes, required this.modifiedAt});
+  const FoundFile({
+    required this.relativePath,
+    required this.sizeBytes,
+    required this.modifiedAt,
+  });
 
   final String relativePath;
   final int sizeBytes;
@@ -56,7 +64,11 @@ class FoundFile {
 
 /// 数据库里已有的一个本地曲目，用来判断文件有没有变。
 class ExistingFile {
-  const ExistingFile({required this.relativePath, this.sizeBytes, this.modifiedAt});
+  const ExistingFile({
+    required this.relativePath,
+    this.sizeBytes,
+    this.modifiedAt,
+  });
 
   final String relativePath;
   final int? sizeBytes;
@@ -65,7 +77,11 @@ class ExistingFile {
 
 /// 一次扫描要做的事。
 class ScanPlan {
-  const ScanPlan({required this.changed, required this.removedTrackIds, required this.unchanged});
+  const ScanPlan({
+    required this.changed,
+    required this.removedTrackIds,
+    required this.unchanged,
+  });
 
   /// 需要重新解析的文件：新出现的，或大小、修改时间变了的。
   final List<FoundFile> changed;
@@ -82,7 +98,9 @@ ScanPlan planScan({
   required Iterable<FoundFile> found,
 }) {
   final seen = <String>{};
-  final priorByPath = {for (final file in existing) normalizeRelativePath(file.relativePath): file};
+  final priorByPath = {
+    for (final file in existing) normalizeRelativePath(file.relativePath): file,
+  };
   final changed = <FoundFile>[];
   var unchanged = 0;
   for (final file in found) {
@@ -94,14 +112,25 @@ ScanPlan planScan({
     if (prior != null && _isUnchanged(prior, file)) {
       unchanged += 1;
     } else {
-      changed.add(FoundFile(relativePath: path, sizeBytes: file.sizeBytes, modifiedAt: file.modifiedAt));
+      changed.add(
+        FoundFile(
+          relativePath: path,
+          sizeBytes: file.sizeBytes,
+          modifiedAt: file.modifiedAt,
+        ),
+      );
     }
   }
   final removed = <String>[
     for (final file in existing)
-      if (!seen.contains(normalizeRelativePath(file.relativePath))) localTrackId(folderId, normalizeRelativePath(file.relativePath)).key,
+      if (!seen.contains(normalizeRelativePath(file.relativePath)))
+        localTrackId(folderId, normalizeRelativePath(file.relativePath)).key,
   ];
-  return ScanPlan(changed: changed, removedTrackIds: removed, unchanged: unchanged);
+  return ScanPlan(
+    changed: changed,
+    removedTrackIds: removed,
+    unchanged: unchanged,
+  );
 }
 
 bool _isUnchanged(ExistingFile prior, FoundFile file) {
@@ -109,5 +138,7 @@ bool _isUnchanged(ExistingFile prior, FoundFile file) {
   if (prior.sizeBytes == null || modified == null) {
     return false;
   }
-  return prior.sizeBytes == file.sizeBytes && modified.millisecondsSinceEpoch ~/ 1000 == file.modifiedAt.millisecondsSinceEpoch ~/ 1000;
+  return prior.sizeBytes == file.sizeBytes &&
+      modified.millisecondsSinceEpoch ~/ 1000 ==
+          file.modifiedAt.millisecondsSinceEpoch ~/ 1000;
 }

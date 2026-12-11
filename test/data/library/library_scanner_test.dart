@@ -29,7 +29,8 @@ class FakeFolderReader extends FolderReader {
   }
 
   @override
-  Future<Uint8List> readBytes(String absolutePath) async => files[_name(absolutePath)]!;
+  Future<Uint8List> readBytes(String absolutePath) async =>
+      files[_name(absolutePath)]!;
 
   @override
   Future<void> writeBytes(String absolutePath, Uint8List bytes) async {
@@ -47,7 +48,8 @@ void main() {
   final t0 = DateTime(2026, 1, 1);
   final t1 = DateTime(2026, 2, 1);
 
-  Uint8List fixture(String name) => File('test/fixtures/tags/$name').readAsBytesSync();
+  Uint8List fixture(String name) =>
+      File('test/fixtures/tags/$name').readAsBytesSync();
 
   Future<ScanReport> scan(DateTime at) {
     return scanner.scanFolder(folderId: folderId, rootPath: '/music', now: at);
@@ -56,10 +58,20 @@ void main() {
   setUp(() async {
     db = MuseDatabase(NativeDatabase.memory());
     reader = FakeFolderReader();
-    scanner = LibraryScanner(db: db, reader: reader, coversDirectory: '/covers');
-    folderId = await db.into(db.folders).insert(
-      FoldersCompanion.insert(bookmark: 'bookmark', displayName: 'Music', addedAt: t0),
+    scanner = LibraryScanner(
+      db: db,
+      reader: reader,
+      coversDirectory: '/covers',
     );
+    folderId = await db
+        .into(db.folders)
+        .insert(
+          FoldersCompanion.insert(
+            bookmark: 'bookmark',
+            displayName: 'Music',
+            addedAt: t0,
+          ),
+        );
   });
 
   tearDown(() async {
@@ -82,7 +94,11 @@ void main() {
     expect(report.changed, isTrue);
 
     final rows = await db.tracksInFolder(folderId);
-    expect(rows.map((row) => row.path).toSet(), {'$folderId/a.mp3', '$folderId/sub/b.flac', '$folderId/c.m4a'});
+    expect(rows.map((row) => row.path).toSet(), {
+      '$folderId/a.mp3',
+      '$folderId/sub/b.flac',
+      '$folderId/c.m4a',
+    });
     final mp3 = rows.firstWhere((row) => row.path == '$folderId/a.mp3');
     final flac = rows.firstWhere((row) => row.path == '$folderId/sub/b.flac');
     final m4a = rows.firstWhere((row) => row.path == '$folderId/c.m4a');
@@ -101,8 +117,15 @@ void main() {
 
     expect(reader.written, hasLength(2));
     expect(reader.written.keys.every((name) => name.endsWith('.png')), isTrue);
-    expect(reader.written.values.every((bytes) => bytes[0] == 0x89 && bytes[1] == 0x50), isTrue);
-    final folder = await (db.select(db.folders)..where((row) => row.id.equals(folderId))).getSingle();
+    expect(
+      reader.written.values.every(
+        (bytes) => bytes[0] == 0x89 && bytes[1] == 0x50,
+      ),
+      isTrue,
+    );
+    final folder = await (db.select(
+      db.folders,
+    )..where((row) => row.id.equals(folderId))).getSingle();
     expect(folder.lastScanAt, t0);
   });
 

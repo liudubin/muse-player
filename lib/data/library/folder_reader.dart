@@ -20,9 +20,13 @@ class IoFolderReader extends FolderReader {
 
   @override
   Future<List<FoundFile>> listAudioFiles(String rootPath) async {
-    final prefix = rootPath.endsWith('/') ? rootPath.length : rootPath.length + 1;
+    final prefix = rootPath.endsWith('/')
+        ? rootPath.length
+        : rootPath.length + 1;
     final result = <FoundFile>[];
-    await for (final entity in Directory(rootPath).list(recursive: true, followLinks: false)) {
+    await for (final entity in Directory(
+      rootPath,
+    ).list(recursive: true, followLinks: false)) {
       if (entity is! File || !hasAudioExtension(entity.path)) {
         continue;
       }
@@ -42,7 +46,8 @@ class IoFolderReader extends FolderReader {
   }
 
   @override
-  Future<Uint8List> readBytes(String absolutePath) => File(absolutePath).readAsBytes();
+  Future<Uint8List> readBytes(String absolutePath) =>
+      File(absolutePath).readAsBytes();
 
   @override
   Future<void> writeBytes(String absolutePath, Uint8List bytes) async {

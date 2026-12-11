@@ -13,7 +13,10 @@ void main() {
     expect(hasAudioExtension('noext'), isFalse);
     expect(hasAudioExtension('.hidden'), isFalse);
     expect(audioExtensionOf('A/B/C.WAV'), 'wav');
-    expect(normalizeRelativePath(r'\Music\.\Album\\a.mp3'), 'Music/Album/a.mp3');
+    expect(
+      normalizeRelativePath(r'\Music\.\Album\\a.mp3'),
+      'Music/Album/a.mp3',
+    );
   });
 
   test('本地曲目标识带文件夹 id', () {
@@ -31,7 +34,10 @@ void main() {
         FoundFile(relativePath: r'sub\b.flac', sizeBytes: 20, modifiedAt: t0),
       ],
     );
-    expect(plan.changed.map((file) => file.relativePath), ['a.mp3', 'sub/b.flac']);
+    expect(plan.changed.map((file) => file.relativePath), [
+      'a.mp3',
+      'sub/b.flac',
+    ]);
     expect(plan.removedTrackIds, isEmpty);
     expect(plan.unchanged, 0);
   });
@@ -41,20 +47,40 @@ void main() {
       folderId: 7,
       existing: [
         ExistingFile(relativePath: 'same.mp3', sizeBytes: 10, modifiedAt: t0),
-        ExistingFile(relativePath: 'resized.mp3', sizeBytes: 10, modifiedAt: t0),
-        ExistingFile(relativePath: 'touched.mp3', sizeBytes: 10, modifiedAt: t0),
+        ExistingFile(
+          relativePath: 'resized.mp3',
+          sizeBytes: 10,
+          modifiedAt: t0,
+        ),
+        ExistingFile(
+          relativePath: 'touched.mp3',
+          sizeBytes: 10,
+          modifiedAt: t0,
+        ),
         ExistingFile(relativePath: 'unknown.mp3'),
         ExistingFile(relativePath: 'gone.mp3', sizeBytes: 10, modifiedAt: t0),
       ],
       found: [
-        FoundFile(relativePath: 'same.mp3', sizeBytes: 10, modifiedAt: t0.add(const Duration(milliseconds: 900))),
+        FoundFile(
+          relativePath: 'same.mp3',
+          sizeBytes: 10,
+          modifiedAt: t0.add(const Duration(milliseconds: 900)),
+        ),
         FoundFile(relativePath: 'resized.mp3', sizeBytes: 11, modifiedAt: t0),
-        FoundFile(relativePath: 'touched.mp3', sizeBytes: 10, modifiedAt: t0.add(const Duration(seconds: 1))),
+        FoundFile(
+          relativePath: 'touched.mp3',
+          sizeBytes: 10,
+          modifiedAt: t0.add(const Duration(seconds: 1)),
+        ),
         FoundFile(relativePath: 'unknown.mp3', sizeBytes: 10, modifiedAt: t0),
         FoundFile(relativePath: 'same.mp3', sizeBytes: 10, modifiedAt: t0),
       ],
     );
-    expect(plan.changed.map((file) => file.relativePath), ['resized.mp3', 'touched.mp3', 'unknown.mp3']);
+    expect(plan.changed.map((file) => file.relativePath), [
+      'resized.mp3',
+      'touched.mp3',
+      'unknown.mp3',
+    ]);
     expect(plan.unchanged, 1);
     expect(plan.removedTrackIds, ['local:7/gone.mp3']);
   });
