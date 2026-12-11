@@ -465,7 +465,7 @@ void main() {
           final body = created
               ? {
                   'playlist': [
-                    ..._list(list),
+                    ..._list(list['playlists']!),
                     {'id': 'pl-3', 'name': '晨间'},
                   ],
                 }
