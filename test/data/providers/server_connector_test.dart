@@ -57,7 +57,7 @@ class FakeServers {
   int createdClients = 0;
   int closedClients = 0;
 
-  http.Response handle(http.Request request) {
+  Future<http.Response> handle(http.Request request) async {
     requests.add(request);
     final host = request.url.host;
     final path = request.url.path;

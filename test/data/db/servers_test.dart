@@ -25,13 +25,18 @@ void main() {
 
   test('保存、按添加先后读、更新、删除；行里没有密码列', () async {
     await db.upsertServer(base);
-    final jellyfin = base.copyWith(
+    // 标识与类型不会变，另一台服务器要整个重新构造。
+    const jellyfin = ServerConfig(
       id: 'srv-2',
       kind: SourceKind.jellyfin,
       name: '客厅',
+      address: Uri.parse('https://jelly.example.com'),
+      username: 'listen',
+      deviceId: 'device-2',
       userId: 'u-1',
       serverId: 's-1',
       serverVersion: '10.10.3',
+      createdAt: DateTime(2026, 5, 1, 9),
     );
     await db.upsertServer(jellyfin);
     await db.upsertServer(base.copyWith(name: '楼上的音乐（新）'));
