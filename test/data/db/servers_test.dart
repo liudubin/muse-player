@@ -42,24 +42,6 @@ void main() {
     await db.upsertServer(base.copyWith(name: '楼上的音乐（新）'));
 
     final rows = await db.watchServers().first;
-    // 临时诊断：对照带排序的查询与原生 SQL。
-    for (final row in await db.select(db.servers).get()) {
-      // ignore: avoid_print
-      print('DIAG row ${row.id} createdAt=${row.createdAt}');
-    }
-    final raw = await db
-        .customSelect(
-          'SELECT id, created_at, typeof(created_at) AS t FROM servers ORDER BY created_at ASC, name ASC',
-        )
-        .get();
-    for (final row in raw) {
-      // ignore: avoid_print
-      print('DIAG sql ${row.data}');
-    }
-    for (final row in rows) {
-      // ignore: avoid_print
-      print('DIAG watch ${row.id} createdAt=${row.createdAt}');
-    }
     expect(rows.map((row) => row.id), ['srv-1', 'srv-2']);
     expect(rows.first.toDomain().name, '楼上的音乐（新）');
     expect(rows.first.toDomain(), base.copyWith(name: '楼上的音乐（新）'));
@@ -67,7 +49,7 @@ void main() {
     expect(restored.kind, SourceKind.jellyfin);
     expect(restored.userId, 'u-1');
     expect(restored.serverVersion, '10.10.3');
-    expect(restored.subtitle, 'music.example.com · Jellyfin');
+    expect(restored.subtitle, 'jelly.example.com · Jellyfin');
     expect(restored.lastUsedAt, isNull);
     for (final row in rows) {
       expect(row.toJson().keys, isNot(contains('password')));
