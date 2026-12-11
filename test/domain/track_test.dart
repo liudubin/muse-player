@@ -21,14 +21,12 @@ void main() {
     expect(track.displayTitle, '夜曲');
     expect(track.displayArtist, '未知艺术家');
     expect(track.isLocal, isTrue);
-    expect(
-      const Track(
-        id: TrackId(kind: SourceKind.radio, value: 'x'),
-        title: '  ',
-        location: Uri.parse('https://a/b/c.mp3'),
-      ).displayTitle,
-      'c',
+    final remote = Track(
+      id: const TrackId(kind: SourceKind.radio, value: 'x'),
+      title: '  ',
+      location: Uri.parse('https://a/b/c.mp3'),
     );
+    expect(remote.displayTitle, 'c');
   });
 
   test('copyWith 只改指定字段，相等性只看标识', () {

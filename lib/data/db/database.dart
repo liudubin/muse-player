@@ -140,7 +140,7 @@ class MuseDatabase extends _$MuseDatabase {
     });
   }
 
-  Future<List<PlaylistItemRow>> playlistItems(String playlistId) async {
+  Future<List<PlaylistItemRow>> itemsOfPlaylist(String playlistId) async {
     final query = select(playlistItems)
       ..where((row) => row.playlistId.equals(playlistId))
       ..orderBy([(row) => OrderingTerm.asc(row.position)]);

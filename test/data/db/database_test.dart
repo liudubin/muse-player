@@ -1,4 +1,4 @@
-import 'package:drift/drift.dart';
+import 'package:drift/drift.dart' show OrderingTerm;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:muse_player/data/db/database.dart';
@@ -124,7 +124,7 @@ void main() {
       (trackId: 'local:a.mp3', remoteId: null),
     ]);
 
-    final items = await db.playlistItems('p1');
+    final items = await db.itemsOfPlaylist('p1');
     expect(items.map((row) => row.position), [0, 1]);
     expect(items.first.trackId, isNull);
     expect(items.first.remoteId, 'srv-7');
