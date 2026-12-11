@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -21,7 +20,6 @@ import 'package:muse_player/app/demo.dart';
 import 'package:muse_player/app/home_shell.dart';
 import 'package:muse_player/app/providers.dart';
 import 'package:muse_player/app/theme.dart';
-import 'package:muse_player/data/db/database.dart';
 import 'package:muse_player/data/radio/radio_browser_api.dart';
 import 'package:muse_player/features/radio/radio_providers.dart';
 

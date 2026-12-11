@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:muse_player/app/app_dependencies.dart';
 import 'package:muse_player/app/providers.dart';
+import 'package:muse_player/data/db/database.dart';
 import 'package:muse_player/data/radio/radio_browser_api.dart';
 import 'package:muse_player/domain/radio_station.dart';
 import 'package:muse_player/features/radio/radio_providers.dart';
