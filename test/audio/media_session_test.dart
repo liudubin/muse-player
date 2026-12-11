@@ -14,9 +14,15 @@ void main() {
   final b = local('b');
   final c = local('c');
 
-  PlayerSnapshot snapshot({required bool playing, PlayerStatus status = PlayerStatus.ready}) {
+  PlayerSnapshot snapshot({
+    required bool playing,
+    PlayerStatus status = PlayerStatus.ready,
+  }) {
     return PlayerSnapshot(
-      queue: const PlayQueue().replaceWith([a.id.key, b.id.key, c.id.key], startIndex: 1).setRepeat(RepeatMode.one).setShuffle(true, random: Random(1)),
+      queue: const PlayQueue()
+          .replaceWith([a.id.key, b.id.key, c.id.key], startIndex: 1)
+          .setRepeat(RepeatMode.one)
+          .setShuffle(true, random: Random(1)),
       tracks: {a.id.key: a, b.id.key: b, c.id.key: c},
       status: status,
       playing: playing,
@@ -27,7 +33,12 @@ void main() {
 
   test('曲目映射成系统媒体项：空歌手退回未知艺术家，封面是本地文件', () {
     final item = mediaItemFor(
-      a.copyWith(artist: '', album: '专辑', duration: const Duration(seconds: 61), coverPath: '/covers/x.png'),
+      a.copyWith(
+        artist: '',
+        album: '专辑',
+        duration: const Duration(seconds: 61),
+        coverPath: '/covers/x.png',
+      ),
     );
     expect(item.id, a.id.key);
     expect(item.title, 'A');
@@ -43,7 +54,10 @@ void main() {
 
   test('播放状态：播放中显示暂停键，暂停时显示播放键；循环、随机、队列位置都传给系统', () {
     final now = DateTime.now();
-    final playingState = playbackStateFor(snapshot(playing: true), updateTime: now);
+    final playingState = playbackStateFor(
+      snapshot(playing: true),
+      updateTime: now,
+    );
     expect(playingState.processingState, AudioProcessingState.ready);
     expect(playingState.playing, isTrue);
     expect(playingState.controls.map((control) => control.action), [
@@ -56,11 +70,17 @@ void main() {
     expect(playingState.queueIndex, 1);
     expect(playingState.updatePosition, const Duration(seconds: 12));
 
-    final pausedState = playbackStateFor(snapshot(playing: false), updateTime: now);
+    final pausedState = playbackStateFor(
+      snapshot(playing: false),
+      updateTime: now,
+    );
     expect(pausedState.controls[1].action, MediaAction.play);
     expect(pausedState.position, const Duration(seconds: 12));
 
-    final completedState = playbackStateFor(snapshot(playing: false, status: PlayerStatus.completed), updateTime: now);
+    final completedState = playbackStateFor(
+      snapshot(playing: false, status: PlayerStatus.completed),
+      updateTime: now,
+    );
     expect(completedState.processingState, AudioProcessingState.completed);
   });
 

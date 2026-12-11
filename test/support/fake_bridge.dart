@@ -30,4 +30,3 @@ class FakeBridge implements NativeBridge {
   @override
   Stream<List<String>> incomingFiles() => events.stream;
 }
-
