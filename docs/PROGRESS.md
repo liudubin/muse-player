@@ -1,13 +1,13 @@
 # 进度与交接
 
-更新时间：2026-12-11
+更新时间：2026-12-11（M1 进行中）
 
 ## 里程碑状态
 
 | # | 里程碑 | 状态 | 版本 | 验收 | 备注 |
 |---|---|---|---|---|---|
-| M0 | 骨架与 CI | 进行中 | 0.0.1 | Checks / iOS 流水线绿；TestFlight 出现 0.0.1 | 工作流文件推送受阻，见下 |
-| M1 | 本地曲库 + 播放闭环 | 未开始 | 0.1.0 | 真机后台播放与锁屏控制正常 | 引擎 A |
+| M0 | 骨架与 CI | CI 已通，TestFlight 待签名材料 | 0.0.1 | Checks / iOS 流水线绿；TestFlight 出现 0.0.1 | 缺 App Store Connect 的三个值 |
+| M1 | 本地曲库 + 播放闭环 | 进行中 | 0.1.0 | 真机后台播放与锁屏控制正常 | 解析、队列、实体、数据库已完成 |
 | M2 | 电台与直播流 | 未开始 | 0.2.0 | HLS 与 Icecast 可播可切 | |
 | M3 | Subsonic + Jellyfin | 未开始 | 0.3.0 | 两类服务器浏览、流播放、歌单与队列同步 | |
 | M4 | 歌词 + 网易云 + QQ | 未开始 | 0.4.0 | 搜索、播放、扫码登录、LRC/QRC/YRC | |
@@ -16,42 +16,39 @@
 | M7 | 酷狗 + 咪咕 + 酷我 | 未开始 | 0.7.0 | 与 M4 同标准 | 酷我先调研 |
 | M8 | 打磨与上架材料 | 未开始 | 1.0.0 | 完成标准全满足 | |
 
-## 当前焦点（M0）
+## 当前进度
 
-- [x] 建仓库与骨架文件
-- [ ] Bootstrap 工作流跑通，iOS 工程文件入库
-- [ ] Checks 工作流（格式 / analyze / 单测 / 覆盖率门槛）
-- [ ] iOS 工作流（环境探测 + 模拟器构建与 XCTest + 未签名归档 + 截图证据）
-- [ ] 自动签名与 TestFlight 0.0.1
+M0 的构建链路已打通（2026-12-11）：
 
-三条工作流（`bootstrap.yml`、`checks.yml`、`ios.yml`）与 `tool/` 下三个辅助脚本已写好并通过本地校验（YAML 结构、needs 引用、shell 语法、脚本行为），只差推送到仓库。
+- [x] Bootstrap：`flutter create` 生成的 iOS 工程已入库（AppDelegate 是隐式引擎模式并带 SceneDelegate；RunnerTests 用 Swift Testing）。
+- [x] Checks：drift 代码生成与自动格式化（回推 main）、`flutter analyze --fatal-infos`、`flutter test`（5 分钟硬超时，用例打印 ▶/✓ 进度）、覆盖率门槛 80%（排除生成代码）。当前 49 个测试全过，覆盖率 81.8%。
+- [x] iOS：环境探测、模拟器构建 + XCTest、截图证据（推送到 `evidence` 分支）、未签名归档（`flutter build ios --no-codesign` 加 `tool/make_xcarchive.py` 组装，可在 Xcode Organizer 里重签）。
+- [ ] 配好 App Store Connect API Key 后走自动签名并上传 TestFlight（`ios.yml` 已写好，缺三个值）。
 
-已就绪的 M1 前置：
+M1 已完成的部分（都有单测）：
 
-- `docs/notes/audio-api.md`：audio_service 0.18.19 与 just_audio 0.10.6 的确切签名与弃用项。
-- `docs/notes/ui-data-api.md`：Riverpod 3、go_router 18、drift 2.36、file_picker 13、flutter_secure_storage 11 的变化与写法。
-- `tool/make_fixtures.py`：15 个标签解析素材（ID3v2.2 / 2.3 / 2.4、FLAC、MP4 与三个坏文件），已用 mutagen 独立核对通过；Checks 在跑单测前现生成并复核，素材不入库。
-- M1 写 Dart 解析器时注意：`expected.json` 里缺失的标签字段要断言为空，不只断言存在的字段。
-- Checks 的格式步骤改为「CI 自动格式化并回推」，因为开发机没有 Dart SDK。
+- 标签解析 `lib/data/library/audio_metadata.dart`：ID3v2.2 / 2.3 / 2.4（扩展头、页脚、四种文本编码、APIC）、FLAC、MP4 / M4A（含 esds 的码率与采样率）、无标签 MPEG 帧的时长估算。黄金样本由 `tool/make_fixtures.py` 生成并经 mutagen 独立核对。
+- 队列状态机 `lib/audio/play_queue.dart`：顺序、列表循环、单曲循环、随机（当前曲目排首位的洗牌袋）、增删移、上一首语义。
+- 领域实体 `lib/domain/track.dart` 与数据库 `lib/data/db/`（drift：文件夹、曲目、歌单、播放历史、队列快照；生成物由 CI 产出并回推）。
 
-## 当前阻塞
+M1 接下来：
 
-`.github/workflows/*.yml` 的写入需要带 `workflow` 权限的凭据：当前 GitHub 集成凭据可写普通文件，但推送工作流文件时 GitHub 返回 `insufficient scopes`。解决：带 `workflow` 权限的 PAT，或给当前 GitHub 连接补上 workflow 权限。
+1. 本地曲库扫描入库：`scan_planner`（纯逻辑）与 `library_scanner`（解析、封面落盘、增量更新）。
+2. 三种导入入口：文件选择器选文件夹（自写 security-scoped bookmark 桥接）、「用 Muse 打开」、文件 App 共享目录。
+3. 引擎 A（just_audio + audio_service）播放闭环，`Info.plist` 补后台音频等键。
+4. 界面：资料库、迷你条、正在播放（紧凑态展开）；审美闭环按下面的分工。
 
-## 待用户提供
+## 需要用户提供
 
-1. 带 workflow 权限的凭据（二选一）：
-   - PAT：classic 勾选 `repo` + `workflow`；或 fine-grained，仓库 `liudubin/muse-player` 的 Contents: Read and write、Workflows: Read and write、Actions: Read。
-   - 给当前 GitHub 连接补 `workflow` 权限。
-2. App Store Connect：新建 App 记录（Bundle ID `com.liudubin.museplayer`，显示名「Muse」）→ 生成 Admin 角色 API Key → 在仓库 Settings → Secrets and variables → Actions 添加：
-   - Secret `APPSTORE_API_PRIVATE_KEY`（.p8 文件内容）
-   - Variable `APPSTORE_ISSUER_ID`、`APPSTORE_API_KEY_ID`、`APPLE_TEAM_ID`
+1. App Store Connect：新建 App 记录（Bundle ID `com.liudubin.museplayer`，显示名「Muse」），生成 Admin 角色 API Key，然后在仓库 Settings → Secrets and variables → Actions 添加 Secret `APPSTORE_API_PRIVATE_KEY`，以及 Variables `APPSTORE_ISSUER_ID`、`APPSTORE_API_KEY_ID`、`APPLE_TEAM_ID`。
+2. 审美评审：当前驱动开发的模型不支持图像输入，界面截图需要你过目（见交接说明）。
+3. 带 workflow 权限的令牌已提供，存放在本机 `~/.config/muse/gh_token`。它的权限比需要的大，建议事后换成只含 `repo` 与 `workflow` 的细粒度令牌，或吊销重发。
 
 ## 交接说明
 
-- 本机没有 Dart 与 Xcode：一切验证看 CI 日志。
-- 本机 Python 只能启动 Python 子进程：本地校验只用纯 Python（PyYAML、bashlex 装在 `/tmp/muse-pylibs`，丢了就重装到同一目录）。
-- 本机做不了 Dart 语法检查（试过 tree-sitter 的 wasm 版、DartPad 远程分析、npm 上的纯 JS 解析器，均不可用）：Dart 代码小步推送，格式差异由 Checks 自动修复回推，类型与 API 问题以 `flutter analyze --fatal-infos` 的日志为准。
-- 写音频相关代码前先读 `docs/notes/audio-api.md`。
-- 仓库写入：普通文件经 GitHub MCP；工作流文件经带 workflow 权限的凭据走本机 git 推送。
-- 架构与规则见 `docs/architecture.md`；CI 环境事实见 `docs/ci-environment.md`。
+- 本机没有 Dart 与 Xcode：一切验证看 CI 日志。本机 git 不支持 rebase 与 `checkout --ours`；推送用 `~/.config/muse/push.sh`（先合并再推送，冲突时停下）。
+- 本机工具都在 `~/.config/muse/`：`ci.py`（runs / wait / jobs / log）、`check_workflows.py`（提交前必跑）、`brace_ifs.py`（给 if 补花括号）、`ref_audio_metadata.py`（解析器的 Python 对照模型）。
+- CI 会往 main 回推两类提交：Checks 的代码生成与格式化、iOS 的环境探测（内容变化时）；截图证据推到 `evidence` 分支。推送前先同步。
+- 写 Dart 的纪律（每条都踩过）：`package:flutter/material.dart` 已整体弃用，界面用 `package:material_ui/material_ui.dart`；多行 `if` 一律带花括号；`switch` 的 `case` 后面不要直接写记录赋值；自定义查询方法不要与 drift 生成的表访问器同名；测试里 drift 与 matcher 的 `isNull` 会冲突，用 `show` 限定导入；生成代码不计入覆盖率。
+- 当前驱动开发的模型不支持图像输入：看图判质量由用户或支持图像的模型执行，数值测量由本机工具做；没有看图只能写「技术通过，审美暂定」。
+- 架构与规则见 `docs/architecture.md`；音频与状态管理包的 API 见 `docs/notes/`。
