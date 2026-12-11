@@ -247,6 +247,8 @@ void main() {
     final seen = <Object>[];
     final subscription = controller.errors.listen(seen.add);
     backend.errorSink.add(StateError('boom'));
+    // 广播流异步投递，先让事件循环跑一轮。
+    await Future<void>.delayed(Duration.zero);
     expect(seen, hasLength(1));
 
     await controller.clear();
