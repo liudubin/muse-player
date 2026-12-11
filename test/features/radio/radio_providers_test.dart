@@ -32,6 +32,8 @@ void main() {
   late RadioBrowserApi api;
   late ProviderContainer container;
   final requests = <http.Request>[];
+  // 目录只对「down」这个词失败一次，重试时要能恢复。
+  var directoryIsDown = true;
   final addedAt = DateTime(2026, 5, 1);
 
   setUp(() async {
@@ -40,7 +42,7 @@ void main() {
       client: MockClient((request) async {
         requests.add(request);
         final name = request.url.queryParameters['name'];
-        if (name == 'down') {
+        if (name == 'down' && directoryIsDown) {
           return http.Response('busy', 503);
         }
         return http.Response(oneStation(name ?? 'found'), 200);
@@ -101,6 +103,7 @@ void main() {
     await notifier().search('down');
     expect(state().stations, isA<AsyncError<List<RadioStation>>>());
     expect(state().query, 'down');
+    directoryIsDown = false;
 
     await notifier().retry();
     // 目录连不上时每次都会把轮询域名和三个镜像都试一遍，所以一次请求是四个。

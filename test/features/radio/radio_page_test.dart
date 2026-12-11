@@ -186,7 +186,8 @@ void main() {
     expect(current?.location.toString(), 'https://edge.example.com/u1/128');
     expect(current?.duration, isNull);
     expect(deps.player.snapshot.playing, isTrue);
-    expect(find.bySemanticsLabel('正在播放'), findsOneWidget);
+    // 列表行会把子节点的语义合并进自己，所以直接找正在播放的图标。
+    expect(find.byIcon(Icons.graphic_eq), findsOneWidget);
     expect(find.byTooltip('暂停'), findsOneWidget);
 
     await act(tester, () async {
