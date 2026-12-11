@@ -172,13 +172,19 @@ class _QueueTile extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (playing)
-            Icon(Icons.volume_up_outlined, size: 18, color: scheme.primary),
+            Icon(
+              Icons.volume_up_outlined,
+              size: 18,
+              color: scheme.primary,
+              semanticLabel: '正在播放',
+            ),
           ReorderableDragStartListener(
             index: index,
             child: Tooltip(
               message: '拖动排序',
               child: Icon(
                 Icons.drag_handle,
+                semanticLabel: '拖动排序',
                 color: scheme.onSurface.withValues(alpha: 0.45),
               ),
             ),

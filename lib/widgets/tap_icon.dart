@@ -28,7 +28,8 @@ class TapIcon extends StatelessWidget {
     return TapScale(
       reduceMotion: reduceMotion,
       child: IconButton(
-        icon: Icon(icon, size: size),
+        // 图标自带语义标签：工具提示只管长按提示，读屏念的是这个标签。
+        icon: Icon(icon, size: size, semanticLabel: label),
         color: active ? scheme.primary : null,
         tooltip: label,
         // 点击区域不小于 44×44。

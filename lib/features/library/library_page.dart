@@ -36,12 +36,13 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
         title: const Text('资料库'),
         actions: [
           IconButton(
-            icon: const Icon(Icons.folder_open),
+            icon: const Icon(Icons.folder_open, semanticLabel: '管理文件夹'),
             tooltip: '管理文件夹',
             onPressed: action.busy ? null : () => _manageFolders(context),
           ),
           PopupMenuButton<_LibraryMenu>(
             tooltip: '更多操作',
+            icon: const Icon(Icons.more_vert, semanticLabel: '更多操作'),
             onSelected: (item) {
               switch (item) {
                 case _LibraryMenu.addFolder:
@@ -170,7 +171,7 @@ class _TrackTile extends StatelessWidget {
             ),
           PopupMenuButton<String>(
             tooltip: '更多操作',
-            icon: const Icon(Icons.more_horiz),
+            icon: const Icon(Icons.more_horiz, semanticLabel: '更多操作'),
             onSelected: (item) {
               switch (item) {
                 case 'next':
@@ -318,7 +319,10 @@ class _FolderSheet extends ConsumerWidget {
                       trailing: folder.isBuiltIn
                           ? null
                           : IconButton(
-                              icon: const Icon(Icons.delete_outline),
+                              icon: Icon(
+                                Icons.delete_outline,
+                                semanticLabel: '移除文件夹「${folder.displayName}」',
+                              ),
                               tooltip: '移除文件夹「${folder.displayName}」',
                               onPressed: action.busy
                                   ? null
