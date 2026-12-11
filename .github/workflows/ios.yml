@@ -351,9 +351,15 @@ jobs:
           shoot() {
             xcrun simctl ui "$UDID" appearance "$2"
             xcrun simctl terminate "$UDID" "$BUNDLE_ID" >/dev/null 2>&1 || true
-            xcrun simctl launch "$UDID" "$BUNDLE_ID" --muse-demo "--muse-screen=$1" >/dev/null
+            # 画面用环境变量传：SIMCTL_CHILD_ 开头的变量会原样交给被启动的应用。
+            # 命令行参数也一并带上，应用的标准输出和错误写进文件，留在日志里备查。
+            SIMCTL_CHILD_MUSE_DEMO_SCREEN="$1" xcrun simctl launch \
+              --stdout="$RUNNER_TEMP/app-$3.out.log" --stderr="$RUNNER_TEMP/app-$3.err.log" \
+              "$UDID" "$BUNDLE_ID" --muse-demo "--muse-screen=$1"
             # 等首帧、封面解码、页面转场和淡入都结束。
             sleep "$4"
+            echo "--- $3: 应用输出 ---"
+            tail -n 25 "$RUNNER_TEMP/app-$3.out.log" "$RUNNER_TEMP/app-$3.err.log" 2>/dev/null || true
             xcrun simctl io "$UDID" screenshot --type=png "shots/$3.png"
           }
           shoot library light 01-library 10

@@ -37,6 +37,16 @@ class DemoPlan {
     }
     return const DemoPlan(screen: 'library');
   }
+
+  /// 同时看两种来源。iOS 上以 `SIMCTL_CHILD_` 开头的环境变量会原样交给被启动的应用，
+  /// 比 `simctl launch` 后面的命令行参数可靠，所以截图流程优先用它。
+  static DemoPlan? detect({required List<String> args, required Map<String, String> environment}) {
+    final fromEnvironment = environment['MUSE_DEMO_SCREEN'];
+    if (fromEnvironment != null) {
+      return DemoPlan(screen: screens.contains(fromEnvironment) ? fromEnvironment : 'library');
+    }
+    return parse(args);
+  }
 }
 
 /// 演示曲目：几张虚构的中文专辑。封面是公开授权的照片，来源与许可见 assets/demo/CREDITS.md。

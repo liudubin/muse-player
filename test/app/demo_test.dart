@@ -38,6 +38,30 @@ void main() {
     });
   });
 
+  test('环境变量 MUSE_DEMO_SCREEN 优先于命令行参数，没有打开演示时返回 null', () {
+    const environment = {'MUSE_DEMO_SCREEN': 'queue'};
+    expect(
+      DemoPlan.detect(
+        args: const ['--muse-demo', '--muse-screen=library'],
+        environment: environment,
+      )?.screen,
+      'queue',
+    );
+    expect(DemoPlan.detect(args: const [], environment: environment)?.screen, 'queue');
+    expect(
+      DemoPlan.detect(args: const [], environment: const {'MUSE_DEMO_SCREEN': 'bogus'})?.screen,
+      'library',
+    );
+    expect(DemoPlan.detect(args: const [], environment: const {}), isNull);
+    expect(
+      DemoPlan.detect(
+        args: const ['--muse-demo', '--muse-screen=now-playing'],
+        environment: const {},
+      )?.screen,
+      'now-playing',
+    );
+  });
+
   test('不出声的引擎：播放后进度按秒前进，暂停后停住，定位立即生效', () {
     fakeAsync((async) {
       final backend = SilentBackend();
