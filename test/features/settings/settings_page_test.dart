@@ -1,6 +1,7 @@
+import 'package:flutter/foundation.dart' show LicenseRegistry;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart'
-    show Brightness, MaterialApp, Scaffold, Scrollable, Size;
+    show Brightness, LicensePage, MaterialApp, Scaffold, Scrollable, Size;
 import 'package:muse_player/app/theme.dart';
 import 'package:muse_player/features/settings/cover_credits.dart';
 import 'package:muse_player/features/settings/settings_page.dart';
@@ -25,6 +26,14 @@ void main() {
     }
     expect(() => parseCoverCredits('{"not":"a list"}'), throwsFormatException);
     registerCoverLicenses(credits);
+    // 封面的许可登记进系统的许可注册表，和开源软件的许可列在一起。
+    final entries = await LicenseRegistry.licenses.toList();
+    final coverEntries = entries.where((entry) => entry.packageNames.any((name) => name.startsWith('演示封面：')));
+    expect(coverEntries, hasLength(4));
+    expect(
+      coverEntries.any((entry) => entry.packageNames.contains('演示封面：雾谷（Vallee-brouillard）')),
+      isTrue,
+    );
   });
 
   testWidgets('设置页列出四张封面的署名，读不到版本时显示预览版，可点击目标都有名字', (tester) async {
@@ -85,7 +94,8 @@ void main() {
     for (var frame = 0; frame < 12; frame++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
-    expect(find.textContaining('演示封面：雾谷'), findsWidgets);
+    // 许可页是懒加载的长列表，封面条目排在末尾；这里只确认页面打开，登记内容在上面直接读注册表验证。
+    expect(find.byType(LicensePage), findsOneWidget);
     handle.dispose();
   }, timeout: const Timeout(Duration(seconds: 90)));
 }
