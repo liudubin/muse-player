@@ -35,6 +35,7 @@ void main() {
         DemoPlan.parse(const ['--muse-demo', '--muse-screen=bogus'])?.screen,
         'library',
       );
+      expect(DemoPlan.parse(const ['--muse-demo', '--muse-screen=radio'])?.screen, 'radio');
     });
   });
 
@@ -85,6 +86,24 @@ void main() {
 
     await file.writeAsString('["now-playing"]');
     expect(await DemoPlan.readPlan(directory.path), isNull);
+  });
+
+  test('演示电台：六台虚构电台，标识各不相同，jazz 下三台，两台预置为收藏', () async {
+    final stations = demoStations();
+    expect(stations, hasLength(6));
+    expect(stations.map((station) => station.uuid).toSet(), hasLength(6));
+    expect(stations.every((station) => station.streamUrl.host == 'demo.example.com'), isTrue);
+    expect(stations.where((station) => station.tags.contains('jazz')), hasLength(3));
+    expect(stations.where((station) => kDemoFavoriteStationIds.contains(station.uuid)), hasLength(2));
+    expect(stations.every((station) => station.toTrack().duration == null), isTrue);
+
+    final directory = DemoRadioDirectory();
+    addTearDown(directory.close);
+    expect(await directory.search(tag: 'jazz'), hasLength(3));
+    expect(await directory.search(tag: 'nope'), isEmpty);
+    expect(await directory.search(name: 'night'), hasLength(2));
+    expect((await directory.search()).length, 6);
+    expect(await directory.byUuid(const ['demo-night']), isEmpty);
   });
 
   test('不出声的引擎：播放后进度按秒前进，暂停后停住，定位立即生效', () {

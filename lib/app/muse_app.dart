@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../features/radio/radio_providers.dart';
 import 'app_dependencies.dart';
 import 'demo.dart';
 import 'home_shell.dart';
@@ -26,6 +27,15 @@ class MuseApp extends StatefulWidget {
 class _MuseAppState extends State<MuseApp> {
   late final GoRouter _router = buildRouter();
 
+  /// 演示模式下的电台目录：固定内容，不联网，截图可复现。
+  DemoRadioDirectory? _demoDirectory;
+
+  @override
+  void dispose() {
+    _demoDirectory?.close();
+    super.dispose();
+  }
+
   @override
   void initState() {
     super.initState();
@@ -40,7 +50,14 @@ class _MuseAppState extends State<MuseApp> {
   @override
   Widget build(BuildContext context) {
     return ProviderScope(
-      overrides: [depsProvider.overrideWithValue(widget.deps)],
+      overrides: [
+        depsProvider.overrideWithValue(widget.deps),
+        // 演示模式不联网：电台目录换成固定内容。
+        if (widget.demo != null)
+          radioBrowserApiProvider.overrideWithValue(
+            _demoDirectory ??= DemoRadioDirectory(),
+          ),
+      ],
       child: MaterialApp.router(
         title: 'Muse',
         debugShowCheckedModeBanner: false,
