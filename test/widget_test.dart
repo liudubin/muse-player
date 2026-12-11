@@ -25,6 +25,8 @@ void main() {
     local('c').copyWith(artist: '歌手丙', album: '专辑三'),
   ];
 
+  /// 依赖是否已经在测试体内关闭；tearDown 只兜底。
+  bool closed = false;
   Future<void> pumpApp(WidgetTester tester, List<Track> tracks) async {
     closed = false;
     db = MuseDatabase(NativeDatabase.memory());
@@ -52,8 +54,6 @@ void main() {
     await tester.pumpWidget(MuseApp(deps: deps));
     await tester.pumpAndSettle();
   }
-
-  bool closed = false;
 
   tearDown(() async {
     if (!closed) {
