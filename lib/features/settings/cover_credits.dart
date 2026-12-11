@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart'
     show LicenseEntryWithLineBreaks, LicenseRegistry;
 import 'package:flutter/services.dart' show rootBundle;
-import 'package:material_ui/material_ui.dart';
 
 /// 一张演示封面的来源与许可。数据在 assets/demo/credits.json。
 class CoverCredit {
