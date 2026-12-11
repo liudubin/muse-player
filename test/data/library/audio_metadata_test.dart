@@ -31,6 +31,7 @@ void main() {
   for (final entry in entries) {
     final file = entry['file']! as String;
     test(file, () {
+      // 进度行：万一某个用例卡住，日志里最后一个「▶」就是位置。
       debugPrintSynchronously('▶ $file');
       final bytes = File('${fixtures.path}/$file').readAsBytesSync();
       if (entry['expectError'] == true) {
