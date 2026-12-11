@@ -5,13 +5,17 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart'
     show
         Brightness,
+        Builder,
         FilledButton,
         MaterialApp,
+        MaterialPageRoute,
+        Navigator,
         OutlinedButton,
         Scaffold,
         SegmentedButton,
         Size,
         SizedBox,
+        TextButton,
         TextFormField;
 import 'package:muse_player/app/app_dependencies.dart';
 import 'package:muse_player/app/demo.dart';
