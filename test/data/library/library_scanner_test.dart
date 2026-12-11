@@ -97,9 +97,11 @@ void main() {
 
     expect(reader.written, hasLength(2));
     expect(
-        reader.written.keys.every((path) => path.startsWith('/covers/') && path.endsWith('.png')),
-        isTrue,
-      );
+      reader.written.keys.every(
+        (path) => path.startsWith('/covers/') && path.endsWith('.png'),
+      ),
+      isTrue,
+    );
     expect(
       reader.written.values.every(
         (bytes) => bytes[0] == 0x89 && bytes[1] == 0x50,

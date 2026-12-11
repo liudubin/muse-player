@@ -3,7 +3,7 @@
 part of 'database.dart';
 
 // ignore_for_file: type=lint
-class $FoldersTable extends Folders with TableInfo<$FoldersTable, Folder> {
+class $FoldersTable extends Folders with TableInfo<$FoldersTable, FolderRow> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -80,7 +80,7 @@ class $FoldersTable extends Folders with TableInfo<$FoldersTable, Folder> {
   static const String $name = 'folders';
   @override
   VerificationContext validateIntegrity(
-    Insertable<Folder> instance, {
+    Insertable<FolderRow> instance, {
     bool isInserting = false,
   }) {
     final context = VerificationContext();
@@ -130,9 +130,9 @@ class $FoldersTable extends Folders with TableInfo<$FoldersTable, Folder> {
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
-  Folder map(Map<String, dynamic> data, {String? tablePrefix}) {
+  FolderRow map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return Folder(
+    return FolderRow(
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}id'],
@@ -162,13 +162,13 @@ class $FoldersTable extends Folders with TableInfo<$FoldersTable, Folder> {
   }
 }
 
-class Folder extends DataClass implements Insertable<Folder> {
+class FolderRow extends DataClass implements Insertable<FolderRow> {
   final int id;
   final String bookmark;
   final String displayName;
   final DateTime addedAt;
   final DateTime? lastScanAt;
-  const Folder({
+  const FolderRow({
     required this.id,
     required this.bookmark,
     required this.displayName,
@@ -200,12 +200,12 @@ class Folder extends DataClass implements Insertable<Folder> {
     );
   }
 
-  factory Folder.fromJson(
+  factory FolderRow.fromJson(
     Map<String, dynamic> json, {
     ValueSerializer? serializer,
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
-    return Folder(
+    return FolderRow(
       id: serializer.fromJson<int>(json['id']),
       bookmark: serializer.fromJson<String>(json['bookmark']),
       displayName: serializer.fromJson<String>(json['displayName']),
@@ -225,21 +225,21 @@ class Folder extends DataClass implements Insertable<Folder> {
     };
   }
 
-  Folder copyWith({
+  FolderRow copyWith({
     int? id,
     String? bookmark,
     String? displayName,
     DateTime? addedAt,
     Value<DateTime?> lastScanAt = const Value.absent(),
-  }) => Folder(
+  }) => FolderRow(
     id: id ?? this.id,
     bookmark: bookmark ?? this.bookmark,
     displayName: displayName ?? this.displayName,
     addedAt: addedAt ?? this.addedAt,
     lastScanAt: lastScanAt.present ? lastScanAt.value : this.lastScanAt,
   );
-  Folder copyWithCompanion(FoldersCompanion data) {
-    return Folder(
+  FolderRow copyWithCompanion(FoldersCompanion data) {
+    return FolderRow(
       id: data.id.present ? data.id.value : this.id,
       bookmark: data.bookmark.present ? data.bookmark.value : this.bookmark,
       displayName: data.displayName.present
@@ -254,7 +254,7 @@ class Folder extends DataClass implements Insertable<Folder> {
 
   @override
   String toString() {
-    return (StringBuffer('Folder(')
+    return (StringBuffer('FolderRow(')
           ..write('id: $id, ')
           ..write('bookmark: $bookmark, ')
           ..write('displayName: $displayName, ')
@@ -270,7 +270,7 @@ class Folder extends DataClass implements Insertable<Folder> {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      (other is Folder &&
+      (other is FolderRow &&
           other.id == this.id &&
           other.bookmark == this.bookmark &&
           other.displayName == this.displayName &&
@@ -278,7 +278,7 @@ class Folder extends DataClass implements Insertable<Folder> {
           other.lastScanAt == this.lastScanAt);
 }
 
-class FoldersCompanion extends UpdateCompanion<Folder> {
+class FoldersCompanion extends UpdateCompanion<FolderRow> {
   final Value<int> id;
   final Value<String> bookmark;
   final Value<String> displayName;
@@ -300,7 +300,7 @@ class FoldersCompanion extends UpdateCompanion<Folder> {
   }) : bookmark = Value(bookmark),
        displayName = Value(displayName),
        addedAt = Value(addedAt);
-  static Insertable<Folder> custom({
+  static Insertable<FolderRow> custom({
     Expression<int>? id,
     Expression<String>? bookmark,
     Expression<String>? displayName,
@@ -2932,7 +2932,7 @@ typedef $$FoldersTableUpdateCompanionBuilder =
     });
 
 final class $$FoldersTableReferences
-    extends BaseReferences<_$MuseDatabase, $FoldersTable, Folder> {
+    extends BaseReferences<_$MuseDatabase, $FoldersTable, FolderRow> {
   $$FoldersTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
   static MultiTypedResultKey<$TracksTable, List<TrackRow>> _tracksRefsTable(
@@ -3109,14 +3109,14 @@ class $$FoldersTableTableManager
         RootTableManager<
           _$MuseDatabase,
           $FoldersTable,
-          Folder,
+          FolderRow,
           $$FoldersTableFilterComposer,
           $$FoldersTableOrderingComposer,
           $$FoldersTableAnnotationComposer,
           $$FoldersTableCreateCompanionBuilder,
           $$FoldersTableUpdateCompanionBuilder,
-          (Folder, $$FoldersTableReferences),
-          Folder,
+          (FolderRow, $$FoldersTableReferences),
+          FolderRow,
           PrefetchHooks Function({bool tracksRefs})
         > {
   $$FoldersTableTableManager(_$MuseDatabase db, $FoldersTable table)
@@ -3161,7 +3161,7 @@ class $$FoldersTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable<$FoldersTable, Folder>(table),
+                  e.readTable<$FoldersTable, FolderRow>(table),
                   $$FoldersTableReferences(db, table, e),
                 ),
               )
@@ -3175,7 +3175,7 @@ class $$FoldersTableTableManager
                 return [
                   if (tracksRefs)
                     await $_getPrefetchedDataByColumns<
-                      Folder,
+                      FolderRow,
                       $FoldersTable,
                       TrackRow,
                       $TracksTable
@@ -3201,14 +3201,14 @@ typedef $$FoldersTableProcessedTableManager =
     ProcessedTableManager<
       _$MuseDatabase,
       $FoldersTable,
-      Folder,
+      FolderRow,
       $$FoldersTableFilterComposer,
       $$FoldersTableOrderingComposer,
       $$FoldersTableAnnotationComposer,
       $$FoldersTableCreateCompanionBuilder,
       $$FoldersTableUpdateCompanionBuilder,
-      (Folder, $$FoldersTableReferences),
-      Folder,
+      (FolderRow, $$FoldersTableReferences),
+      FolderRow,
       PrefetchHooks Function({bool tracksRefs})
     >;
 typedef $$TracksTableCreateCompanionBuilder =

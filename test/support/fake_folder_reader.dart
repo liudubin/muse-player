@@ -14,7 +14,11 @@ class FakeFolderReader extends FolderReader {
   Future<List<FoundFile>> listAudioFiles(String rootPath) async {
     final prefix = rootPath.endsWith('/') ? rootPath : '$rootPath/';
     final names =
-        files.keys.where((path) => path.startsWith(prefix)).map((path) => path.substring(prefix.length)).toList()..sort();
+        files.keys
+            .where((path) => path.startsWith(prefix))
+            .map((path) => path.substring(prefix.length))
+            .toList()
+          ..sort();
     return [
       for (final name in names)
         if (hasAudioExtension(name))
@@ -27,7 +31,8 @@ class FakeFolderReader extends FolderReader {
   }
 
   @override
-  Future<Uint8List> readBytes(String absolutePath) async => files[absolutePath]!;
+  Future<Uint8List> readBytes(String absolutePath) async =>
+      files[absolutePath]!;
 
   @override
   Future<void> writeBytes(String absolutePath, Uint8List bytes) async {

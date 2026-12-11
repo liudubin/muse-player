@@ -55,11 +55,13 @@ class LibraryManager {
 
   static const importedFolderName = 'Imported';
   final Map<int, String> _roots = {};
-  final StreamController<List<String>> _incoming = StreamController<List<String>>.broadcast();
+  final StreamController<List<String>> _incoming =
+      StreamController<List<String>>.broadcast();
   StreamSubscription<List<String>>? _subscription;
   bool _started = false;
 
-  String get importedDirectory => joinPath(documentsDirectory, importedFolderName);
+  String get importedDirectory =>
+      joinPath(documentsDirectory, importedFolderName);
 
   /// 新到来的文件路径，每个事件是一批。
   late final Stream<List<String>> incomingFiles = _incoming.stream;
@@ -88,10 +90,21 @@ class LibraryManager {
     if (existing != null) {
       return _toRecord(existing);
     }
-    final id = await db.into(db.folders).insert(
-      FoldersCompanion.insert(bookmark: '', displayName: importedFolderName, addedAt: _now()),
+    final id = await db
+        .into(db.folders)
+        .insert(
+          FoldersCompanion.insert(
+            bookmark: '',
+            displayName: importedFolderName,
+            addedAt: _now(),
+          ),
+        );
+    return FolderRecord(
+      id: id,
+      displayName: importedFolderName,
+      bookmark: '',
+      rootPath: importedDirectory,
     );
-    return FolderRecord(id: id, displayName: importedFolderName, bookmark: '', rootPath: importedDirectory);
   }
 
   /// 逐个把书签换回路径；换不回来的文件夹保持不可访问，等用户重新选择。
@@ -113,17 +126,31 @@ class LibraryManager {
     return [for (final row in rows) _toRecord(row)];
   }
 
-  Future<FolderRecord> addPickedFolder(String path, {String? displayName}) async {
+  Future<FolderRecord> addPickedFolder(
+    String path, {
+    String? displayName,
+  }) async {
     final bookmark = await bridge.saveBookmark(path);
     if (bookmark == null) {
       throw FolderAccessDenied(path);
     }
     final name = displayName ?? lastSegment(path);
-    final id = await db.into(db.folders).insert(
-      FoldersCompanion.insert(bookmark: bookmark, displayName: name, addedAt: _now()),
-    );
+    final id = await db
+        .into(db.folders)
+        .insert(
+          FoldersCompanion.insert(
+            bookmark: bookmark,
+            displayName: name,
+            addedAt: _now(),
+          ),
+        );
     _roots[id] = path;
-    return FolderRecord(id: id, displayName: name, bookmark: bookmark, rootPath: path);
+    return FolderRecord(
+      id: id,
+      displayName: name,
+      bookmark: bookmark,
+      rootPath: path,
+    );
   }
 
   /// 移除文件夹及其曲目。访问权统一释放，再重新解析其余书签。
@@ -141,11 +168,11 @@ class LibraryManager {
     if (root == null) {
       return null;
     }
-    return LibraryScanner(db: db, reader: reader, coversDirectory: coversDirectory).scanFolder(
-      folderId: folder.id,
-      rootPath: root,
-      now: _now(),
-    );
+    return LibraryScanner(
+      db: db,
+      reader: reader,
+      coversDirectory: coversDirectory,
+    ).scanFolder(folderId: folder.id, rootPath: root, now: _now());
   }
 
   /// 扫描所有可访问的文件夹。
@@ -172,6 +199,9 @@ class LibraryManager {
 }
 
 String lastSegment(String path) {
-  final segments = path.split(RegExp(r'[\\/]')).where((segment) => segment.isNotEmpty).toList();
+  final segments = path
+      .split(RegExp(r'[\\/]'))
+      .where((segment) => segment.isNotEmpty)
+      .toList();
   return segments.isEmpty ? path : segments.last;
 }

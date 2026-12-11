@@ -66,7 +66,15 @@ void main() {
   });
 
   Future<int> addRow(String bookmark, String name) {
-    return db.into(db.folders).insert(FoldersCompanion.insert(bookmark: bookmark, displayName: name, addedAt: t0));
+    return db
+        .into(db.folders)
+        .insert(
+          FoldersCompanion.insert(
+            bookmark: bookmark,
+            displayName: name,
+            addedAt: t0,
+          ),
+        );
   }
 
   test('启动：建内置文件夹、恢复书签、转发还没送达的文件，重复启动无副作用', () async {
@@ -82,7 +90,11 @@ void main() {
     await Future<void>.delayed(Duration.zero);
 
     final folders = await manager.folders();
-    expect(folders.map((folder) => folder.displayName), ['Picked', 'Dead', 'Imported']);
+    expect(folders.map((folder) => folder.displayName), [
+      'Picked',
+      'Dead',
+      'Imported',
+    ]);
     expect(folders[0].rootPath, '/picked');
     expect(folders[1].rootPath, isNull);
     expect(folders[2].isBuiltIn, isTrue);
@@ -95,22 +107,30 @@ void main() {
 
   test('登记用户选的文件夹：保存书签并可直接扫描；保存失败则报错', () async {
     await manager.start();
-    final record = await manager.addPickedFolder('/music', displayName: 'My Music');
+    final record = await manager.addPickedFolder(
+      '/music',
+      displayName: 'My Music',
+    );
     expect(record.bookmark, 'bm');
     expect(record.rootPath, '/music');
     expect(record.isBuiltIn, isFalse);
-    expect((await manager.folders()).map((folder) => folder.displayName).toSet(), {
-      'Imported',
-      'My Music',
-    });
+    expect(
+      (await manager.folders()).map((folder) => folder.displayName).toSet(),
+      {'Imported', 'My Music'},
+    );
 
-    reader.files['/music/a.mp3'] = File('test/fixtures/tags/id3v23_basic.mp3').readAsBytesSync();
+    reader.files['/music/a.mp3'] = File(
+      'test/fixtures/tags/id3v23_basic.mp3',
+    ).readAsBytesSync();
     final report = await manager.scan(record);
     expect(report!.addedOrUpdated, 1);
     expect((await db.tracksInFolder(record.id)).single.title, 'Night Song');
 
     bridge.bookmarkResult = null;
-    expect(() => manager.addPickedFolder('/denied'), throwsA(isA<FolderAccessDenied>()));
+    expect(
+      () => manager.addPickedFolder('/denied'),
+      throwsA(isA<FolderAccessDenied>()),
+    );
     expect(manager.folders(), completion(hasLength(2)));
   });
 
@@ -118,24 +138,34 @@ void main() {
     await manager.start();
     final picked = await manager.addPickedFolder('/music');
     final another = await manager.addPickedFolder('/other');
-    reader.files['/music/a.mp3'] = File('test/fixtures/tags/id3v23_basic.mp3').readAsBytesSync();
+    reader.files['/music/a.mp3'] = File(
+      'test/fixtures/tags/id3v23_basic.mp3',
+    ).readAsBytesSync();
     await manager.scan(picked);
     expect(await db.tracksInFolder(picked.id), hasLength(1));
 
     await manager.removeFolder(picked.id);
 
     expect(await db.tracksInFolder(picked.id), isEmpty);
-    expect((await db.allFolders()).map((row) => row.id), isNot(contains(picked.id)));
+    expect(
+      (await db.allFolders()).map((row) => row.id),
+      isNot(contains(picked.id)),
+    );
     expect(bridge.released, isTrue);
     final rest = await manager.folders();
     expect(rest.map((folder) => folder.id), contains(another.id));
-    expect(rest.firstWhere((folder) => folder.id == another.id).rootPath, '/music');
+    expect(
+      rest.firstWhere((folder) => folder.id == another.id).rootPath,
+      '/music',
+    );
   });
 
   test('扫描所有可访问的文件夹，跳过书签失效的', () async {
     await manager.start();
     final dead = await addRow('gone', 'Gone');
-    reader.files['/documents/Imported/x.flac'] = File('test/fixtures/tags/flac_utf8.flac').readAsBytesSync();
+    reader.files['/documents/Imported/x.flac'] = File(
+      'test/fixtures/tags/flac_utf8.flac',
+    ).readAsBytesSync();
 
     final reports = await manager.scanAll();
 

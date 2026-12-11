@@ -42,8 +42,14 @@ class MethodChannelNativeBridge implements NativeBridge {
 
   @override
   Future<List<String>> takePendingIncomingFiles() async {
-    final raw = await _methods.invokeMethod<List<Object?>>('takePendingIncomingFiles');
-    return [if (raw != null) for (final item in raw) if (item is String) item];
+    final raw = await _methods.invokeMethod<List<Object?>>(
+      'takePendingIncomingFiles',
+    );
+    return [
+      if (raw != null)
+        for (final item in raw)
+          if (item is String) item,
+    ];
   }
 
   @override
@@ -56,5 +62,8 @@ List<String> _toStringList(Object? event) {
   if (event is! List<Object?>) {
     return const [];
   }
-  return [for (final item in event) if (item is String) item];
+  return [
+    for (final item in event)
+      if (item is String) item,
+  ];
 }
