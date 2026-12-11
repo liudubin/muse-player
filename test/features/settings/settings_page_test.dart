@@ -29,10 +29,17 @@ void main() {
 
   testWidgets('设置页列出四张封面的署名，读不到版本时显示预览版，可点击目标都有名字', (tester) async {
     final handle = tester.ensureSemantics();
+    // 资源文件的真实读取在模拟时间里完不成：先在真实时间里读一次，再交给页面。
+    final credits = (await tester.runAsync(loadCoverCredits))!;
     await tester.pumpWidget(
       MaterialApp(
         theme: museTheme(Brightness.light),
-        home: const Scaffold(body: SettingsPage()),
+        home: Scaffold(
+          body: SettingsPage(
+            loadCredits: () async => credits,
+            loadVersion: () async => null,
+          ),
+        ),
       ),
     );
     // 资源读取与版本信息是异步的，推进几帧。

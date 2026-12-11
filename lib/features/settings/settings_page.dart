@@ -6,7 +6,13 @@ import 'cover_credits.dart';
 /// 设置。现在只有关于、演示封面的来源与许可以及开源许可入口；
 /// 音质、均衡器、同步这些设置项随后续版本加入，没有的就不放空占位。
 class SettingsPage extends StatefulWidget {
-  const SettingsPage({super.key});
+  const SettingsPage({super.key, this.loadCredits, this.loadVersion});
+
+  /// 读取封面来源记录；默认从随包资源里读。测试里注入，免得依赖真实文件读取。
+  final Future<List<CoverCredit>> Function()? loadCredits;
+
+  /// 返回显示用的版本说明，读不到时返回 null；默认读安装包里的版本信息。
+  final Future<String?> Function()? loadVersion;
 
   @override
   State<SettingsPage> createState() => _SettingsPageState();
@@ -18,15 +24,14 @@ class _SettingsPageState extends State<SettingsPage> {
   Future<(String?, List<CoverCredit>)> _load() async {
     String? version;
     try {
-      final info = await PackageInfo.fromPlatform();
-      version = '${info.version}（${info.buildNumber}）';
+      version = await (widget.loadVersion ?? _readVersion)();
     } on Exception {
       // 读不到版本信息时显示预览版，而不是留空。
       version = null;
     }
     var credits = const <CoverCredit>[];
     try {
-      credits = await loadCoverCredits();
+      credits = await (widget.loadCredits ?? loadCoverCredits)();
     } on Exception {
       credits = const [];
     }
@@ -74,6 +79,11 @@ class _SettingsPageState extends State<SettingsPage> {
       ),
     );
   }
+}
+
+Future<String?> _readVersion() async {
+  final info = await PackageInfo.fromPlatform();
+  return '${info.version}（${info.buildNumber}）';
 }
 
 class _SectionTitle extends StatelessWidget {
