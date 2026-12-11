@@ -232,7 +232,10 @@ void main() {
       '楼上的音乐',
     );
     await act(tester, () => tester.tap(saveButton()));
-    final rows = await flush(tester, () => deps.db.select(deps.db.servers).get());
+    final rows = await flush(
+      tester,
+      () => deps.db.select(deps.db.servers).get(),
+    );
     expect(rows.single.name, '楼上的音乐');
     expect(
       await secrets.read(ServerConnector.passwordKey(rows.single.id)),
@@ -280,11 +283,17 @@ void main() {
     await pumpForm(tester, serverId: id, fresh: false);
     await settle(tester);
     await act(tester, () => tester.tap(find.text('移除这台服务器')));
-    expect(await flush(tester, () => deps.db.select(deps.db.servers).get()), isEmpty);
+    expect(
+      await flush(tester, () => deps.db.select(deps.db.servers).get()),
+      isEmpty,
+    );
     expect(await secrets.read(ServerConnector.passwordKey(id)), isNull);
     await act(tester, () => tester.tap(find.text('撤销')));
     expect(
-      (await flush(tester, () => deps.db.select(deps.db.servers).get())).single.id,
+      (await flush(
+        tester,
+        () => deps.db.select(deps.db.servers).get(),
+      )).single.id,
       id,
     );
     expect(await secrets.read(ServerConnector.passwordKey(id)), 'hunter2');
