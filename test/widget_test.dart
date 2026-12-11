@@ -126,10 +126,19 @@ void main() {
 
     // 用户添加一个文件夹并扫描。三首都没有内嵌封面，测试里不用解码图片。
     await tester.runAsync(() async {
-      reader.files['/music/a.mp3'] = File('test/fixtures/tags/id3v23_basic.mp3').readAsBytesSync();
-      reader.files['/music/b.mp3'] = File('test/fixtures/tags/id3v24_footer.mp3').readAsBytesSync();
-      reader.files['/music/c.mp3'] = File('test/fixtures/tags/id3v24_utf16be.mp3').readAsBytesSync();
-      final folder = await deps.library.addPickedFolder('/music', displayName: '我的音乐');
+      reader.files['/music/a.mp3'] = File(
+        'test/fixtures/tags/id3v23_basic.mp3',
+      ).readAsBytesSync();
+      reader.files['/music/b.mp3'] = File(
+        'test/fixtures/tags/id3v24_footer.mp3',
+      ).readAsBytesSync();
+      reader.files['/music/c.mp3'] = File(
+        'test/fixtures/tags/id3v24_utf16be.mp3',
+      ).readAsBytesSync();
+      final folder = await deps.library.addPickedFolder(
+        '/music',
+        displayName: '我的音乐',
+      );
       final report = await deps.library.scan(folder);
       mark('TEST flow scanned=${report?.addedOrUpdated}');
     });
@@ -152,7 +161,10 @@ void main() {
     expect(deps.player.snapshot.current?.title, 'Big Endian Title');
     expect(backend.isPlaying, isTrue);
     expect(miniPlayer(), findsOneWidget);
-    expect(find.bySemanticsLabel(RegExp('正在播放：Big Endian Title，未知艺术家')), findsOneWidget);
+    expect(
+      find.bySemanticsLabel(RegExp('正在播放：Big Endian Title，未知艺术家')),
+      findsOneWidget,
+    );
 
     await tester.tap(find.byTooltip('暂停'));
     await settle(tester);
@@ -190,7 +202,11 @@ void main() {
     mark('TEST flow queue opened');
     expect(find.text('接下来播放'), findsOneWidget);
     expect(find.byTooltip('从队列移除'), findsNWidgets(3));
-    final firstTitle = deps.player.snapshot.tracks[deps.player.snapshot.queue.items.first]?.displayTitle;
+    final firstTitle = deps
+        .player
+        .snapshot
+        .tracks[deps.player.snapshot.queue.items.first]
+        ?.displayTitle;
     expect(inQueue(firstTitle!), findsOneWidget);
 
     await tester.tap(inQueue(firstTitle));
