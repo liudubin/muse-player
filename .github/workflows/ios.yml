@@ -63,7 +63,7 @@ jobs:
           {
             echo "# CI 环境探测"
             echo
-            echo "生成时间：$(date -u +%Y-%m-%dT%H:%M:%SZ)，runner：macos-latest"
+            echo "runner：macos-latest（内容变化时才会更新本文件，生成时间见流水线日志）"
             echo
             echo "## Xcode"
             echo
@@ -99,12 +99,17 @@ jobs:
         if: startsWith(github.ref, 'refs/heads/')
         run: |
           BRANCH="${GITHUB_REF_NAME:-main}"
+          echo "生成时间：$(date -u +%Y-%m-%dT%H:%M:%SZ)"
           git fetch origin "$BRANCH"
           git checkout -B "$BRANCH" "origin/$BRANCH"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add docs/ci-environment.md
-          git commit -m "docs: refresh CI environment probe" || echo "probe unchanged"
+          if git diff --cached --quiet; then
+            echo "探测结果没有变化。"
+            exit 0
+          fi
+          git commit -m "docs: refresh CI environment probe"
           git pull --rebase origin "$BRANCH"
           git push origin "HEAD:$BRANCH"
 
@@ -335,18 +340,32 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
-      - name: Commit evidence
+      # 证据推到单独的 evidence 分支（只由本作业写入），main 保持只由开发者推进。
+      - name: Commit evidence to the evidence branch
         if: startsWith(github.ref, 'refs/heads/')
         run: |
-          BRANCH="${GITHUB_REF_NAME:-main}"
-          git fetch origin "$BRANCH"
-          git checkout -B "$BRANCH" "origin/$BRANCH"
+          mkdir -p "$RUNNER_TEMP/evidence"
+          cp small/*.jpg "$RUNNER_TEMP/evidence"/
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin evidence || echo "evidence 分支还不存在"
+          if git rev-parse --verify origin/evidence >/dev/null 2>&1; then
+            git checkout -B evidence origin/evidence
+          else
+            git checkout --orphan evidence
+            git rm -rq --cached . >/dev/null 2>&1 || true
+            find . -mindepth 1 -maxdepth 1 ! -name .git ! -name build -exec rm -rf {} +
+          fi
+          mkdir -p design/evidence
           dest="design/evidence/$(date -u +%Y%m%d)-${GITHUB_SHA::7}"
           mkdir -p "$dest"
-          cp small/*.jpg "$dest"/
-          git add "$dest"
-          git commit -m "design: evidence screenshots ${GITHUB_SHA::7}" || echo "no screenshots to commit"
-          git pull --rebase origin "$BRANCH"
-          git push origin "HEAD:$BRANCH"
+          mv "$RUNNER_TEMP/evidence"/*.jpg "$dest"/
+          sed -e 's/^          //' > README.md <<'EOF'
+          # 设计评审证据
+
+          每次推送 main 后，iOS 流水线的截图作业会把降采样后的截图提交到这里，
+          目录名是「日期-提交短哈希」。原始分辨率截图在该次运行的 artifacts 里（保留 14 天）。
+          EOF
+          git add README.md "$dest"
+          git commit -m "evidence: screenshots for ${GITHUB_SHA::7}"
+          git push origin evidence

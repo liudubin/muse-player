@@ -198,9 +198,13 @@ class _Reader {
   }
 
   bool startsWith(List<int> prefix, [int offset = 0]) {
-    if (offset + prefix.length > bytes.length) return false;
+    if (offset + prefix.length > bytes.length) {
+      return false;
+    }
     for (var index = 0; index < prefix.length; index += 1) {
-      if (bytes[offset + index] != prefix[index]) return false;
+      if (bytes[offset + index] != prefix[index]) {
+        return false;
+      }
     }
     return true;
   }
@@ -222,7 +226,9 @@ class _BitReader {
   int bits(int count) {
     var value = 0;
     for (var index = 0; index < count; index += 1) {
-      if (position >= bitCount) throw _Truncated('AudioSpecificConfig');
+      if (position >= bitCount) {
+        throw _Truncated('AudioSpecificConfig');
+      }
       value =
           (value << 1) | ((bytes[position >> 3] >> (7 - (position & 7))) & 1);
       position += 1;
@@ -254,7 +260,9 @@ AudioMetadata _parseId3(_Reader reader, {required bool extractPicture}) {
   }
 
   var body = reader.slice(10, bodyEnd);
-  if (flags & 0x80 != 0) body = _removeUnsynchronisation(body);
+  if (flags & 0x80 != 0) {
+    body = _removeUnsynchronisation(body);
+  }
   final frames = _Reader(body);
   final builder = _TagBuilder();
   EmbeddedPicture? picture;
@@ -265,7 +273,9 @@ AudioMetadata _parseId3(_Reader reader, {required bool extractPicture}) {
     position += major == 4
         ? _syncsafe(frames.u8(0), frames.u8(1), frames.u8(2), frames.u8(3))
         : 4 + frames.u32be(0);
-    if (position > frames.length) throw const _Truncated('ID3 扩展头');
+    if (position > frames.length) {
+      throw const _Truncated('ID3 扩展头');
+    }
   }
 
   final idLength = major == 2 ? 3 : 4;
@@ -288,19 +298,27 @@ AudioMetadata _parseId3(_Reader reader, {required bool extractPicture}) {
     final frameFlags = major == 2 ? 0 : frames.u16be(position + 8);
     final payloadStart = position + headerSize;
     final payloadEnd = payloadStart + frameSize;
-    if (payloadEnd > frames.length) throw _Truncated('ID3 帧 $id');
+    if (payloadEnd > frames.length) {
+      throw _Truncated('ID3 帧 $id');
+    }
     position = payloadEnd;
 
     // 2.3：第二字节最高位是压缩（需要 zlib），不支持，跳过。
-    if (major == 3 && frameFlags & 0x0080 != 0) continue;
+    if (major == 3 && frameFlags & 0x0080 != 0) {
+      continue;
+    }
     // 2.4：第二字节 0x08 压缩、0x04 加密，跳过；0x02 本帧做了逆同步；0x01 带 4 字节数据长度。
-    if (major == 4 && frameFlags & 0x000C != 0) continue;
+    if (major == 4 && frameFlags & 0x000C != 0) {
+      continue;
+    }
 
     var payload = frames.slice(payloadStart, payloadEnd);
     if (major == 4 && frameFlags & 0x0002 != 0)
       payload = _removeUnsynchronisation(payload);
     if (major == 4 && frameFlags & 0x0001 != 0) {
-      if (payload.length < 4) continue;
+      if (payload.length < 4) {
+        continue;
+      }
       payload = Uint8List.sublistView(payload, 4);
     }
 
@@ -310,7 +328,9 @@ AudioMetadata _parseId3(_Reader reader, {required bool extractPicture}) {
     }
     if (id.codeUnitAt(0) != 0x54) continue; // 只处理 T*** 文本帧
     final text = _decodeId3Text(payload);
-    if (text.isEmpty) continue;
+    if (text.isEmpty) {
+      continue;
+    }
     _applyTextFrame(builder, id, text);
   }
 
@@ -352,25 +372,19 @@ void _applyTextFrame(_TagBuilder builder, String id, String text) {
       builder.year ??= _parseYear(text);
     case 'TRCK':
     case 'TRK':
-      (builder.trackNumber, builder.trackTotal) = _numberOrKeep(
-        builder.trackNumber,
-        builder.trackTotal,
-        text,
-      );
+      builder.applyTrack(text);
     case 'TPOS':
     case 'TPA':
-      (builder.discNumber, builder.discTotal) = _numberOrKeep(
-        builder.discNumber,
-        builder.discTotal,
-        text,
-      );
+      builder.applyDisc(text);
   }
 }
 
 /// 解析「序号」或「序号/总数」，已有的值不被覆盖。
 (int?, int?) _numberOrKeep(int? currentNumber, int? currentTotal, String text) {
   final match = _numberPair.firstMatch(text.trim());
-  if (match == null) return (currentNumber, currentTotal);
+  if (match == null) {
+    return (currentNumber, currentTotal);
+  }
   return (
     currentNumber ?? int.tryParse(match.group(1)!),
     currentTotal ?? int.tryParse(match.group(2) ?? ''),
@@ -385,13 +399,17 @@ int? _parseYear(String text) {
 /// 「(17)Rock」去掉编号前缀；只有编号时保留编号。
 String _stripGenreNumber(String text) {
   final match = _genreNumber.firstMatch(text.trim());
-  if (match == null) return text;
+  if (match == null) {
+    return text;
+  }
   final rest = match.group(2)!.trim();
   return rest.isEmpty ? match.group(1)! : rest;
 }
 
 String _decodeId3Text(Uint8List payload) {
-  if (payload.isEmpty) return '';
+  if (payload.isEmpty) {
+    return '';
+  }
   final encoding = payload[0];
   final body = Uint8List.sublistView(payload, 1);
   final text = switch (encoding) {
@@ -429,12 +447,16 @@ String _decodeUtf16(Uint8List body, {required bool defaultLittleEndian}) {
 }
 
 EmbeddedPicture? _parseId3Picture(Uint8List payload, {required int version}) {
-  if (payload.isEmpty) return null;
+  if (payload.isEmpty) {
+    return null;
+  }
   final encoding = payload[0];
   var position = 1;
   String mimeType;
   if (version == 2) {
-    if (payload.length < position + 4) return null;
+    if (payload.length < position + 4) {
+      return null;
+    }
     final format = String.fromCharCodes(
       payload,
       position,
@@ -448,14 +470,20 @@ EmbeddedPicture? _parseId3Picture(Uint8List payload, {required int version}) {
     position += 3;
   } else {
     final terminator = payload.indexOf(0, position);
-    if (terminator < 0) return null;
+    if (terminator < 0) {
+      return null;
+    }
     mimeType = latin1.decode(payload.sublist(position, terminator));
     position = terminator + 1;
   }
-  if (position >= payload.length) return null;
+  if (position >= payload.length) {
+    return null;
+  }
   position += 1; // 图片类型
   position = _skipTerminatedString(payload, position, encoding);
-  if (position < 0 || position > payload.length) return null;
+  if (position < 0 || position > payload.length) {
+    return null;
+  }
   final bytes = Uint8List.fromList(payload.sublist(position));
   return EmbeddedPicture(
     mimeType: mimeType.isEmpty ? _sniffImageMime(bytes) : mimeType,
@@ -468,7 +496,9 @@ EmbeddedPicture? _parseId3Picture(Uint8List payload, {required int version}) {
 int _skipTerminatedString(Uint8List bytes, int start, int encoding) {
   if (encoding == 1 || encoding == 2) {
     for (var index = start; index + 1 < bytes.length; index += 2) {
-      if (bytes[index] == 0 && bytes[index + 1] == 0) return index + 2;
+      if (bytes[index] == 0 && bytes[index + 1] == 0) {
+        return index + 2;
+      }
     }
     return -1;
   }
@@ -476,7 +506,9 @@ int _skipTerminatedString(Uint8List bytes, int start, int encoding) {
 }
 
 Uint8List _removeUnsynchronisation(Uint8List bytes) {
-  if (!_containsUnsynchronisation(bytes)) return bytes;
+  if (!_containsUnsynchronisation(bytes)) {
+    return bytes;
+  }
   final output = BytesBuilder(copy: false);
   for (var index = 0; index < bytes.length; index += 1) {
     output.addByte(bytes[index]);
@@ -491,7 +523,9 @@ Uint8List _removeUnsynchronisation(Uint8List bytes) {
 
 bool _containsUnsynchronisation(Uint8List bytes) {
   for (var index = 0; index + 1 < bytes.length; index += 1) {
-    if (bytes[index] == 0xFF && bytes[index + 1] == 0x00) return true;
+    if (bytes[index] == 0xFF && bytes[index + 1] == 0x00) {
+      return true;
+    }
   }
   return false;
 }
@@ -535,13 +569,17 @@ ImageSize? _readImageSize(Uint8List bytes) {
           marker != 0xC8 &&
           marker != 0xCC;
       if (isStartOfFrame) {
-        if (position + 9 > bytes.length) return null;
+        if (position + 9 > bytes.length) {
+          return null;
+        }
         return ImageSize(
           (bytes[position + 7] << 8) | bytes[position + 8],
           (bytes[position + 5] << 8) | bytes[position + 6],
         );
       }
-      if (length < 2) return null;
+      if (length < 2) {
+        return null;
+      }
       position += 2 + length;
     }
   }
@@ -678,13 +716,19 @@ const List<int> _sampleRatesV2 = [22050, 24000, 16000];
 const List<int> _sampleRatesV25 = [11025, 12000, 8000];
 
 _MpegFrame? _readMpegFrameHeader(_Reader reader, int offset) {
-  if (offset < 0 || offset + 4 > reader.length) return null;
+  if (offset < 0 || offset + 4 > reader.length) {
+    return null;
+  }
   final first = reader.u8(offset);
   final second = reader.u8(offset + 1);
-  if (first != 0xFF || second & 0xE0 != 0xE0) return null;
+  if (first != 0xFF || second & 0xE0 != 0xE0) {
+    return null;
+  }
   final versionBits = (second >> 3) & 0x03;
   final layerBits = (second >> 1) & 0x03;
-  if (versionBits == 1 || layerBits == 0) return null;
+  if (versionBits == 1 || layerBits == 0) {
+    return null;
+  }
   final third = reader.u8(offset + 2);
   final fourth = reader.u8(offset + 3);
   final bitrateIndex = third >> 4;
@@ -714,7 +758,9 @@ _MpegFrame? _readMpegFrameHeader(_Reader reader, int offset) {
       : (isMpeg1 || layer == 2 ? 1152 : 576);
   final coefficient = layer == 1 ? 12 : (layer == 3 && !isMpeg1 ? 72 : 144);
   var frameLength = (coefficient * bitrate) ~/ sampleRate + padding;
-  if (layer == 1) frameLength *= 4;
+  if (layer == 1) {
+    frameLength *= 4;
+  }
   final channels = fourth >> 6 == 3 ? 1 : 2;
   return _MpegFrame(
     sampleRate: sampleRate,
@@ -735,12 +781,16 @@ class _MpegScan {
 /// 从 [start] 开始逐帧计数估算时长；中途遇到无效帧头就停，剩余字节按首帧码率补足。
 _MpegScan? _findMpegFrames(_Reader reader, int start) {
   final first = _readMpegFrameHeader(reader, start);
-  if (first == null) return null;
+  if (first == null) {
+    return null;
+  }
   var position = start;
   var frames = 0;
   while (position + 4 <= reader.length) {
     final frame = _readMpegFrameHeader(reader, position);
-    if (frame == null) break;
+    if (frame == null) {
+      break;
+    }
     frames += 1;
     position += frame.frameLength;
   }
@@ -803,7 +853,9 @@ AudioMetadata _parseFlac(_Reader reader, {required bool extractPicture}) {
     final length = reader.u24be(position + 1);
     final start = position + 4;
     final end = start + length;
-    if (end > reader.length) throw _Truncated('FLAC 元数据块 #$type');
+    if (end > reader.length) {
+      throw _Truncated('FLAC 元数据块 #$type');
+    }
     if (type == 0 && length >= 18) {
       // 偏移 10 起：20 位采样率 | 3 位声道数减一 | 5 位位深减一 | 36 位总采样数。
       final packed = reader.slice(start + 10, start + 18);
@@ -827,7 +879,9 @@ AudioMetadata _parseFlac(_Reader reader, {required bool extractPicture}) {
       picture = _parseFlacPicture(reader.slice(start, end));
     }
     position = end;
-    if (isLast) break;
+    if (isLast) {
+      break;
+    }
   }
   if (sampleRate == null)
     throw const AudioMetadataException('FLAC 缺少 STREAMINFO');
@@ -855,16 +909,22 @@ void _parseVorbisComment(Uint8List block, _TagBuilder builder) {
   ) {
     final length = reader.u32le(position);
     position += 4;
-    if (length < 0 || position + length > block.length) break;
+    if (length < 0 || position + length > block.length) {
+      break;
+    }
     final entry = utf8.decode(
       Uint8List.sublistView(block, position, position + length),
       allowMalformed: true,
     );
     position += length;
     final equals = entry.indexOf('=');
-    if (equals <= 0) continue;
+    if (equals <= 0) {
+      continue;
+    }
     final value = entry.substring(equals + 1).trim();
-    if (value.isEmpty) continue;
+    if (value.isEmpty) {
+      continue;
+    }
     switch (entry.substring(0, equals).toUpperCase()) {
       case 'TITLE':
         builder.title ??= value;
@@ -883,20 +943,12 @@ void _parseVorbisComment(Uint8List block, _TagBuilder builder) {
       case 'ORIGINALDATE':
         builder.year ??= _parseYear(value);
       case 'TRACKNUMBER':
-        (builder.trackNumber, builder.trackTotal) = _numberOrKeep(
-          builder.trackNumber,
-          builder.trackTotal,
-          value,
-        );
+        builder.applyTrack(value);
       case 'TRACKTOTAL':
       case 'TOTALTRACKS':
         builder.trackTotal ??= int.tryParse(value);
       case 'DISCNUMBER':
-        (builder.discNumber, builder.discTotal) = _numberOrKeep(
-          builder.discNumber,
-          builder.discTotal,
-          value,
-        );
+        builder.applyDisc(value);
       case 'DISCTOTAL':
       case 'TOTALDISCS':
         builder.discTotal ??= int.tryParse(value);
@@ -933,7 +985,7 @@ class _Mp4State {
   int? movieDuration;
   int? mediaTimescale;
   int? mediaDuration;
-  bool hasSoundTrack;
+  bool hasSoundTrack = false;
   int? sampleRate;
   int? channels;
   int? bitrate;
@@ -988,14 +1040,18 @@ void _walkMp4Boxes(
     var size = reader.u32be(position);
     var headerSize = 8;
     if (size == 1) {
-      if (position + 16 > end) return;
+      if (position + 16 > end) {
+        return;
+      }
       if (reader.u32be(position + 8) != 0) return; // 超过 4 GiB 的 box 不处理
       size = reader.u32be(position + 12);
       headerSize = 16;
     } else if (size == 0) {
       size = end - position;
     }
-    if (size < headerSize || position + size > end) return;
+    if (size < headerSize || position + size > end) {
+      return;
+    }
     final type = String.fromCharCodes(reader.slice(position + 4, position + 8));
     final bodyStart = position + headerSize;
     final bodyEnd = position + size;
@@ -1079,9 +1135,13 @@ void _parseMp4SampleDescription(
   while (position + 8 <= end) {
     final size = reader.u32be(position);
     final type = String.fromCharCodes(reader.slice(position + 4, position + 8));
-    if (size < 8) return;
+    if (size < 8) {
+      return;
+    }
     final entryEnd = position + size;
-    if (entryEnd > end) return;
+    if (entryEnd > end) {
+      return;
+    }
     if (type == 'mp4a' && size >= 28) {
       state.channels = reader.u16be(position + 16);
       state.sampleRate = reader.u32be(position + 24) >> 16;
@@ -1091,7 +1151,9 @@ void _parseMp4SampleDescription(
         final childType = String.fromCharCodes(
           reader.slice(child + 4, child + 8),
         );
-        if (childSize < 8) break;
+        if (childSize < 8) {
+          break;
+        }
         if (childType == 'esds')
           _parseEsds(reader, child + 12, child + childSize, state);
         child += childSize;
@@ -1105,25 +1167,35 @@ void _parseEsds(_Reader reader, int start, int end, _Mp4State state) {
   final body = reader.slice(start, end);
   // ES_Descriptor：ES_ID 两字节、标志一字节，标志位决定后面是否跟着可选字段。
   var position = _enterDescriptor(body, 0, 0x03);
-  if (position < 0 || position + 3 > body.length) return;
+  if (position < 0 || position + 3 > body.length) {
+    return;
+  }
   final flags = body[position + 2];
   position += 3;
   if (flags & 0x40 != 0) position += 2; // 依赖的流
   if (flags & 0x20 != 0) {
-    if (position >= body.length) return;
+    if (position >= body.length) {
+      return;
+    }
     position += 1 + body[position]; // URL 长度与内容
   }
   if (flags & 0x10 != 0) position += 2; // OCR 流
 
   // DecoderConfigDescriptor：对象类型 1、流类型 1、缓冲区 3、最大码率 4、平均码率 4。
   position = _enterDescriptor(body, position, 0x04);
-  if (position < 0 || position + 13 > body.length) return;
+  if (position < 0 || position + 13 > body.length) {
+    return;
+  }
   state.bitrate = reader.u32be(start + position + 9);
 
   // DecoderSpecificInfo：AudioSpecificConfig 的采样率索引与声道配置更准确。
-  if (position + 13 >= body.length || body[position + 13] != 0x05) return;
+  if (position + 13 >= body.length || body[position + 13] != 0x05) {
+    return;
+  }
   final config = _enterDescriptor(body, position + 13, 0x05);
-  if (config < 0) return;
+  if (config < 0) {
+    return;
+  }
   final bits = _BitReader(body)..position = config * 8;
   try {
     if (bits.bits(5) == 31) bits.bits(6); // 扩展的对象类型
@@ -1146,7 +1218,9 @@ void _parseEsds(_Reader reader, int start, int end, _Mp4State state) {
     ];
     if (frequencyIndex < frequencies.length)
       state.sampleRate = frequencies[frequencyIndex];
-    if (channelConfiguration > 0) state.channels = channelConfiguration;
+    if (channelConfiguration > 0) {
+      state.channels = channelConfiguration;
+    }
   } on _Truncated {
     return;
   }
@@ -1164,9 +1238,13 @@ int _enterDescriptor(Uint8List body, int position, int tag) {
     cursor += 1;
     count += 1;
     length = (length << 7) | (byte & 0x7F);
-    if (byte & 0x80 == 0) break;
+    if (byte & 0x80 == 0) {
+      break;
+    }
   }
-  if (cursor + length > body.length) return -1;
+  if (cursor + length > body.length) {
+    return -1;
+  }
   return cursor;
 }
 
@@ -1182,11 +1260,14 @@ void _parseMp4Item(
   var position = start;
   while (position + 8 <= end) {
     final size = reader.u32be(position);
-    final kind = String.fromCharCodes(reader.slice(position + 4, position + 8));
-    if (size < 16) return;
+    if (size < 16) {
+      return;
+    }
     final payloadStart = position + 16;
     final payloadEnd = position + size;
-    if (payloadEnd > end) return;
+    if (payloadEnd > end) {
+      return;
+    }
     final dataType = reader.u8(position + 11);
     final payload = reader.slice(payloadStart, payloadEnd);
     final text = dataType == 1
@@ -1249,6 +1330,19 @@ class _TagBuilder {
   int? trackTotal;
   int? discNumber;
   int? discTotal;
+
+  /// 解析「序号」或「序号/总数」，已有的值不被覆盖。
+  void applyTrack(String text) {
+    final pair = _numberOrKeep(trackNumber, trackTotal, text);
+    trackNumber = pair.$1;
+    trackTotal = pair.$2;
+  }
+
+  void applyDisc(String text) {
+    final pair = _numberOrKeep(discNumber, discTotal, text);
+    discNumber = pair.$1;
+    discTotal = pair.$2;
+  }
 
   AudioTags build() => AudioTags(
     title: title,
