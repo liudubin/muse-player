@@ -149,7 +149,7 @@ class PlayerController {
     _emit();
   }
 
-  Future<void> toggle() async {
+  Future<void> play() async {
     if (_queue.isEmpty) {
       return;
     }
@@ -157,12 +157,26 @@ class PlayerController {
       await playAt(0);
       return;
     }
+    await _backend.play();
+  }
+
+  Future<void> pause() async {
     if (_playing) {
       await _backend.pause();
-    } else {
-      await _backend.play();
     }
   }
+
+  Future<void> toggle() async {
+    if (_playing) {
+      await pause();
+    } else {
+      await play();
+    }
+  }
+
+  Future<void> setSpeed(double speed) => _backend.setSpeed(speed);
+
+  Future<void> setVolume(double volume) => _backend.setVolume(volume);
 
   Future<void> next({bool userInitiated = true}) async {
     final target = _queue.next(userInitiated: userInitiated);
