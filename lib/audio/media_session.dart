@@ -25,7 +25,10 @@ List<MediaItem> mediaQueueFor(PlayerSnapshot snapshot) {
   ];
 }
 
-PlaybackState playbackStateFor(PlayerSnapshot snapshot, {required DateTime updateTime}) {
+PlaybackState playbackStateFor(
+  PlayerSnapshot snapshot, {
+  required DateTime updateTime,
+}) {
   final playing = snapshot.playing;
   return PlaybackState(
     processingState: switch (snapshot.status) {
@@ -54,7 +57,9 @@ PlaybackState playbackStateFor(PlayerSnapshot snapshot, {required DateTime updat
       RepeatMode.one => AudioServiceRepeatMode.one,
       RepeatMode.all => AudioServiceRepeatMode.all,
     },
-    shuffleMode: snapshot.shuffle ? AudioServiceShuffleMode.all : AudioServiceShuffleMode.none,
+    shuffleMode: snapshot.shuffle
+        ? AudioServiceShuffleMode.all
+        : AudioServiceShuffleMode.none,
     queueIndex: snapshot.queue.index,
     updateTime: updateTime,
   );
@@ -63,7 +68,8 @@ PlaybackState playbackStateFor(PlayerSnapshot snapshot, {required DateTime updat
 RepeatMode repeatModeFrom(AudioServiceRepeatMode mode) {
   return switch (mode) {
     AudioServiceRepeatMode.one => RepeatMode.one,
-    AudioServiceRepeatMode.all || AudioServiceRepeatMode.group => RepeatMode.all,
+    AudioServiceRepeatMode.all ||
+    AudioServiceRepeatMode.group => RepeatMode.all,
     AudioServiceRepeatMode.none => RepeatMode.off,
   };
 }

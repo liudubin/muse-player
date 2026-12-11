@@ -19,9 +19,17 @@ void main() {
     final a = local('a');
     final b = local('b');
     final c = local('c');
-    final savedQueue = const PlayQueue().replaceWith([a.id.key, b.id.key, c.id.key], startIndex: 1);
+    final savedQueue = const PlayQueue().replaceWith([
+      a.id.key,
+      b.id.key,
+      c.id.key,
+    ], startIndex: 1);
     await db.saveQueueSnapshot(
-      encodeQueueSnapshot(savedQueue, {a.id.key: a, b.id.key: b, c.id.key: c}, const Duration(seconds: 12)),
+      encodeQueueSnapshot(savedQueue, {
+        a.id.key: a,
+        b.id.key: b,
+        c.id.key: c,
+      }, const Duration(seconds: 12)),
       t0,
     );
 
@@ -41,7 +49,11 @@ void main() {
     expect(backend.index, 1);
     expect(backend.lastSeek, const Duration(seconds: 12));
     expect(deps.handler.mediaItem.value?.title, 'B');
-    expect(deps.handler.queue.value.map((item) => item.id), [a.id.key, b.id.key, c.id.key]);
+    expect(deps.handler.queue.value.map((item) => item.id), [
+      a.id.key,
+      b.id.key,
+      c.id.key,
+    ]);
 
     await deps.handler.skipToNext();
     expect(deps.player.snapshot.current?.title, 'C');
@@ -50,7 +62,10 @@ void main() {
 
     await deps.handler.setRepeatMode(AudioServiceRepeatMode.all);
     expect(deps.player.snapshot.repeat, RepeatMode.all);
-    expect(deps.handler.playbackState.value.repeatMode, AudioServiceRepeatMode.all);
+    expect(
+      deps.handler.playbackState.value.repeatMode,
+      AudioServiceRepeatMode.all,
+    );
 
     await deps.handler.setShuffleMode(AudioServiceShuffleMode.all);
     expect(deps.player.snapshot.shuffle, isTrue);

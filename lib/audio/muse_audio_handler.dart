@@ -109,7 +109,11 @@ class QueueSnapshotStore {
     if (restored == null) {
       return;
     }
-    await _controller.restore(restored.queue, restored.tracks, restored.position);
+    await _controller.restore(
+      restored.queue,
+      restored.tracks,
+      restored.position,
+    );
   }
 
   /// 状态有变时稍等片刻再落库，避免频繁写库。

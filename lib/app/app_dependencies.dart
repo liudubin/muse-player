@@ -44,7 +44,8 @@ class AppDependencies {
     bool initializeAudioService = true,
   }) async {
     final db = database ?? MuseDatabase.open();
-    final documents = documentsDirectory ?? (await getApplicationDocumentsDirectory()).path;
+    final documents =
+        documentsDirectory ?? (await getApplicationDocumentsDirectory()).path;
     final covers = joinPath(documents, 'Covers');
     final library = LibraryManager(
       db: db,
