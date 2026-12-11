@@ -1,6 +1,6 @@
 # 进度与交接
 
-更新时间：2026-12-11（M1 与 M2 的代码和 CI 已完成，手机与平板的截图在证据库；待 TestFlight 凭据做真机验证，待看图评审）
+更新时间：2026-12-11（M1、M2 的代码和 CI 已完成，M3 的来源接口与 Subsonic 适配器已完成；待 TestFlight 凭据做真机验证，待看图评审）
 
 ## 里程碑状态
 
@@ -9,7 +9,7 @@
 | M0 | 骨架与 CI | CI 已通，TestFlight 待签名材料 | 0.0.1 | Checks / iOS 流水线绿；TestFlight 出现 0.0.1 | 缺 App Store Connect 的三个值 |
 | M1 | 本地曲库 + 播放闭环 | 代码与 CI 已完成，待真机验证 | 0.1.0 | 真机后台播放与锁屏控制正常 | 四个页面与无障碍验收已过；版本号等真机验证后升到 0.1.0 |
 | M2 | 电台与直播流 | 代码与 CI 已完成，待真机验证 | 0.2.0 | HLS 与 Icecast 可播可切 | 电台页截图已进证据库（等看图）；真机上 HLS 与 Icecast 的表现未验证 |
-| M3 | Subsonic + Jellyfin | 未开始 | 0.3.0 | 两类服务器浏览、流播放、歌单与队列同步 | |
+| M3 | Subsonic + Jellyfin | 进行中：来源接口与 Subsonic 适配器已完成 | 0.3.0 | 两类服务器浏览、流播放、歌单与队列同步 | 下一块：服务器表与钥匙串、Jellyfin 适配器、设置页 |
 | M4 | 歌词 + 网易云 + QQ | 未开始 | 0.4.0 | 搜索、播放、扫码登录、LRC/QRC/YRC | |
 | M5 | 引擎 B（EQ / 频谱 / 响度） | 未开始 | 0.5.0 | XCTest 校准通过；真机 EQ 可听出差异 | |
 | M6 | Last.fm + 元数据编辑 + 睡眠定时 | 未开始 | 0.6.0 | 写回后重扫一致 | |
@@ -21,7 +21,7 @@
 M0 的构建链路已打通（2026-12-11）：
 
 - [x] Bootstrap：`flutter create` 生成的 iOS 工程已入库（AppDelegate 是隐式引擎模式并带 SceneDelegate；RunnerTests 用 Swift Testing）。
-- [x] Checks：drift 代码生成与自动格式化（回推 main）、`flutter analyze --fatal-infos`、`flutter test`（5 分钟硬超时，用例打印 ▶/✓ 进度）、覆盖率门槛 80%（排除生成代码）。当前 112 个测试全过（含九个跑完整界面的用例、演示模式的四个画面与四条无障碍验收），手写代码覆盖率 82.6%。
+- [x] Checks：drift 代码生成与自动格式化（回推 main）、`flutter analyze --fatal-infos`、`flutter test`（5 分钟硬超时，用例打印 ▶/✓ 进度）、覆盖率门槛 80%（排除生成代码）。当前 128 个测试全过（含九个跑完整界面的用例、演示模式的四个画面、四条无障碍验收，以及 Subsonic 适配器的十六个用例），手写代码覆盖率 84.5%。
 - [x] iOS：环境探测、模拟器构建 + XCTest、截图证据（推送到 `evidence` 分支）、未签名归档（`flutter build ios --no-codesign` 加 `tool/make_xcarchive.py` 组装，可在 Xcode Organizer 里重签）。五个作业已全绿，原生桥接、隐私清单与 just_audio 都通过了 release 归档构建。
 - [ ] 配好 App Store Connect API Key 后走自动签名并上传 TestFlight（`ios.yml` 已写好，缺三个值）。
 
@@ -72,6 +72,25 @@ M1 已完成的部分（续）：
 
 - 真机上 just_audio 播 HLS 与 Icecast（含重定向、AAC 与 MP3）的实际表现，要等 TestFlight 凭据。
 - RadioBrowser 各镜像的可达性与限流约定，只在模拟器上间接验证过解析，没有在真机网络上长时间用过。
+
+## M3 Subsonic 与 Jellyfin
+
+已完成的部分：
+
+- 来源接口 `lib/domain/music_source.dart`：界面与播放器只认它，不认各家接口。远端曲目的 `coverPath` 存的是封面引用，要用来源的 `coverUri` 解析；播放地址在播放前才解析，因为可能带会过期的凭据。远端模型在 `lib/domain/library_models.dart`（专辑、艺人、歌单、搜索结果、账号信息、远端播放队列）。
+- Subsonic 适配器 `lib/data/providers/subsonic_source.dart`：兼容 Navidrome 等。认证用「密码加随机盐」的摘要，密码不进地址、日志、异常和 `toString`；浏览（最近添加、分页、专辑详情、艺人、艺人的专辑）、搜索、歌单（列表、详情、新建、增删曲目）、播放地址与封面地址、播放队列的保存与读回。服务器的错误码翻成看得懂的中文；所有镜像都连不上、HTTP 出错、内容不是 JSON、连接被拒，各有说明。只有一条记录时有些实现写成对象而不是数组，解析时容错。
+
+这一轮踩到的坑：
+
+- `Uri` 没有多值查询参数的入口（构造函数和 `replace` 都只有单值的 `queryParameters`）。一个键多个值（歌单里的多首歌）要自己拼查询串并逐项编码。
+- `http.Response` 用字符串构造时按响应头里的字符集编码，没有声明就按 latin1，遇到中文直接抛异常。测试里的 JSON 响应要像真实服务器一样声明 UTF-8。
+- 测试日志里找不到失败详情时，它在 CI 上传的产物 `coverage-and-test-log` 里的 `flutter-test.log`，不在作业日志尾部。
+
+还没做的：
+
+- 服务器表（地址、用户名、类型）与钥匙串里存的密码，添加与编辑服务器的设置页，连接测试。
+- Jellyfin 适配器（登录、浏览、搜索、歌单、流地址、续播）。
+- 浏览服务器的界面（专辑、艺人、歌单）、把远端歌单同步到本地表、离线下载。
 
 M1 还差的三件事：
 
