@@ -29,7 +29,10 @@ class RadioBrowserApi {
       'MusePlayer/0.2 (https://github.com/liudubin/muse-player)';
 
   /// 官方给的轮询域名，会解析到各个镜像。
-  static final Uri defaultBase = Uri(scheme: 'https', host: 'all.api.radio-browser.info');
+  static final Uri defaultBase = Uri(
+    scheme: 'https',
+    host: 'all.api.radio-browser.info',
+  );
 
   /// 轮询域名不通时逐个试的镜像。
   static const fallbackHosts = [

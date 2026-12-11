@@ -2891,6 +2891,823 @@ class QueueSnapshotsCompanion extends UpdateCompanion<QueueSnapshotRow> {
   }
 }
 
+class $RadioStationsTable extends RadioStations
+    with TableInfo<$RadioStationsTable, RadioStationRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $RadioStationsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _uuidMeta = const VerificationMeta('uuid');
+  @override
+  late final GeneratedColumn<String> uuid = GeneratedColumn<String>(
+    'uuid',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _streamUrlMeta = const VerificationMeta(
+    'streamUrl',
+  );
+  @override
+  late final GeneratedColumn<String> streamUrl = GeneratedColumn<String>(
+    'stream_url',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _homepageMeta = const VerificationMeta(
+    'homepage',
+  );
+  @override
+  late final GeneratedColumn<String> homepage = GeneratedColumn<String>(
+    'homepage',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _faviconMeta = const VerificationMeta(
+    'favicon',
+  );
+  @override
+  late final GeneratedColumn<String> favicon = GeneratedColumn<String>(
+    'favicon',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _tagsMeta = const VerificationMeta('tags');
+  @override
+  late final GeneratedColumn<String> tags = GeneratedColumn<String>(
+    'tags',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _countryMeta = const VerificationMeta(
+    'country',
+  );
+  @override
+  late final GeneratedColumn<String> country = GeneratedColumn<String>(
+    'country',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _countryCodeMeta = const VerificationMeta(
+    'countryCode',
+  );
+  @override
+  late final GeneratedColumn<String> countryCode = GeneratedColumn<String>(
+    'country_code',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _codecMeta = const VerificationMeta('codec');
+  @override
+  late final GeneratedColumn<String> codec = GeneratedColumn<String>(
+    'codec',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _bitrateMeta = const VerificationMeta(
+    'bitrate',
+  );
+  @override
+  late final GeneratedColumn<int> bitrate = GeneratedColumn<int>(
+    'bitrate',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _clickCountMeta = const VerificationMeta(
+    'clickCount',
+  );
+  @override
+  late final GeneratedColumn<int> clickCount = GeneratedColumn<int>(
+    'click_count',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _voteCountMeta = const VerificationMeta(
+    'voteCount',
+  );
+  @override
+  late final GeneratedColumn<int> voteCount = GeneratedColumn<int>(
+    'vote_count',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _addedAtMeta = const VerificationMeta(
+    'addedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> addedAt = GeneratedColumn<DateTime>(
+    'added_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sortOrderMeta = const VerificationMeta(
+    'sortOrder',
+  );
+  @override
+  late final GeneratedColumn<int> sortOrder = GeneratedColumn<int>(
+    'sort_order',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    uuid,
+    name,
+    streamUrl,
+    homepage,
+    favicon,
+    tags,
+    country,
+    countryCode,
+    codec,
+    bitrate,
+    clickCount,
+    voteCount,
+    addedAt,
+    sortOrder,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'radio_stations';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<RadioStationRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('uuid')) {
+      context.handle(
+        _uuidMeta,
+        uuid.isAcceptableOrUnknown(data['uuid']!, _uuidMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_uuidMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('stream_url')) {
+      context.handle(
+        _streamUrlMeta,
+        streamUrl.isAcceptableOrUnknown(data['stream_url']!, _streamUrlMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_streamUrlMeta);
+    }
+    if (data.containsKey('homepage')) {
+      context.handle(
+        _homepageMeta,
+        homepage.isAcceptableOrUnknown(data['homepage']!, _homepageMeta),
+      );
+    }
+    if (data.containsKey('favicon')) {
+      context.handle(
+        _faviconMeta,
+        favicon.isAcceptableOrUnknown(data['favicon']!, _faviconMeta),
+      );
+    }
+    if (data.containsKey('tags')) {
+      context.handle(
+        _tagsMeta,
+        tags.isAcceptableOrUnknown(data['tags']!, _tagsMeta),
+      );
+    }
+    if (data.containsKey('country')) {
+      context.handle(
+        _countryMeta,
+        country.isAcceptableOrUnknown(data['country']!, _countryMeta),
+      );
+    }
+    if (data.containsKey('country_code')) {
+      context.handle(
+        _countryCodeMeta,
+        countryCode.isAcceptableOrUnknown(
+          data['country_code']!,
+          _countryCodeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('codec')) {
+      context.handle(
+        _codecMeta,
+        codec.isAcceptableOrUnknown(data['codec']!, _codecMeta),
+      );
+    }
+    if (data.containsKey('bitrate')) {
+      context.handle(
+        _bitrateMeta,
+        bitrate.isAcceptableOrUnknown(data['bitrate']!, _bitrateMeta),
+      );
+    }
+    if (data.containsKey('click_count')) {
+      context.handle(
+        _clickCountMeta,
+        clickCount.isAcceptableOrUnknown(data['click_count']!, _clickCountMeta),
+      );
+    }
+    if (data.containsKey('vote_count')) {
+      context.handle(
+        _voteCountMeta,
+        voteCount.isAcceptableOrUnknown(data['vote_count']!, _voteCountMeta),
+      );
+    }
+    if (data.containsKey('added_at')) {
+      context.handle(
+        _addedAtMeta,
+        addedAt.isAcceptableOrUnknown(data['added_at']!, _addedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_addedAtMeta);
+    }
+    if (data.containsKey('sort_order')) {
+      context.handle(
+        _sortOrderMeta,
+        sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {uuid};
+  @override
+  RadioStationRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return RadioStationRow(
+      uuid: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}uuid'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      streamUrl: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}stream_url'],
+      )!,
+      homepage: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}homepage'],
+      ),
+      favicon: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}favicon'],
+      ),
+      tags: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}tags'],
+      )!,
+      country: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}country'],
+      ),
+      countryCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}country_code'],
+      ),
+      codec: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}codec'],
+      ),
+      bitrate: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}bitrate'],
+      ),
+      clickCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}click_count'],
+      ),
+      voteCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}vote_count'],
+      ),
+      addedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}added_at'],
+      )!,
+      sortOrder: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sort_order'],
+      )!,
+    );
+  }
+
+  @override
+  $RadioStationsTable createAlias(String alias) {
+    return $RadioStationsTable(attachedDatabase, alias);
+  }
+}
+
+class RadioStationRow extends DataClass implements Insertable<RadioStationRow> {
+  /// 电台目录里的标识；手动添加的电台是流地址的摘要。
+  final String uuid;
+  final String name;
+
+  /// 真正可播的地址。
+  final String streamUrl;
+  final String? homepage;
+  final String? favicon;
+
+  /// 逗号分隔。
+  final String tags;
+  final String? country;
+  final String? countryCode;
+  final String? codec;
+
+  /// 码率，kbps。
+  final int? bitrate;
+  final int? clickCount;
+  final int? voteCount;
+  final DateTime addedAt;
+
+  /// 手动排序用；现在按收藏时间排。
+  final int sortOrder;
+  const RadioStationRow({
+    required this.uuid,
+    required this.name,
+    required this.streamUrl,
+    this.homepage,
+    this.favicon,
+    required this.tags,
+    this.country,
+    this.countryCode,
+    this.codec,
+    this.bitrate,
+    this.clickCount,
+    this.voteCount,
+    required this.addedAt,
+    required this.sortOrder,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['uuid'] = Variable<String>(uuid);
+    map['name'] = Variable<String>(name);
+    map['stream_url'] = Variable<String>(streamUrl);
+    if (!nullToAbsent || homepage != null) {
+      map['homepage'] = Variable<String>(homepage);
+    }
+    if (!nullToAbsent || favicon != null) {
+      map['favicon'] = Variable<String>(favicon);
+    }
+    map['tags'] = Variable<String>(tags);
+    if (!nullToAbsent || country != null) {
+      map['country'] = Variable<String>(country);
+    }
+    if (!nullToAbsent || countryCode != null) {
+      map['country_code'] = Variable<String>(countryCode);
+    }
+    if (!nullToAbsent || codec != null) {
+      map['codec'] = Variable<String>(codec);
+    }
+    if (!nullToAbsent || bitrate != null) {
+      map['bitrate'] = Variable<int>(bitrate);
+    }
+    if (!nullToAbsent || clickCount != null) {
+      map['click_count'] = Variable<int>(clickCount);
+    }
+    if (!nullToAbsent || voteCount != null) {
+      map['vote_count'] = Variable<int>(voteCount);
+    }
+    map['added_at'] = Variable<DateTime>(addedAt);
+    map['sort_order'] = Variable<int>(sortOrder);
+    return map;
+  }
+
+  RadioStationsCompanion toCompanion(bool nullToAbsent) {
+    return RadioStationsCompanion(
+      uuid: Value(uuid),
+      name: Value(name),
+      streamUrl: Value(streamUrl),
+      homepage: homepage == null && nullToAbsent
+          ? const Value.absent()
+          : Value(homepage),
+      favicon: favicon == null && nullToAbsent
+          ? const Value.absent()
+          : Value(favicon),
+      tags: Value(tags),
+      country: country == null && nullToAbsent
+          ? const Value.absent()
+          : Value(country),
+      countryCode: countryCode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(countryCode),
+      codec: codec == null && nullToAbsent
+          ? const Value.absent()
+          : Value(codec),
+      bitrate: bitrate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(bitrate),
+      clickCount: clickCount == null && nullToAbsent
+          ? const Value.absent()
+          : Value(clickCount),
+      voteCount: voteCount == null && nullToAbsent
+          ? const Value.absent()
+          : Value(voteCount),
+      addedAt: Value(addedAt),
+      sortOrder: Value(sortOrder),
+    );
+  }
+
+  factory RadioStationRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return RadioStationRow(
+      uuid: serializer.fromJson<String>(json['uuid']),
+      name: serializer.fromJson<String>(json['name']),
+      streamUrl: serializer.fromJson<String>(json['streamUrl']),
+      homepage: serializer.fromJson<String?>(json['homepage']),
+      favicon: serializer.fromJson<String?>(json['favicon']),
+      tags: serializer.fromJson<String>(json['tags']),
+      country: serializer.fromJson<String?>(json['country']),
+      countryCode: serializer.fromJson<String?>(json['countryCode']),
+      codec: serializer.fromJson<String?>(json['codec']),
+      bitrate: serializer.fromJson<int?>(json['bitrate']),
+      clickCount: serializer.fromJson<int?>(json['clickCount']),
+      voteCount: serializer.fromJson<int?>(json['voteCount']),
+      addedAt: serializer.fromJson<DateTime>(json['addedAt']),
+      sortOrder: serializer.fromJson<int>(json['sortOrder']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'uuid': serializer.toJson<String>(uuid),
+      'name': serializer.toJson<String>(name),
+      'streamUrl': serializer.toJson<String>(streamUrl),
+      'homepage': serializer.toJson<String?>(homepage),
+      'favicon': serializer.toJson<String?>(favicon),
+      'tags': serializer.toJson<String>(tags),
+      'country': serializer.toJson<String?>(country),
+      'countryCode': serializer.toJson<String?>(countryCode),
+      'codec': serializer.toJson<String?>(codec),
+      'bitrate': serializer.toJson<int?>(bitrate),
+      'clickCount': serializer.toJson<int?>(clickCount),
+      'voteCount': serializer.toJson<int?>(voteCount),
+      'addedAt': serializer.toJson<DateTime>(addedAt),
+      'sortOrder': serializer.toJson<int>(sortOrder),
+    };
+  }
+
+  RadioStationRow copyWith({
+    String? uuid,
+    String? name,
+    String? streamUrl,
+    Value<String?> homepage = const Value.absent(),
+    Value<String?> favicon = const Value.absent(),
+    String? tags,
+    Value<String?> country = const Value.absent(),
+    Value<String?> countryCode = const Value.absent(),
+    Value<String?> codec = const Value.absent(),
+    Value<int?> bitrate = const Value.absent(),
+    Value<int?> clickCount = const Value.absent(),
+    Value<int?> voteCount = const Value.absent(),
+    DateTime? addedAt,
+    int? sortOrder,
+  }) => RadioStationRow(
+    uuid: uuid ?? this.uuid,
+    name: name ?? this.name,
+    streamUrl: streamUrl ?? this.streamUrl,
+    homepage: homepage.present ? homepage.value : this.homepage,
+    favicon: favicon.present ? favicon.value : this.favicon,
+    tags: tags ?? this.tags,
+    country: country.present ? country.value : this.country,
+    countryCode: countryCode.present ? countryCode.value : this.countryCode,
+    codec: codec.present ? codec.value : this.codec,
+    bitrate: bitrate.present ? bitrate.value : this.bitrate,
+    clickCount: clickCount.present ? clickCount.value : this.clickCount,
+    voteCount: voteCount.present ? voteCount.value : this.voteCount,
+    addedAt: addedAt ?? this.addedAt,
+    sortOrder: sortOrder ?? this.sortOrder,
+  );
+  RadioStationRow copyWithCompanion(RadioStationsCompanion data) {
+    return RadioStationRow(
+      uuid: data.uuid.present ? data.uuid.value : this.uuid,
+      name: data.name.present ? data.name.value : this.name,
+      streamUrl: data.streamUrl.present ? data.streamUrl.value : this.streamUrl,
+      homepage: data.homepage.present ? data.homepage.value : this.homepage,
+      favicon: data.favicon.present ? data.favicon.value : this.favicon,
+      tags: data.tags.present ? data.tags.value : this.tags,
+      country: data.country.present ? data.country.value : this.country,
+      countryCode: data.countryCode.present
+          ? data.countryCode.value
+          : this.countryCode,
+      codec: data.codec.present ? data.codec.value : this.codec,
+      bitrate: data.bitrate.present ? data.bitrate.value : this.bitrate,
+      clickCount: data.clickCount.present
+          ? data.clickCount.value
+          : this.clickCount,
+      voteCount: data.voteCount.present ? data.voteCount.value : this.voteCount,
+      addedAt: data.addedAt.present ? data.addedAt.value : this.addedAt,
+      sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RadioStationRow(')
+          ..write('uuid: $uuid, ')
+          ..write('name: $name, ')
+          ..write('streamUrl: $streamUrl, ')
+          ..write('homepage: $homepage, ')
+          ..write('favicon: $favicon, ')
+          ..write('tags: $tags, ')
+          ..write('country: $country, ')
+          ..write('countryCode: $countryCode, ')
+          ..write('codec: $codec, ')
+          ..write('bitrate: $bitrate, ')
+          ..write('clickCount: $clickCount, ')
+          ..write('voteCount: $voteCount, ')
+          ..write('addedAt: $addedAt, ')
+          ..write('sortOrder: $sortOrder')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    uuid,
+    name,
+    streamUrl,
+    homepage,
+    favicon,
+    tags,
+    country,
+    countryCode,
+    codec,
+    bitrate,
+    clickCount,
+    voteCount,
+    addedAt,
+    sortOrder,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is RadioStationRow &&
+          other.uuid == this.uuid &&
+          other.name == this.name &&
+          other.streamUrl == this.streamUrl &&
+          other.homepage == this.homepage &&
+          other.favicon == this.favicon &&
+          other.tags == this.tags &&
+          other.country == this.country &&
+          other.countryCode == this.countryCode &&
+          other.codec == this.codec &&
+          other.bitrate == this.bitrate &&
+          other.clickCount == this.clickCount &&
+          other.voteCount == this.voteCount &&
+          other.addedAt == this.addedAt &&
+          other.sortOrder == this.sortOrder);
+}
+
+class RadioStationsCompanion extends UpdateCompanion<RadioStationRow> {
+  final Value<String> uuid;
+  final Value<String> name;
+  final Value<String> streamUrl;
+  final Value<String?> homepage;
+  final Value<String?> favicon;
+  final Value<String> tags;
+  final Value<String?> country;
+  final Value<String?> countryCode;
+  final Value<String?> codec;
+  final Value<int?> bitrate;
+  final Value<int?> clickCount;
+  final Value<int?> voteCount;
+  final Value<DateTime> addedAt;
+  final Value<int> sortOrder;
+  final Value<int> rowid;
+  const RadioStationsCompanion({
+    this.uuid = const Value.absent(),
+    this.name = const Value.absent(),
+    this.streamUrl = const Value.absent(),
+    this.homepage = const Value.absent(),
+    this.favicon = const Value.absent(),
+    this.tags = const Value.absent(),
+    this.country = const Value.absent(),
+    this.countryCode = const Value.absent(),
+    this.codec = const Value.absent(),
+    this.bitrate = const Value.absent(),
+    this.clickCount = const Value.absent(),
+    this.voteCount = const Value.absent(),
+    this.addedAt = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  RadioStationsCompanion.insert({
+    required String uuid,
+    required String name,
+    required String streamUrl,
+    this.homepage = const Value.absent(),
+    this.favicon = const Value.absent(),
+    this.tags = const Value.absent(),
+    this.country = const Value.absent(),
+    this.countryCode = const Value.absent(),
+    this.codec = const Value.absent(),
+    this.bitrate = const Value.absent(),
+    this.clickCount = const Value.absent(),
+    this.voteCount = const Value.absent(),
+    required DateTime addedAt,
+    this.sortOrder = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : uuid = Value(uuid),
+       name = Value(name),
+       streamUrl = Value(streamUrl),
+       addedAt = Value(addedAt);
+  static Insertable<RadioStationRow> custom({
+    Expression<String>? uuid,
+    Expression<String>? name,
+    Expression<String>? streamUrl,
+    Expression<String>? homepage,
+    Expression<String>? favicon,
+    Expression<String>? tags,
+    Expression<String>? country,
+    Expression<String>? countryCode,
+    Expression<String>? codec,
+    Expression<int>? bitrate,
+    Expression<int>? clickCount,
+    Expression<int>? voteCount,
+    Expression<DateTime>? addedAt,
+    Expression<int>? sortOrder,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (uuid != null) 'uuid': uuid,
+      if (name != null) 'name': name,
+      if (streamUrl != null) 'stream_url': streamUrl,
+      if (homepage != null) 'homepage': homepage,
+      if (favicon != null) 'favicon': favicon,
+      if (tags != null) 'tags': tags,
+      if (country != null) 'country': country,
+      if (countryCode != null) 'country_code': countryCode,
+      if (codec != null) 'codec': codec,
+      if (bitrate != null) 'bitrate': bitrate,
+      if (clickCount != null) 'click_count': clickCount,
+      if (voteCount != null) 'vote_count': voteCount,
+      if (addedAt != null) 'added_at': addedAt,
+      if (sortOrder != null) 'sort_order': sortOrder,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  RadioStationsCompanion copyWith({
+    Value<String>? uuid,
+    Value<String>? name,
+    Value<String>? streamUrl,
+    Value<String?>? homepage,
+    Value<String?>? favicon,
+    Value<String>? tags,
+    Value<String?>? country,
+    Value<String?>? countryCode,
+    Value<String?>? codec,
+    Value<int?>? bitrate,
+    Value<int?>? clickCount,
+    Value<int?>? voteCount,
+    Value<DateTime>? addedAt,
+    Value<int>? sortOrder,
+    Value<int>? rowid,
+  }) {
+    return RadioStationsCompanion(
+      uuid: uuid ?? this.uuid,
+      name: name ?? this.name,
+      streamUrl: streamUrl ?? this.streamUrl,
+      homepage: homepage ?? this.homepage,
+      favicon: favicon ?? this.favicon,
+      tags: tags ?? this.tags,
+      country: country ?? this.country,
+      countryCode: countryCode ?? this.countryCode,
+      codec: codec ?? this.codec,
+      bitrate: bitrate ?? this.bitrate,
+      clickCount: clickCount ?? this.clickCount,
+      voteCount: voteCount ?? this.voteCount,
+      addedAt: addedAt ?? this.addedAt,
+      sortOrder: sortOrder ?? this.sortOrder,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (uuid.present) {
+      map['uuid'] = Variable<String>(uuid.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (streamUrl.present) {
+      map['stream_url'] = Variable<String>(streamUrl.value);
+    }
+    if (homepage.present) {
+      map['homepage'] = Variable<String>(homepage.value);
+    }
+    if (favicon.present) {
+      map['favicon'] = Variable<String>(favicon.value);
+    }
+    if (tags.present) {
+      map['tags'] = Variable<String>(tags.value);
+    }
+    if (country.present) {
+      map['country'] = Variable<String>(country.value);
+    }
+    if (countryCode.present) {
+      map['country_code'] = Variable<String>(countryCode.value);
+    }
+    if (codec.present) {
+      map['codec'] = Variable<String>(codec.value);
+    }
+    if (bitrate.present) {
+      map['bitrate'] = Variable<int>(bitrate.value);
+    }
+    if (clickCount.present) {
+      map['click_count'] = Variable<int>(clickCount.value);
+    }
+    if (voteCount.present) {
+      map['vote_count'] = Variable<int>(voteCount.value);
+    }
+    if (addedAt.present) {
+      map['added_at'] = Variable<DateTime>(addedAt.value);
+    }
+    if (sortOrder.present) {
+      map['sort_order'] = Variable<int>(sortOrder.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RadioStationsCompanion(')
+          ..write('uuid: $uuid, ')
+          ..write('name: $name, ')
+          ..write('streamUrl: $streamUrl, ')
+          ..write('homepage: $homepage, ')
+          ..write('favicon: $favicon, ')
+          ..write('tags: $tags, ')
+          ..write('country: $country, ')
+          ..write('countryCode: $countryCode, ')
+          ..write('codec: $codec, ')
+          ..write('bitrate: $bitrate, ')
+          ..write('clickCount: $clickCount, ')
+          ..write('voteCount: $voteCount, ')
+          ..write('addedAt: $addedAt, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$MuseDatabase extends GeneratedDatabase {
   _$MuseDatabase(QueryExecutor e) : super(e);
   $MuseDatabaseManager get managers => $MuseDatabaseManager(this);
@@ -2900,6 +3717,7 @@ abstract class _$MuseDatabase extends GeneratedDatabase {
   late final $PlaylistItemsTable playlistItems = $PlaylistItemsTable(this);
   late final $PlayHistoryTable playHistory = $PlayHistoryTable(this);
   late final $QueueSnapshotsTable queueSnapshots = $QueueSnapshotsTable(this);
+  late final $RadioStationsTable radioStations = $RadioStationsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -2911,6 +3729,7 @@ abstract class _$MuseDatabase extends GeneratedDatabase {
     playlistItems,
     playHistory,
     queueSnapshots,
+    radioStations,
   ];
 }
 
@@ -5243,6 +6062,394 @@ typedef $$QueueSnapshotsTableProcessedTableManager =
       QueueSnapshotRow,
       PrefetchHooks Function()
     >;
+typedef $$RadioStationsTableCreateCompanionBuilder =
+    RadioStationsCompanion Function({
+      required String uuid,
+      required String name,
+      required String streamUrl,
+      Value<String?> homepage,
+      Value<String?> favicon,
+      Value<String> tags,
+      Value<String?> country,
+      Value<String?> countryCode,
+      Value<String?> codec,
+      Value<int?> bitrate,
+      Value<int?> clickCount,
+      Value<int?> voteCount,
+      required DateTime addedAt,
+      Value<int> sortOrder,
+      Value<int> rowid,
+    });
+typedef $$RadioStationsTableUpdateCompanionBuilder =
+    RadioStationsCompanion Function({
+      Value<String> uuid,
+      Value<String> name,
+      Value<String> streamUrl,
+      Value<String?> homepage,
+      Value<String?> favicon,
+      Value<String> tags,
+      Value<String?> country,
+      Value<String?> countryCode,
+      Value<String?> codec,
+      Value<int?> bitrate,
+      Value<int?> clickCount,
+      Value<int?> voteCount,
+      Value<DateTime> addedAt,
+      Value<int> sortOrder,
+      Value<int> rowid,
+    });
+
+class $$RadioStationsTableFilterComposer
+    extends Composer<_$MuseDatabase, $RadioStationsTable> {
+  $$RadioStationsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get uuid => $composableBuilder(
+    column: $table.uuid,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get streamUrl => $composableBuilder(
+    column: $table.streamUrl,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get homepage => $composableBuilder(
+    column: $table.homepage,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get favicon => $composableBuilder(
+    column: $table.favicon,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get tags => $composableBuilder(
+    column: $table.tags,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get country => $composableBuilder(
+    column: $table.country,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get countryCode => $composableBuilder(
+    column: $table.countryCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get codec => $composableBuilder(
+    column: $table.codec,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get bitrate => $composableBuilder(
+    column: $table.bitrate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get clickCount => $composableBuilder(
+    column: $table.clickCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get voteCount => $composableBuilder(
+    column: $table.voteCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get addedAt => $composableBuilder(
+    column: $table.addedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$RadioStationsTableOrderingComposer
+    extends Composer<_$MuseDatabase, $RadioStationsTable> {
+  $$RadioStationsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get uuid => $composableBuilder(
+    column: $table.uuid,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get streamUrl => $composableBuilder(
+    column: $table.streamUrl,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get homepage => $composableBuilder(
+    column: $table.homepage,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get favicon => $composableBuilder(
+    column: $table.favicon,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get tags => $composableBuilder(
+    column: $table.tags,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get country => $composableBuilder(
+    column: $table.country,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get countryCode => $composableBuilder(
+    column: $table.countryCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get codec => $composableBuilder(
+    column: $table.codec,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get bitrate => $composableBuilder(
+    column: $table.bitrate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get clickCount => $composableBuilder(
+    column: $table.clickCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get voteCount => $composableBuilder(
+    column: $table.voteCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get addedAt => $composableBuilder(
+    column: $table.addedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$RadioStationsTableAnnotationComposer
+    extends Composer<_$MuseDatabase, $RadioStationsTable> {
+  $$RadioStationsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get uuid =>
+      $composableBuilder(column: $table.uuid, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get streamUrl =>
+      $composableBuilder(column: $table.streamUrl, builder: (column) => column);
+
+  GeneratedColumn<String> get homepage =>
+      $composableBuilder(column: $table.homepage, builder: (column) => column);
+
+  GeneratedColumn<String> get favicon =>
+      $composableBuilder(column: $table.favicon, builder: (column) => column);
+
+  GeneratedColumn<String> get tags =>
+      $composableBuilder(column: $table.tags, builder: (column) => column);
+
+  GeneratedColumn<String> get country =>
+      $composableBuilder(column: $table.country, builder: (column) => column);
+
+  GeneratedColumn<String> get countryCode => $composableBuilder(
+    column: $table.countryCode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get codec =>
+      $composableBuilder(column: $table.codec, builder: (column) => column);
+
+  GeneratedColumn<int> get bitrate =>
+      $composableBuilder(column: $table.bitrate, builder: (column) => column);
+
+  GeneratedColumn<int> get clickCount => $composableBuilder(
+    column: $table.clickCount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get voteCount =>
+      $composableBuilder(column: $table.voteCount, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get addedAt =>
+      $composableBuilder(column: $table.addedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get sortOrder =>
+      $composableBuilder(column: $table.sortOrder, builder: (column) => column);
+}
+
+class $$RadioStationsTableTableManager
+    extends
+        RootTableManager<
+          _$MuseDatabase,
+          $RadioStationsTable,
+          RadioStationRow,
+          $$RadioStationsTableFilterComposer,
+          $$RadioStationsTableOrderingComposer,
+          $$RadioStationsTableAnnotationComposer,
+          $$RadioStationsTableCreateCompanionBuilder,
+          $$RadioStationsTableUpdateCompanionBuilder,
+          (
+            RadioStationRow,
+            BaseReferences<
+              _$MuseDatabase,
+              $RadioStationsTable,
+              RadioStationRow
+            >,
+          ),
+          RadioStationRow,
+          PrefetchHooks Function()
+        > {
+  $$RadioStationsTableTableManager(_$MuseDatabase db, $RadioStationsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$RadioStationsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$RadioStationsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$RadioStationsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> uuid = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> streamUrl = const Value.absent(),
+                Value<String?> homepage = const Value.absent(),
+                Value<String?> favicon = const Value.absent(),
+                Value<String> tags = const Value.absent(),
+                Value<String?> country = const Value.absent(),
+                Value<String?> countryCode = const Value.absent(),
+                Value<String?> codec = const Value.absent(),
+                Value<int?> bitrate = const Value.absent(),
+                Value<int?> clickCount = const Value.absent(),
+                Value<int?> voteCount = const Value.absent(),
+                Value<DateTime> addedAt = const Value.absent(),
+                Value<int> sortOrder = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => RadioStationsCompanion(
+                uuid: uuid,
+                name: name,
+                streamUrl: streamUrl,
+                homepage: homepage,
+                favicon: favicon,
+                tags: tags,
+                country: country,
+                countryCode: countryCode,
+                codec: codec,
+                bitrate: bitrate,
+                clickCount: clickCount,
+                voteCount: voteCount,
+                addedAt: addedAt,
+                sortOrder: sortOrder,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String uuid,
+                required String name,
+                required String streamUrl,
+                Value<String?> homepage = const Value.absent(),
+                Value<String?> favicon = const Value.absent(),
+                Value<String> tags = const Value.absent(),
+                Value<String?> country = const Value.absent(),
+                Value<String?> countryCode = const Value.absent(),
+                Value<String?> codec = const Value.absent(),
+                Value<int?> bitrate = const Value.absent(),
+                Value<int?> clickCount = const Value.absent(),
+                Value<int?> voteCount = const Value.absent(),
+                required DateTime addedAt,
+                Value<int> sortOrder = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => RadioStationsCompanion.insert(
+                uuid: uuid,
+                name: name,
+                streamUrl: streamUrl,
+                homepage: homepage,
+                favicon: favicon,
+                tags: tags,
+                country: country,
+                countryCode: countryCode,
+                codec: codec,
+                bitrate: bitrate,
+                clickCount: clickCount,
+                voteCount: voteCount,
+                addedAt: addedAt,
+                sortOrder: sortOrder,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$RadioStationsTable, RadioStationRow>(table),
+                  BaseReferences<
+                    _$MuseDatabase,
+                    $RadioStationsTable,
+                    RadioStationRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$RadioStationsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$MuseDatabase,
+      $RadioStationsTable,
+      RadioStationRow,
+      $$RadioStationsTableFilterComposer,
+      $$RadioStationsTableOrderingComposer,
+      $$RadioStationsTableAnnotationComposer,
+      $$RadioStationsTableCreateCompanionBuilder,
+      $$RadioStationsTableUpdateCompanionBuilder,
+      (
+        RadioStationRow,
+        BaseReferences<_$MuseDatabase, $RadioStationsTable, RadioStationRow>,
+      ),
+      RadioStationRow,
+      PrefetchHooks Function()
+    >;
 
 class $MuseDatabaseManager {
   final _$MuseDatabase _db;
@@ -5259,4 +6466,6 @@ class $MuseDatabaseManager {
       $$PlayHistoryTableTableManager(_db, _db.playHistory);
   $$QueueSnapshotsTableTableManager get queueSnapshots =>
       $$QueueSnapshotsTableTableManager(_db, _db.queueSnapshots);
+  $$RadioStationsTableTableManager get radioStations =>
+      $$RadioStationsTableTableManager(_db, _db.radioStations);
 }
