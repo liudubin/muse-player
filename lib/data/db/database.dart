@@ -63,14 +63,30 @@ class MuseDatabase extends _$MuseDatabase {
   }
 
   /// 删除不在 [keepIds] 里的曲目，返回删除的数量。
+  /// 删除库里不在 [keepIds] 里的曲目，返回删除的数量。
   Future<int> removeTracksNotIn(Iterable<String> keepIds) async {
-    final query = delete(tracks)..where((row) => row.id.isNotIn(keepIds));
-    return query.go();
+    final ids = await (select(tracks)..where((row) => row.id.isNotIn(keepIds))).map((row) => row.id).get();
+    return deleteTracks(ids);
   }
 
   Future<int> removeTracksInFolder(int folderId) async {
-    final query = delete(tracks)..where((row) => row.folderId.equals(folderId));
-    return query.go();
+    final ids = await (select(tracks)..where((row) => row.folderId.equals(folderId)))
+        .map((row) => row.id)
+        .get();
+    return deleteTracks(ids);
+  }
+
+  /// 删除曲目前先清掉播放历史与歌单里的引用，避免撞上外键。
+  Future<int> deleteTracks(Iterable<String> ids) async {
+    final list = ids.toList();
+    if (list.isEmpty) {
+      return 0;
+    }
+    return transaction<int>(() async {
+      await (delete(playHistory)..where((row) => row.trackId.isIn(list))).go();
+      await (delete(playlistItems)..where((row) => row.trackId.isIn(list))).go();
+      return (delete(tracks)..where((row) => row.id.isIn(list))).go();
+    });
   }
 
   Future<void> markPlayed(String id, DateTime at) async {
@@ -152,8 +168,18 @@ class MuseDatabase extends _$MuseDatabase {
     return query.get();
   }
 
-  Future<int> deleteTracks(Iterable<String> ids) {
-    final query = delete(tracks)..where((row) => row.id.isIn(ids));
+  Future<List<FolderRow>> allFolders() {
+    final query = select(folders)..orderBy([(row) => OrderingTerm.asc(row.id)]);
+    return query.get();
+  }
+
+  Future<FolderRow?> folderByBookmark(String bookmark) async {
+    final query = select(folders)..where((row) => row.bookmark.equals(bookmark));
+    return query.getSingleOrNull();
+  }
+
+  Future<int> deleteFolder(int folderId) {
+    final query = delete(folders)..where((row) => row.id.equals(folderId));
     return query.go();
   }
 

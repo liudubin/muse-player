@@ -3,6 +3,7 @@ import 'package:drift/drift.dart';
 import '../../domain/track.dart';
 
 /// 本地曲目所在文件夹。iOS 上靠 security-scoped bookmark 重新获得访问权。
+@DataClassName('FolderRow')
 class Folders extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get bookmark => text()();

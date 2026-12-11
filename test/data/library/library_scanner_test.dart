@@ -4,48 +4,10 @@ import 'dart:typed_data';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:muse_player/data/db/database.dart';
-import 'package:muse_player/data/library/folder_reader.dart';
 import 'package:muse_player/data/library/library_scanner.dart';
 import 'package:muse_player/data/library/scan_planner.dart';
 
-/// 内存里的文件夹：键是相对路径。真实标签来自 tool/make_fixtures.py 生成的素材。
-class FakeFolderReader extends FolderReader {
-  final files = <String, Uint8List>{};
-  final modified = <String, DateTime>{};
-  final written = <String, Uint8List>{};
-
-  @override
-  Future<List<FoundFile>> listAudioFiles(String rootPath) async {
-    final names = files.keys.toList()..sort();
-    return [
-      for (final name in names)
-        if (hasAudioExtension(name))
-          FoundFile(
-            relativePath: name,
-            sizeBytes: files[name]!.length,
-            modifiedAt: modified[name] ?? DateTime(2026, 1, 1),
-          ),
-    ];
-  }
-
-  @override
-  Future<Uint8List> readBytes(String absolutePath) async =>
-      files[_key(absolutePath)]!;
-
-  @override
-  Future<void> writeBytes(String absolutePath, Uint8List bytes) async {
-    written[_key(absolutePath)] = Uint8List.fromList(bytes);
-  }
-
-  /// 扫描器用「文件夹根路径 + 相对路径」读取，封面写入的是缓存目录里的绝对路径。
-  static String _key(String absolutePath) {
-    const root = '/music/';
-    if (absolutePath.startsWith(root)) {
-      return absolutePath.substring(root.length);
-    }
-    return absolutePath.split('/').last;
-  }
-}
+import '../../support/fake_folder_reader.dart';
 
 void main() {
   late MuseDatabase db;
@@ -86,11 +48,11 @@ void main() {
   });
 
   test('首次扫描：解析标签、封面落盘、跳过损坏文件与非音频', () async {
-    reader.files['a.mp3'] = fixture('id3v23_basic.mp3');
-    reader.files['sub/b.flac'] = fixture('flac_basic.flac');
-    reader.files['c.m4a'] = fixture('m4a_basic.m4a');
-    reader.files['broken.mp3'] = fixture('truncated_id3.mp3');
-    reader.files['notes.txt'] = Uint8List.fromList([1, 2, 3]);
+    reader.files['/music/a.mp3'] = fixture('id3v23_basic.mp3');
+    reader.files['/music/sub/b.flac'] = fixture('flac_basic.flac');
+    reader.files['/music/c.m4a'] = fixture('m4a_basic.m4a');
+    reader.files['/music/broken.mp3'] = fixture('truncated_id3.mp3');
+    reader.files['/music/notes.txt'] = Uint8List.fromList([1, 2, 3]);
 
     final report = await scan(t0);
     expect(report.found, 4);
@@ -125,7 +87,10 @@ void main() {
     expect(rows.firstWhere((row) => row.path == '$folderId/sub/b.flac').toDomain(folderRoot: '/music/').location, Uri.file('/music/sub/b.flac'));
 
     expect(reader.written, hasLength(2));
-    expect(reader.written.keys.every((name) => name.endsWith('.png')), isTrue);
+    expect(
+        reader.written.keys.every((path) => path.startsWith('/covers/') && path.endsWith('.png')),
+        isTrue,
+      );
     expect(
       reader.written.values.every(
         (bytes) => bytes[0] == 0x89 && bytes[1] == 0x50,
@@ -139,9 +104,9 @@ void main() {
   });
 
   test('再次扫描：没变的不动，变了的更新且保留首次入库时间，消失的删除', () async {
-    reader.files['a.mp3'] = fixture('id3v23_basic.mp3');
-    reader.files['b.flac'] = fixture('flac_basic.flac');
-    reader.files['c.m4a'] = fixture('m4a_basic.m4a');
+    reader.files['/music/a.mp3'] = fixture('id3v23_basic.mp3');
+    reader.files['/music/b.flac'] = fixture('flac_basic.flac');
+    reader.files['/music/c.m4a'] = fixture('m4a_basic.m4a');
     await scan(t0);
 
     final again = await scan(t1);
@@ -149,8 +114,8 @@ void main() {
     expect(again.addedOrUpdated, 0);
     expect(again.changed, isFalse);
 
-    reader.files['a.mp3'] = fixture('id3v24_footer.mp3');
-    reader.modified['a.mp3'] = t0.add(const Duration(minutes: 5));
+    reader.files['/music/a.mp3'] = fixture('id3v24_footer.mp3');
+    reader.modified['/music/a.mp3'] = t0.add(const Duration(minutes: 5));
     reader.files.remove('c.m4a');
     final third = await scan(t1);
     expect(third.addedOrUpdated, 1);
