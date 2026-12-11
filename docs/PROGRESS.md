@@ -1,6 +1,6 @@
 # 进度与交接
 
-更新时间：2026-12-11（M1 的代码与 CI 已完成，手机与平板八个画面的截图已进证据库；待真机验证与看图评审）
+更新时间：2026-12-11（M1 与 M2 的代码和 CI 已完成，手机与平板的截图在证据库；待 TestFlight 凭据做真机验证，待看图评审）
 
 ## 里程碑状态
 
@@ -8,7 +8,7 @@
 |---|---|---|---|---|---|
 | M0 | 骨架与 CI | CI 已通，TestFlight 待签名材料 | 0.0.1 | Checks / iOS 流水线绿；TestFlight 出现 0.0.1 | 缺 App Store Connect 的三个值 |
 | M1 | 本地曲库 + 播放闭环 | 代码与 CI 已完成，待真机验证 | 0.1.0 | 真机后台播放与锁屏控制正常 | 四个页面与无障碍验收已过；版本号等真机验证后升到 0.1.0 |
-| M2 | 电台与直播流 | 未开始 | 0.2.0 | HLS 与 Icecast 可播可切 | |
+| M2 | 电台与直播流 | 代码与 CI 已完成，待真机验证 | 0.2.0 | HLS 与 Icecast 可播可切 | 电台页截图已进证据库（等看图）；真机上 HLS 与 Icecast 的表现未验证 |
 | M3 | Subsonic + Jellyfin | 未开始 | 0.3.0 | 两类服务器浏览、流播放、歌单与队列同步 | |
 | M4 | 歌词 + 网易云 + QQ | 未开始 | 0.4.0 | 搜索、播放、扫码登录、LRC/QRC/YRC | |
 | M5 | 引擎 B（EQ / 频谱 / 响度） | 未开始 | 0.5.0 | XCTest 校准通过；真机 EQ 可听出差异 | |
@@ -21,7 +21,7 @@
 M0 的构建链路已打通（2026-12-11）：
 
 - [x] Bootstrap：`flutter create` 生成的 iOS 工程已入库（AppDelegate 是隐式引擎模式并带 SceneDelegate；RunnerTests 用 Swift Testing）。
-- [x] Checks：drift 代码生成与自动格式化（回推 main）、`flutter analyze --fatal-infos`、`flutter test`（5 分钟硬超时，用例打印 ▶/✓ 进度）、覆盖率门槛 80%（排除生成代码）。当前 85 个测试全过（含六个跑完整界面的用例、演示模式的三个画面与三条无障碍验收），手写代码覆盖率 82.9%。
+- [x] Checks：drift 代码生成与自动格式化（回推 main）、`flutter analyze --fatal-infos`、`flutter test`（5 分钟硬超时，用例打印 ▶/✓ 进度）、覆盖率门槛 80%（排除生成代码）。当前 112 个测试全过（含九个跑完整界面的用例、演示模式的四个画面与四条无障碍验收），手写代码覆盖率 82.6%。
 - [x] iOS：环境探测、模拟器构建 + XCTest、截图证据（推送到 `evidence` 分支）、未签名归档（`flutter build ios --no-codesign` 加 `tool/make_xcarchive.py` 组装，可在 Xcode Organizer 里重签）。五个作业已全绿，原生桥接、隐私清单与 just_audio 都通过了 release 归档构建。
 - [ ] 配好 App Store Connect API Key 后走自动签名并上传 TestFlight（`ios.yml` 已写好，缺三个值）。
 
@@ -56,6 +56,22 @@ M1 已完成的部分（续）：
 
 - 设置页不再是占位：关于与版本号、演示封面的来源（作者、许可、一句平实的许可说明、许可链接）、「查看开源许可」入口；封面的许可同时登记进系统的许可注册表。数据在 `assets/demo/credits.json`，与 `CREDITS.md` 对应。
 - 已知缺口：系统的许可页是 Flutter 自带的英文界面，中文 App 里应当本地化，需要引入 flutter_localizations 并补中文文案，留到打磨时做。
+
+## M2 电台与直播流
+
+已完成的部分：
+
+- 一台电台就是一首没有时长的曲目（`lib/domain/radio_station.dart`），播放、队列、锁屏控制沿用 M1 的链路；手动添加的电台用流地址的摘要当标识。
+- 收藏表 `RadioStations`（`lib/data/db/tables.dart`），数据库升到第 2 版并带迁移：只存歌曲的旧版本升级后歌曲还在。这一步踩过一次：新表写了却没登记进 `@DriftDatabase(tables: […])`，生成器不会为它生成任何代码，所有引用都报「未定义」。加表要同时改三处：表类、表列表、迁移。
+- 目录接口 `lib/data/radio/radio_browser_api.dart`：RadioBrowser，轮询域名不通时逐个换镜像并记住可用的那个；所有镜像都失败时给出说得清的原因。解析是纯函数，测试不联网。
+- 电台页 `lib/features/radio/radio_page.dart`（底部第二个页签）：我的电台、搜索（浮动标签，占位只放补充提示）、按标签浏览（标签是检索词，按原文显示）；点一台电台就播；星标收藏，取消收藏可撤销；目录出错时说明原因并给「重试」，读屏能播报。
+- 直播在全屏页显示「直播」而不是一条不会动的进度条，迷你条不画进度线。
+- 演示模式有 `radio` 画面：两台收藏加 jazz 标签下三台虚构电台，目录是固定内容，截图可复现。
+
+还没验证的：
+
+- 真机上 just_audio 播 HLS 与 Icecast（含重定向、AAC 与 MP3）的实际表现，要等 TestFlight 凭据。
+- RadioBrowser 各镜像的可达性与限流约定，只在模拟器上间接验证过解析，没有在真机网络上长时间用过。
 
 M1 还差的三件事：
 
