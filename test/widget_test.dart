@@ -82,12 +82,15 @@ void main() {
     mark('closeApp unmounted');
     Object? failure;
     var done = false;
-    deps.dispose().then((_) {
-      done = true;
-    }, onError: (Object error) {
-      failure = error;
-      done = true;
-    });
+    deps.dispose().then(
+      (_) {
+        done = true;
+      },
+      onError: (Object error) {
+        failure = error;
+        done = true;
+      },
+    );
     for (var frame = 0; !done && frame < 200; frame++) {
       await tester.pump(const Duration(milliseconds: 50));
     }
