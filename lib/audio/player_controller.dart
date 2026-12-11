@@ -72,6 +72,7 @@ class PlayerController {
   _onSnapshot;
   final List<StreamSubscription<Object?>> _subscriptions = [];
   final Map<String, Track> _tracks = {};
+
   /// 播放状态：新订阅者先拿到当前快照，之后跟着变化。
   late final BehaviorSubject<PlayerSnapshot> _snapshots =
       BehaviorSubject<PlayerSnapshot>.seededWith(snapshot);
