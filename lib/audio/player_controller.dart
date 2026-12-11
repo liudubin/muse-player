@@ -74,7 +74,7 @@ class PlayerController {
   final Map<String, Track> _tracks = {};
   /// 播放状态：新订阅者先拿到当前快照，之后跟着变化。
   late final BehaviorSubject<PlayerSnapshot> _snapshots =
-      BehaviorSubject<PlayerSnapshot>.seededWith(snapshot);
+      BehaviorSubject<PlayerSnapshot>.seeded(snapshot);
   final StreamController<Object> _errors = StreamController<Object>.broadcast();
 
   PlayQueue _queue = const PlayQueue();
