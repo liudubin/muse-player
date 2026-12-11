@@ -263,11 +263,7 @@ class JellyfinSource implements MusicSource {
     bool inMusicLibrary = true,
   }) async {
     final library = inMusicLibrary ? await _musicLibrary() : null;
-    final merged = {
-      'parentId': ?library,
-      'userId': session.userId,
-      ...query,
-    };
+    final merged = {'parentId': ?library, 'userId': session.userId, ...query};
     return [
       for (final raw in _list(_map(await _get(path, merged))['Items']))
         _map(raw),
