@@ -113,42 +113,36 @@ GoRouter buildRouter() {
   return GoRouter(
     initialLocation: '/',
     routes: [
-      ShellRoute(
-        builder: (context, state, child) =>
-            HomeShell(navigationShell: child as StatefulNavigationShell),
-        routes: [
-          StatefulShellRoute.indexedStack(
-            builder: (context, state, navigationShell) => navigationShell,
-            branches: [
-              StatefulShellBranch(
-                routes: [
-                  GoRoute(
-                    path: '/',
-                    builder: (context, state) => const LibraryPage(),
-                  ),
-                ],
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, navigationShell) => HomeShell(navigationShell: navigationShell),
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/',
+                builder: (context, state) => const LibraryPage(),
               ),
-              StatefulShellBranch(
-                routes: [
-                  GoRoute(
-                    path: '/playlists',
-                    builder: (context, state) => const PlaceholderPage(
-                      title: '歌单',
-                      body: '歌单还没做好。目前可以把歌加入播放队列，队列会在下次启动时恢复。',
-                    ),
-                  ),
-                ],
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/playlists',
+                builder: (context, state) => const PlaceholderPage(
+                  title: '歌单',
+                  body: '歌单还没做好。目前可以把歌加入播放队列，队列会在下次启动时恢复。',
+                ),
               ),
-              StatefulShellBranch(
-                routes: [
-                  GoRoute(
-                    path: '/settings',
-                    builder: (context, state) => const PlaceholderPage(
-                      title: '设置',
-                      body: '设置还没做好。文件夹管理在「资料库」页的右上角。',
-                    ),
-                  ),
-                ],
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/settings',
+                builder: (context, state) => const PlaceholderPage(
+                  title: '设置',
+                  body: '设置还没做好。文件夹管理在「资料库」页的右上角。',
+                ),
               ),
             ],
           ),
