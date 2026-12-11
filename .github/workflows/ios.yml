@@ -198,38 +198,37 @@ jobs:
         run: flutter build ios --release --config-only --no-codesign
 
       - name: Write export options
+        if: steps.signing.outputs.signed == '1'
         run: python3 tool/write_export_options.py ios/ExportOptions.plist
 
-      - name: Archive
+      # 有签名材料：xcodebuild archive 负责自动签名（flutter 工具不向 xcodebuild 传 API Key 认证参数）。
+      - name: Archive (signed)
+        if: steps.signing.outputs.signed == '1'
         run: |
           set -o pipefail
-          archive() {
-            xcodebuild \
-              -workspace ios/Runner.xcworkspace \
-              -scheme Runner \
-              -configuration Release \
-              -sdk iphoneos \
-              -destination generic/platform=iOS \
-              -archivePath "$RUNNER_TEMP/Muse.xcarchive" \
-              archive "$@" \
-              2>&1 | tee xcodebuild-archive.log | tail -n 60
-          }
-          if [ "${{ steps.signing.outputs.signed }}" = "1" ]; then
-            export DEVELOPMENT_TEAM="$APPLE_TEAM_ID"
-            export CODE_SIGN_STYLE=Automatic
+          xcodebuild \
+            -workspace ios/Runner.xcworkspace \
+            -scheme Runner \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination generic/platform=iOS \
+            -archivePath "$RUNNER_TEMP/Muse.xcarchive" \
             archive \
-              -allowProvisioningUpdates \
-              -authenticationKeyPath "$KEY_PATH" \
-              -authenticationKeyID "$APPSTORE_API_KEY_ID" \
-              -authenticationKeyIssuerID "$APPSTORE_ISSUER_ID"
-          else
-            # 未签名归档：工程默认是自动签名，Xcode 仍会要求开发团队，这里显式改成手动并不签名。
-            export CODE_SIGN_STYLE=Manual
-            export CODE_SIGNING_ALLOWED=NO
-            export CODE_SIGNING_REQUIRED=NO
-            export CODE_SIGN_IDENTITY=""
-            archive
-          fi
+            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
+            CODE_SIGN_STYLE=Automatic \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$KEY_PATH" \
+            -authenticationKeyID "$APPSTORE_API_KEY_ID" \
+            -authenticationKeyIssuerID "$APPSTORE_ISSUER_ID" \
+            2>&1 | tee xcodebuild-archive.log | tail -n 60
+
+      # 没有签名材料：xcodebuild archive 即使关掉签名也要求开发团队，
+      # 所以用 Flutter 的免签名构建出 .app，再组装成可在 Xcode Organizer 里重签的归档。
+      - name: Build unsigned
+        if: steps.signing.outputs.signed != '1'
+        run: |
+          set -o pipefail
+          flutter build ios --release --no-codesign 2>&1 | tee flutter-build-ios.log | tail -n 60
 
       - name: Export
         if: steps.signing.outputs.signed == '1'
@@ -259,6 +258,7 @@ jobs:
       - name: Package unsigned archive
         if: steps.signing.outputs.signed != '1'
         run: |
+          python3 tool/make_xcarchive.py build/ios/iphoneos/Runner.app "$RUNNER_TEMP/Muse.xcarchive"
           cd "$RUNNER_TEMP"
           ditto -c -k --keepParent Muse.xcarchive Muse-unsigned.xcarchive.zip
 
@@ -269,6 +269,7 @@ jobs:
           path: |
             ${{ runner.temp }}/export/*.ipa
             ${{ runner.temp }}/Muse-unsigned.xcarchive.zip
+            flutter-build-ios.log
             xcodebuild-archive.log
             xcodebuild-export.log
           if-no-files-found: warn
