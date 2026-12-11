@@ -31,7 +31,11 @@ class JustAudioBackend implements AudioBackend {
     final sources = <ja.AudioSource>[
       for (final item in items)
         if (item.uri case final uri?)
-          ja.AudioSource.uri(uri, headers: item.headers, tag: item.track.id.key),
+          ja.AudioSource.uri(
+            uri,
+            headers: item.headers,
+            tag: item.track.id.key,
+          ),
     ];
     if (sources.length != items.length) {
       throw StateError('有曲目没有播放地址');

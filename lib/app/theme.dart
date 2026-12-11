@@ -73,12 +73,16 @@ ThemeData museTheme(Brightness brightness) {
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: background,
       indicatorColor: accent.withValues(alpha: 0.16),
-      iconTheme: WidgetStateProperty.resolveWith<IconThemeData>((Set<WidgetState> states) {
+      iconTheme: WidgetStateProperty.resolveWith<IconThemeData>((
+        Set<WidgetState> states,
+      ) {
         return IconThemeData(
           color: states.contains(WidgetState.selected) ? accent : secondaryText,
         );
       }),
-      labelTextStyle: WidgetStateProperty.resolveWith<TextStyle>((Set<WidgetState> states) {
+      labelTextStyle: WidgetStateProperty.resolveWith<TextStyle>((
+        Set<WidgetState> states,
+      ) {
         return TextStyle(
           fontSize: 11,
           color: states.contains(WidgetState.selected) ? accent : secondaryText,
