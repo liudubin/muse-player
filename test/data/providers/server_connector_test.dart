@@ -49,6 +49,10 @@ class FakeServers {
           .toString();
       return query['t'] == token;
     }
+    // 只有登录请求带密码；其它请求（比如公共信息）不用核对。
+    if (request.url.path != '/Users/AuthenticateByName' || request.body.isEmpty) {
+      return true;
+    }
     final body = jsonDecode(request.body) as Map<String, Object?>;
     return body['Pw'] == expectedPassword;
   }
@@ -307,7 +311,8 @@ void main() {
       );
       expect(await db.watchServers().first, hasLength(1));
 
-      // 改密码才写钥匙串。
+      // 改密码才写钥匙串（服务器上已经改过了，所以新密码能连上）。
+      servers.expectedPassword = 'new-secret';
       await connector.save(
         subsonic.copyWith(password: 'new-secret'),
         existing: config,

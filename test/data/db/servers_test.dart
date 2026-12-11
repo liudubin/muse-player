@@ -36,7 +36,7 @@ void main() {
       userId: 'u-1',
       serverId: 's-1',
       serverVersion: '10.10.3',
-      createdAt: DateTime(2026, 5, 1, 9),
+      createdAt: DateTime(2026, 5, 1, 10),
     );
     await db.upsertServer(jellyfin);
     await db.upsertServer(base.copyWith(name: '楼上的音乐（新）'));
