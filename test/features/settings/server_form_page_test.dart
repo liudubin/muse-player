@@ -110,10 +110,24 @@ void main() {
         ],
         child: MaterialApp(
           theme: museTheme(Brightness.light),
-          home: Scaffold(body: ServerFormPage(serverId: serverId)),
+          // 表单页是从上一页推入的，保存或移除后要能返回；所以首页放一个入口按钮。
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => TextButton(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (context) => Scaffold(body: ServerFormPage(serverId: serverId)),
+                  ),
+                ),
+                child: const Text('打开表单'),
+              ),
+            ),
+          ),
         ),
       ),
     );
+    await settle(tester, 4);
+    await tester.tap(find.text('打开表单'));
     await settle(tester);
   }
 
@@ -140,12 +154,8 @@ void main() {
       address,
     );
     await tester.enterText(find.widgetWithText(TextFormField, '用户名'), username);
-    if (password.isNotEmpty) {
-      await tester.enterText(
-        find.widgetWithText(TextFormField, '密码'),
-        password,
-      );
-    }
+    // 空字符串就是把密码框清空。
+    await tester.enterText(find.widgetWithText(TextFormField, '密码'), password);
   }
 
   Finder saveButton() => find.widgetWithText(FilledButton, '保存');
@@ -215,7 +225,7 @@ void main() {
       '楼上的音乐',
     );
     await act(tester, () => tester.tap(saveButton()));
-    final rows = await deps.db.watchServers().first;
+    final rows = await flush(tester, () => deps.db.watchServers().first);
     expect(rows.single.name, '楼上的音乐');
     expect(
       await secrets.read(ServerConnector.passwordKey(rows.single.id)),
@@ -231,7 +241,7 @@ void main() {
     await pumpForm(tester);
     await fill(tester);
     await act(tester, () => tester.tap(saveButton()));
-    final id = (await deps.db.watchServers().first).single.id;
+    final id = (await flush(tester, () => deps.db.watchServers().first)).single.id;
 
     await pumpForm(tester, serverId: id, fresh: false);
     await settle(tester);
@@ -249,7 +259,7 @@ void main() {
     servers.expectedPassword = 'hunter2';
     await tester.enterText(find.widgetWithText(TextFormField, '名字（可选）'), '客厅');
     await act(tester, () => tester.tap(saveButton()));
-    final updated = (await deps.db.watchServers().first).single;
+    final updated = (await flush(tester, () => deps.db.watchServers().first)).single;
     expect(updated.name, '客厅');
     expect(await secrets.read(ServerConnector.passwordKey(id)), 'hunter2');
 
@@ -257,10 +267,10 @@ void main() {
     await pumpForm(tester, serverId: id, fresh: false);
     await settle(tester);
     await act(tester, () => tester.tap(find.text('移除这台服务器')));
-    expect(await deps.db.watchServers().first, isEmpty);
+    expect(await flush(tester, () => deps.db.watchServers().first), isEmpty);
     expect(await secrets.read(ServerConnector.passwordKey(id)), isNull);
     await act(tester, () => tester.tap(find.text('撤销')));
-    expect((await deps.db.watchServers().first).single.id, id);
+    expect((await flush(tester, () => deps.db.watchServers().first)).single.id, id);
     expect(await secrets.read(ServerConnector.passwordKey(id)), 'hunter2');
 
     await closeApp(tester);
@@ -286,7 +296,7 @@ void main() {
     );
 
     await act(tester, () => tester.tap(saveButton()));
-    final saved = (await deps.db.watchServers().first).single;
+    final saved = (await flush(tester, () => deps.db.watchServers().first)).single;
     expect(saved.kind, SourceKind.jellyfin);
     expect(saved.userId, 'u-1');
 

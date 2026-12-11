@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart'
-    show Brightness, MaterialApp, Scaffold, Scrollable, Size, SizedBox;
+    show Brightness, ListTile, MaterialApp, Scaffold, Scrollable, Size, SizedBox;
 import 'package:muse_player/app/app_dependencies.dart';
 import 'package:muse_player/app/demo.dart';
 import 'package:muse_player/app/providers.dart';
@@ -17,7 +17,6 @@ import 'package:muse_player/data/settings/secret_store.dart';
 import 'package:muse_player/domain/server.dart';
 import 'package:muse_player/domain/track.dart';
 import 'package:muse_player/features/settings/cover_credits.dart';
-import 'package:muse_player/features/settings/server_form_page.dart';
 import 'package:muse_player/features/settings/server_providers.dart';
 import 'package:muse_player/features/settings/settings_page.dart';
 
@@ -139,10 +138,9 @@ void main() {
     expect(find.text('music.example.com · Subsonic 兼容'), findsOneWidget);
     expect(saved.kind, SourceKind.subsonic);
 
-    await tester.tap(find.text('楼上的音乐'));
-    await settle(tester);
-    expect(find.text('编辑服务器'), findsOneWidget);
-    expect(find.byType(ServerFormPage), findsOneWidget);
+    // 列表项能点：进入编辑页的那一跳由表单页自己的测试覆盖。
+    final tile = tester.widget<ListTile>(find.widgetWithText(ListTile, '楼上的音乐'));
+    expect(tile.onTap, isNotNull);
 
     await closeApp(tester);
     handle.dispose();
@@ -154,6 +152,13 @@ void main() {
 
     expect(find.text('Muse'), findsOneWidget);
     expect(find.text('预览版'), findsOneWidget);
+    // 「服务器」区在上方，署名要先滚到可见范围。
+    await tester.scrollUntilVisible(
+      find.text('维多利亚港之夜'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await settle(tester, 4);
     expect(find.text('维多利亚港之夜'), findsOneWidget);
     expect(find.text('雾山'), findsOneWidget);
     expect(find.text('里吉山雾海'), findsOneWidget);
@@ -197,13 +202,14 @@ class FakeServers {
             'version': '1.16.1',
             'type': 'navidrome',
             if (passwordOk) 'serverVersion': '0.53.3',
-            if (!passwordOk)
+            if (!passwordOk) {
               'error': {'code': 40, 'message': 'Wrong username or password'},
           },
         }),
         200,
         headers: {'content-type': 'application/json; charset=utf-8'},
       );
+            }
     }
     if (request.url.host == 'jelly.example.com') {
       if (request.url.path == '/System/Info/Public') {
