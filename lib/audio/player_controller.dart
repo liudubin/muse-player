@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:collection/collection.dart';
+import 'package:rxdart/rxdart.dart';
 
 import '../domain/track.dart';
 import 'audio_backend.dart';
@@ -71,8 +72,9 @@ class PlayerController {
   _onSnapshot;
   final List<StreamSubscription<Object?>> _subscriptions = [];
   final Map<String, Track> _tracks = {};
-  final StreamController<PlayerSnapshot> _snapshots =
-      StreamController<PlayerSnapshot>.broadcast(sync: true);
+  /// 播放状态：新订阅者先拿到当前快照，之后跟着变化。
+  late final BehaviorSubject<PlayerSnapshot> _snapshots =
+      BehaviorSubject<PlayerSnapshot>.seededWith(snapshot);
   final StreamController<Object> _errors = StreamController<Object>.broadcast();
 
   PlayQueue _queue = const PlayQueue();
@@ -82,14 +84,7 @@ class PlayerController {
   bool _applying = false;
   Duration _position = Duration.zero;
 
-  /// 状态流：每个订阅者先拿到当前快照，之后跟着变化。
-  late final Stream<PlayerSnapshot> snapshots = Stream<PlayerSnapshot>.multi((
-    multi,
-  ) {
-    multi.add(snapshot);
-    final subscription = _snapshots.stream.listen(multi.addSync);
-    multi.onCancel = subscription.cancel;
-  });
+  Stream<PlayerSnapshot> get snapshots => _snapshots.stream;
   Stream<Object> get errors => _errors.stream;
   PlayQueue get queue => _queue;
   Duration get position => _position;
@@ -271,9 +266,8 @@ class PlayerController {
     for (final subscription in _subscriptions) {
       await subscription.cancel();
     }
-    // 关闭流但不等它的完成通知：只要还有监听器没取消（或被暂停），
-    // close() 返回的 Future 就不会完成，关闭流程会在这里挂死。
-    unawaited(_snapshots.close());
+    await _snapshots.close();
+    // 错误流只负责送达通知：还有监听器没取消时，close() 的 Future 不会完成，不等它。
     unawaited(_errors.close());
     await _backend.dispose();
   }
@@ -375,9 +369,7 @@ class PlayerController {
   void _emit() {
     final current = snapshot;
     _onSnapshot?.call(_queue, _position, _playing);
-    if (!_snapshots.hasListener) {
-      return;
-    }
+    // 没有订阅者时也记下最新快照，后来的订阅者一上来就能拿到。
     _snapshots.add(current);
   }
 }

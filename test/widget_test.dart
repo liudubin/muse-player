@@ -211,7 +211,8 @@ void main() {
     expect(find.byTooltip('下一首'), findsOneWidget);
     expect(find.byTooltip('随机播放'), findsOneWidget);
     expect(find.byTooltip('列表循环'), findsOneWidget);
-    expect(find.byTooltip('暂停'), findsOneWidget);
+    // 全屏页的播放键是语义按钮，不是工具提示；下层迷你条已被导航标为离屏。
+    expect(find.bySemanticsLabel('暂停'), findsOneWidget);
 
     // 关闭循环 → 列表循环 → 单曲循环 → 关闭循环，点一次换一种。
     await tester.tap(find.byTooltip('列表循环'));
