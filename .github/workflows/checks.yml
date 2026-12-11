@@ -67,8 +67,16 @@ jobs:
       - name: Analyze
         run: flutter analyze --fatal-infos
 
+      # 5 分钟硬超时：同步死循环会让测试框架自己的超时失效，超时后日志里最后一个「▶」就是卡住的用例。
       - name: Test with coverage
-        run: flutter test --coverage --reporter expanded
+        run: |
+          set -o pipefail
+          status=0
+          timeout 300 flutter test --coverage --reporter expanded 2>&1 | tee flutter-test.log || status=$?
+          if [ "$status" -eq 124 ]; then
+            echo "::error::flutter test 超过 5 分钟未结束，疑似死循环；日志里最后一个 ▶ 对应的用例就是位置。"
+          fi
+          exit "$status"
 
       - name: Coverage gate
         run: |
@@ -84,7 +92,9 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: coverage-lcov
-          path: coverage/lcov.info
+          name: coverage-and-test-log
+          path: |
+            coverage/lcov.info
+            flutter-test.log
           if-no-files-found: ignore
           retention-days: 14

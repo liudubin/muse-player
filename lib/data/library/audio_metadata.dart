@@ -867,14 +867,15 @@ AudioMetadata _parseFlac(_Reader reader, {required bool extractPicture}) {
     }
     if (type == 0 && length >= 18) {
       // 偏移 10 起：20 位采样率 | 3 位声道数减一 | 5 位位深减一 | 36 位总采样数。
+      // 位深占第 3 个字节的最低位与第 4 个字节的高 4 位，所以总采样数是第 4 个字节的低 4 位加后 4 个字节。
       final packed = reader.slice(start + 10, start + 18);
       final rate = (packed[0] << 12) | (packed[1] << 4) | (packed[2] >> 4);
       final totalSamples =
-          ((packed[2] & 0x01) << 32) |
-          (packed[3] << 24) |
-          (packed[4] << 16) |
-          (packed[5] << 8) |
-          packed[6];
+          ((packed[3] & 0x0F) << 32) |
+          (packed[4] << 24) |
+          (packed[5] << 16) |
+          (packed[6] << 8) |
+          packed[7];
       sampleRate = rate;
       channels = ((packed[2] >> 1) & 0x07) + 1;
       if (rate > 0 && totalSamples > 0) {
@@ -1153,10 +1154,11 @@ void _parseMp4SampleDescription(
     if (entryEnd > end) {
       return;
     }
-    if (type == 'mp4a' && size >= 28) {
-      state.channels = reader.u16be(position + 16);
-      state.sampleRate = reader.u32be(position + 24) >> 16;
-      var child = position + 28;
+    if (type == 'mp4a' && size >= 36) {
+      // 条目头 8 字节之后：保留 6、数据引用 2、版本 2、修订 2、厂商 4，才是声道数与采样率。
+      state.channels = reader.u16be(position + 24);
+      state.sampleRate = reader.u32be(position + 32) >> 16;
+      var child = position + 36;
       while (child + 8 <= entryEnd) {
         final childSize = reader.u32be(child);
         final childType = String.fromCharCodes(

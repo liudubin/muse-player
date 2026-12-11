@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:muse_player/data/library/audio_metadata.dart';
 
@@ -30,9 +31,11 @@ void main() {
   for (final entry in entries) {
     final file = entry['file']! as String;
     test(file, () {
+      debugPrintSynchronously('▶ $file');
       final bytes = File('${fixtures.path}/$file').readAsBytesSync();
       if (entry['expectError'] == true) {
         expect(() => parseAudioMetadata(bytes), throwsA(isA<AudioMetadataException>()), reason: '应当报错');
+        debugPrintSynchronously('✓ $file（按预期报错）');
         return;
       }
 
@@ -78,6 +81,7 @@ void main() {
         expect(picture.bytes.sublist(0, 4), <int>[0x89, 0x50, 0x4E, 0x47]);
         expect(parseAudioMetadata(bytes, extractPicture: false).picture, isNull);
       }
+      debugPrintSynchronously('✓ $file');
     });
   }
 
