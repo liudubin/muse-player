@@ -6,10 +6,10 @@ import 'package:muse_player/audio/play_queue.dart';
 import 'package:muse_player/audio/player_controller.dart';
 import 'package:muse_player/data/db/database.dart';
 
-import 'support/fake_backend.dart';
-import 'support/fake_bridge.dart';
-import 'support/fake_folder_reader.dart';
-import 'support/tracks.dart';
+import '../support/fake_backend.dart';
+import '../support/fake_bridge.dart';
+import '../support/fake_folder_reader.dart';
+import '../support/tracks.dart';
 
 void main() {
   test('启动：建内置文件夹、恢复上次的队列，系统媒体控制转到控制器，任务被移除时立即落库', () async {

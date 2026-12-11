@@ -7,7 +7,7 @@ import 'package:muse_player/audio/media_session.dart';
 import 'package:muse_player/audio/play_queue.dart';
 import 'package:muse_player/audio/player_controller.dart';
 
-import 'support/tracks.dart';
+import '../support/tracks.dart';
 
 void main() {
   final a = local('a');
