@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show SizedBox;
 import 'package:muse_player/app/app_dependencies.dart';
 import 'package:muse_player/app/home_shell.dart';
+import 'package:muse_player/app/providers.dart';
 import 'package:muse_player/app/muse_app.dart';
 import 'package:muse_player/data/db/database.dart';
 import 'package:muse_player/domain/track.dart';
@@ -39,6 +40,15 @@ void main() {
     }
   });
 
+  /// 有界推进：页面转场 380 毫秒、淡入约 400 毫秒，1.2 秒足够；
+  /// 不用 pumpAndSettle，画面里只要有持续动画它就永远等不到头。
+  Future<void> settle(WidgetTester tester) async {
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 400));
+  }
+
   /// 界面测试跑在模拟时间里，而数据库操作内部会排定时器，
   /// 所以准备数据要放进真实异步区域，否则 await 会一直等下去。
   Future<void> pumpApp(WidgetTester tester, List<Track> tracks) async {
@@ -72,16 +82,7 @@ void main() {
     final container = ProviderScope.containerOf(
       tester.element(find.byType(HomeShell)),
     );
-    debugPrintSynchronously('STEP tracks=${container.read(tracksProvider)}');
-  }
-
-  /// 有界推进：页面转场 380 毫秒、淡入约 400 毫秒，1.2 秒足够；
-  /// 不用 pumpAndSettle，画面里只要有持续动画它就永远等不到头。
-  Future<void> settle(WidgetTester tester) async {
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-    await tester.pump(const Duration(milliseconds: 400));
-    await tester.pump(const Duration(milliseconds: 400));
+    debugPrintSynchronously('STEP tracks=${container.read<AsyncValue<List<Track>>>(tracksProvider)}');
   }
 
   /// 卸载界面并关闭依赖后再推进几帧：数据库关闭时会排一个零时长的清理任务，
