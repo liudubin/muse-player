@@ -2,7 +2,7 @@ import 'package:drift/native.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show SizedBox;
+import 'package:material_ui/material_ui.dart' show CircularProgressIndicator, SizedBox;
 import 'package:muse_player/app/app_dependencies.dart';
 import 'package:muse_player/app/home_shell.dart';
 import 'package:muse_player/app/muse_app.dart';
@@ -84,6 +84,14 @@ void main() {
     );
     debugPrintSynchronously(
       'STEP tracks=${container.read<AsyncValue<List<Track>>>(tracksProvider)}',
+    );
+    await tester.runAsync(() async {
+      final rows = (await db.allTracks()).length;
+      final folders = (await db.allFolders()).length;
+      debugPrintSynchronously('STEP rows in db=$rows folders=$folders');
+    });
+    debugPrintSynchronously(
+      'STEP visible A=${find.text('A').evaluate().length} loading=${find.byType(CircularProgressIndicator).evaluate().length}',
     );
   }
 
