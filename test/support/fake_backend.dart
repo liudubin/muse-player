@@ -96,10 +96,11 @@ class FakeBackend implements AudioBackend {
   Future<void> dispose() async {}
 
   Future<void> close() async {
-    await indexSink.close();
-    await statusSink.close();
-    await positionSink.close();
-    await playingSink.close();
-    await errorSink.close();
+    // 都不等完成通知：挂着的监听器会让 close() 永不返回。
+    unawaited(indexSink.close());
+    unawaited(statusSink.close());
+    unawaited(positionSink.close());
+    unawaited(playingSink.close());
+    unawaited(errorSink.close());
   }
 }

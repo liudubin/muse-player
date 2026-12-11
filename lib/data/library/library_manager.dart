@@ -82,7 +82,8 @@ class LibraryManager {
 
   Future<void> dispose() async {
     await _subscription?.cancel();
-    await _incoming.close();
+    // 不等完成通知：还有监听器没取消时，close() 的 Future 不会完成。
+    unawaited(_incoming.close());
   }
 
   Future<FolderRecord> ensureBuiltInFolder() async {

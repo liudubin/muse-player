@@ -111,7 +111,7 @@ class JustAudioBackend implements AudioBackend {
     for (final subscription in _subscriptions) {
       await subscription.cancel();
     }
-    await _errors.close();
+    unawaited(_errors.close());
     await _player.dispose();
   }
 }

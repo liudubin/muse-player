@@ -271,8 +271,10 @@ class PlayerController {
     for (final subscription in _subscriptions) {
       await subscription.cancel();
     }
-    await _snapshots.close();
-    await _errors.close();
+    // 关闭流但不等它的完成通知：只要还有监听器没取消（或被暂停），
+    // close() 返回的 Future 就不会完成，关闭流程会在这里挂死。
+    unawaited(_snapshots.close());
+    unawaited(_errors.close());
     await _backend.dispose();
   }
 
