@@ -50,7 +50,8 @@ class FakeServers {
       return query['t'] == token;
     }
     // 只有登录请求带密码；其它请求（比如公共信息）不用核对。
-    if (request.url.path != '/Users/AuthenticateByName' || request.body.isEmpty) {
+    if (request.url.path != '/Users/AuthenticateByName' ||
+        request.body.isEmpty) {
       return true;
     }
     final body = jsonDecode(request.body) as Map<String, Object?>;
