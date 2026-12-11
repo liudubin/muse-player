@@ -94,6 +94,12 @@ await storage.delete(key: 'subsonic.password');
 
 iOS 与 macOS 的选项类型是 `IOSOptions`（`AppleOptions` 的子类），参数名 `iOptions`；Android 是 `AndroidOptions` / `aOptions`。
 
-## 待确认
+## 已确认：Material 的 import
 
-`flutter create`（3.50.3）模板里的 import 是 `package:flutter/material.dart` 还是 `package:material_ui/material_ui.dart`：Bootstrap 生成工程后以模板为准。
+Flutter 3.47 起整个 `package:flutter/material.dart` 库标记为弃用（3.50.3 的 `flutter analyze` 会报 info，`--fatal-infos` 下直接失败）。界面文件统一写：
+
+```dart
+import 'package:material_ui/material_ui.dart';
+```
+
+`material_ui` 是 Flutter 官方发在 pub 上的包（1.13.0 起，要求 Dart ^3.13、Flutter >= 3.47），需要写进 pubspec；它的入口与原 `material.dart` 内容一致，并同时导出 `package:flutter/widgets.dart`。Cupertino 同理用 `package:cupertino_ui/cupertino_ui.dart`。`flutter_test` 的 widget 测试照常 `import 'package:flutter_test/flutter_test.dart'`。
