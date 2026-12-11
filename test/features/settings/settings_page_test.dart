@@ -71,7 +71,11 @@ void main() {
     );
 
     final openLicenses = find.text('查看开源许可');
-    await tester.scrollUntilVisible(openLicenses, 200, scrollable: find.byType(Scrollable).first);
+    await tester.scrollUntilVisible(
+      openLicenses,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(openLicenses, findsOneWidget);
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
     await expectLater(tester, meetsGuideline(textContrastGuideline));
