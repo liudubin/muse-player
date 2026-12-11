@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart'
     show
         Brightness,
         ChoiceChip,
+        Icons,
         MaterialApp,
         Size,
         SizedBox,
