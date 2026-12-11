@@ -17,15 +17,22 @@ class RadioBrowserException implements Exception {
 
 /// RadioBrowser：社区维护的公开电台目录，有一组镜像，任意一个都能用。
 class RadioBrowserApi {
-  RadioBrowserApi({http.Client? client, Uri? baseUri, this.userAgent = defaultUserAgent})
-    : _client = client ?? http.Client(),
-      _base = baseUri ?? defaultBase;
+  RadioBrowserApi({
+    http.Client? client,
+    Uri? baseUri,
+    this.userAgent = defaultUserAgent,
+  }) : _client = client ?? http.Client(),
+       _base = baseUri ?? defaultBase;
 
   /// 目录要求调用方带上可识别的标识。
-  static const defaultUserAgent = 'MusePlayer/0.2 (https://github.com/liudubin/muse-player)';
+  static const defaultUserAgent =
+      'MusePlayer/0.2 (https://github.com/liudubin/muse-player)';
 
   /// 官方给的轮询域名，会解析到各个镜像。
-  static const defaultBase = Uri(scheme: 'https', host: 'all.api.radio-browser.info');
+  static const defaultBase = Uri(
+    scheme: 'https',
+    host: 'all.api.radio-browser.info',
+  );
 
   /// 轮询域名不通时逐个试的镜像。
   static const fallbackHosts = [
@@ -39,7 +46,12 @@ class RadioBrowserApi {
   Uri _base;
 
   /// 按名字、标签或国家找电台，按热度从高到低。
-  Future<List<RadioStation>> search({String? name, String? tag, String? country, int limit = 40}) async {
+  Future<List<RadioStation>> search({
+    String? name,
+    String? tag,
+    String? country,
+    int limit = 40,
+  }) async {
     final body = await _getText('/json/stations/search', {
       'hidebroken': 'true',
       'order': 'clickcount',
@@ -58,7 +70,9 @@ class RadioBrowserApi {
     if (wanted.isEmpty) {
       return const [];
     }
-    final body = await _getText('/json/stations/byuuid', {'uuids': wanted.join(',')});
+    final body = await _getText('/json/stations/byuuid', {
+      'uuids': wanted.join(','),
+    });
     return parseRadioStations(body);
   }
 
@@ -74,12 +88,18 @@ class RadioBrowserApi {
     for (final base in attempts) {
       final uri = base.replace(path: path, queryParameters: query);
       try {
-        final response = await _client.get(uri, headers: {'User-Agent': userAgent, 'Accept': 'application/json'});
+        final response = await _client.get(
+          uri,
+          headers: {'User-Agent': userAgent, 'Accept': 'application/json'},
+        );
         if (response.statusCode == 200) {
           _base = base;
           return utf8.decode(response.bodyBytes);
         }
-        lastError = RadioBrowserException('电台目录返回了 ${response.statusCode}', statusCode: response.statusCode);
+        lastError = RadioBrowserException(
+          '电台目录返回了 ${response.statusCode}',
+          statusCode: response.statusCode,
+        );
       } on http.ClientException {
         lastError = RadioBrowserException('连不上 ${base.host}');
       } on FormatException {
@@ -89,7 +109,8 @@ class RadioBrowserApi {
     throw RadioBrowserException('电台目录暂时连不上', statusCode: lastError?.statusCode);
   }
 
-  static bool _hasText(String? value) => value != null && value.trim().isNotEmpty;
+  static bool _hasText(String? value) =>
+      value != null && value.trim().isNotEmpty;
 }
 
 /// 解析目录接口返回的数组。缺名字或地址的条目会被跳过。

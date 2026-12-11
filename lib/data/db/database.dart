@@ -204,7 +204,10 @@ class MuseDatabase extends _$MuseDatabase {
   /// 收藏的电台，按收藏先后排。
   Stream<List<RadioStationRow>> watchRadioStations() {
     final query = select(radioStations)
-      ..orderBy([(row) => OrderingTerm.asc(row.addedAt), (row) => OrderingTerm.asc(row.name)]);
+      ..orderBy([
+        (row) => OrderingTerm.asc(row.addedAt),
+        (row) => OrderingTerm.asc(row.name),
+      ]);
     return query.watch();
   }
 
@@ -214,8 +217,13 @@ class MuseDatabase extends _$MuseDatabase {
   }
 
   /// 收藏一台电台；已经收藏过就更新它的信息。
-  Future<void> saveRadioStation(RadioStation station, {required DateTime addedAt}) {
-    return into(radioStations).insertOnConflictUpdate(radioStationRow(station, addedAt: addedAt));
+  Future<void> saveRadioStation(
+    RadioStation station, {
+    required DateTime addedAt,
+  }) {
+    return into(
+      radioStations,
+    ).insertOnConflictUpdate(radioStationRow(station, addedAt: addedAt));
   }
 
   Future<int> removeRadioStation(String uuid) {
@@ -323,12 +331,19 @@ extension RadioStationRowMapper on RadioStationRow {
   }
 
   static List<String> splitTags(String joined) {
-    return joined.split(',').map((tag) => tag.trim()).where((tag) => tag.isNotEmpty).toList();
+    return joined
+        .split(',')
+        .map((tag) => tag.trim())
+        .where((tag) => tag.isNotEmpty)
+        .toList();
   }
 }
 
 /// 把一台电台写成数据库行。
-RadioStationsCompanion radioStationRow(RadioStation station, {required DateTime addedAt}) {
+RadioStationsCompanion radioStationRow(
+  RadioStation station, {
+  required DateTime addedAt,
+}) {
   return RadioStationsCompanion.insert(
     uuid: station.uuid,
     name: station.name,

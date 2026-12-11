@@ -48,12 +48,23 @@ void main() {
     });
 
     test('可播地址缺失时退回原地址；码率为 0 或写成字符串都处理得了', () {
-      final fallback = RadioStation.fromRadioBrowser(stationJson(resolved: ''))!;
+      final fallback = RadioStation.fromRadioBrowser(
+        stationJson(resolved: ''),
+      )!;
       expect(fallback.streamUrl.toString(), 'https://example.com/stream');
 
-      expect(RadioStation.fromRadioBrowser(stationJson(bitcode: 0))!.bitrate, isNull);
-      expect(RadioStation.fromRadioBrowser(stationJson(bitcode: '96'))!.bitrate, 96);
-      expect(RadioStation.fromRadioBrowser(stationJson(bitcode: 'n/a'))!.bitrate, isNull);
+      expect(
+        RadioStation.fromRadioBrowser(stationJson(bitcode: 0))!.bitrate,
+        isNull,
+      );
+      expect(
+        RadioStation.fromRadioBrowser(stationJson(bitcode: '96'))!.bitrate,
+        96,
+      );
+      expect(
+        RadioStation.fromRadioBrowser(stationJson(bitcode: 'n/a'))!.bitrate,
+        isNull,
+      );
     });
 
     test('缺名字、地址或标识的记录返回空', () {
@@ -68,15 +79,22 @@ void main() {
     });
 
     test('没有标签时副标题写国家，再没有就写「电台」', () {
-      final withCountry = RadioStation.fromRadioBrowser(stationJson(tags: ','))!;
+      final withCountry = RadioStation.fromRadioBrowser(
+        stationJson(tags: ','),
+      )!;
       expect(withCountry.subtitle, 'The Netherlands');
-      final bare = RadioStation.fromRadioBrowser(stationJson(tags: '')..['country'] = '')!;
+      final bare = RadioStation.fromRadioBrowser(
+        stationJson(tags: '')..['country'] = '',
+      )!;
       expect(bare.subtitle, '电台');
     });
 
     test('转成曲目：来源是电台，标识是目录里的 uuid，没有时长，地址是流', () {
       final track = RadioStation.fromRadioBrowser(stationJson())!.toTrack();
-      expect(track.id, const TrackId(kind: SourceKind.radio, value: 'e1b7-Station'));
+      expect(
+        track.id,
+        const TrackId(kind: SourceKind.radio, value: 'e1b7-Station'),
+      );
       expect(track.id.key, 'radio:e1b7-Station');
       expect(track.title, 'Night Waves Radio');
       expect(track.artist, 'jazz · chill · night');
@@ -85,27 +103,46 @@ void main() {
     });
 
     test('手动添加的电台用流地址的摘要当标识，忽略大小写与片段', () {
-      final a = RadioStation.idForUrl(Uri.parse('HTTPS://Example.com/stream#t=1'));
+      final a = RadioStation.idForUrl(
+        Uri.parse('HTTPS://Example.com/stream#t=1'),
+      );
       final b = RadioStation.idForUrl(Uri.parse('https://example.com/stream'));
       expect(a, b);
       expect(a, hasLength(40));
-      expect(RadioStation.idForUrl(Uri.parse('https://example.com/other')), isNot(a));
+      expect(
+        RadioStation.idForUrl(Uri.parse('https://example.com/other')),
+        isNot(a),
+      );
     });
   });
 
   group('目录接口', () {
     test('解析数组：跳过不完整的条目，顶层不是数组或不是 JSON 时报错', () {
-      final body = jsonEncode([stationJson(), stationJson(uuid: 'x', name: ''), 'junk']);
+      final body = jsonEncode([
+        stationJson(),
+        stationJson(uuid: 'x', name: ''),
+        'junk',
+      ]);
       expect(parseRadioStations(body), hasLength(1));
-      expect(() => parseRadioStations('{"stations":[]}'), throwsA(isA<RadioBrowserException>()));
-      expect(() => parseRadioStations('<html>'), throwsA(isA<RadioBrowserException>()));
+      expect(
+        () => parseRadioStations('{"stations":[]}'),
+        throwsA(isA<RadioBrowserException>()),
+      );
+      expect(
+        () => parseRadioStations('<html>'),
+        throwsA(isA<RadioBrowserException>()),
+      );
     });
 
     test('搜索带上目录要求的参数，并带上可识别的 User-Agent', () async {
       late http.Request captured;
       final client = MockClient((request) async {
         captured = request;
-        return http.Response(jsonEncode([stationJson()]), 200, headers: {'content-type': 'application/json; charset=utf-8'});
+        return http.Response(
+          jsonEncode([stationJson()]),
+          200,
+          headers: {'content-type': 'application/json; charset=utf-8'},
+        );
       });
       final api = RadioBrowserApi(client: client);
       addTearDown(api.close);
@@ -130,7 +167,12 @@ void main() {
       var calls = 0;
       final client = MockClient((request) async {
         calls += 1;
-        return http.Response(jsonEncode([stationJson(uuid: request.url.queryParameters['uuids']!)]), 200);
+        return http.Response(
+          jsonEncode([
+            stationJson(uuid: request.url.queryParameters['uuids']!),
+          ]),
+          200,
+        );
       });
       final api = RadioBrowserApi(client: client);
       addTearDown(api.close);

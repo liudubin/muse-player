@@ -23,7 +23,11 @@ void main() {
     clickCount: 42,
     voteCount: 310,
   );
-  final news = RadioStation(uuid: 'uuid-news', name: '晨间新闻台', streamUrl: Uri.parse('https://news.example.com/live'));
+  final news = RadioStation(
+    uuid: 'uuid-news',
+    name: '晨间新闻台',
+    streamUrl: Uri.parse('https://news.example.com/live'),
+  );
 
   late MuseDatabase db;
 
@@ -32,9 +36,14 @@ void main() {
 
   test('收藏、监听、更新与移除', () async {
     final seen = <int>[];
-    final subscription = db.watchRadioStations().listen((rows) => seen.add(rows.length));
+    final subscription = db.watchRadioStations().listen(
+      (rows) => seen.add(rows.length),
+    );
     await db.saveRadioStation(jazz, addedAt: addedAt);
-    await db.saveRadioStation(news, addedAt: addedAt.add(const Duration(minutes: 1)));
+    await db.saveRadioStation(
+      news,
+      addedAt: addedAt.add(const Duration(minutes: 1)),
+    );
     await Future<void>.delayed(Duration.zero);
 
     final rows = await db.watchRadioStations().first;
@@ -48,7 +57,13 @@ void main() {
 
     // 再收藏同一台电台只更新信息，不会多出一条。
     await db.saveRadioStation(
-      RadioStation(uuid: 'uuid-news', name: '晨间新闻台', streamUrl: news.streamUrl, tags: const ['新闻'], bitrate: 64),
+      RadioStation(
+        uuid: 'uuid-news',
+        name: '晨间新闻台',
+        streamUrl: news.streamUrl,
+        tags: const ['新闻'],
+        bitrate: 64,
+      ),
       addedAt: addedAt,
     );
     final updated = (await db.radioStationByUuid('uuid-news'))!;
@@ -81,15 +96,28 @@ void main() {
     var old = MuseDatabase(NativeDatabase(file));
     final folderId = await old
         .into(old.folders)
-        .insert(FoldersCompanion.insert(bookmark: '', displayName: 'Imported', addedAt: addedAt));
-    await old.into(old.tracks).insert(
-      trackRow(
-        const Track(id: TrackId(kind: SourceKind.local, value: '1/a.mp3'), title: '旧歌'),
-        folderId: folderId,
-        addedAt: addedAt,
-      ),
+        .insert(
+          FoldersCompanion.insert(
+            bookmark: '',
+            displayName: 'Imported',
+            addedAt: addedAt,
+          ),
+        );
+    await old
+        .into(old.tracks)
+        .insert(
+          trackRow(
+            const Track(
+              id: TrackId(kind: SourceKind.local, value: '1/a.mp3'),
+              title: '旧歌',
+            ),
+            folderId: folderId,
+            addedAt: addedAt,
+          ),
+        );
+    await old.customStatement(
+      'DROP TABLE "${old.radioStations.actualTableName}"',
     );
-    await old.customStatement('DROP TABLE "${old.radioStations.actualTableName}"');
     await old.customStatement('PRAGMA user_version = 1');
     await old.close();
 

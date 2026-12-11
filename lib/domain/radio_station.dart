@@ -81,7 +81,11 @@ class RadioStation {
       streamUrl: stream,
       homepage: _uri(json['homepage']),
       favicon: _uri(json['favicon']),
-      tags: (_text(json['tags']) ?? '').split(',').map((tag) => tag.trim()).where((tag) => tag.isNotEmpty).toList(),
+      tags: (_text(json['tags']) ?? '')
+          .split(',')
+          .map((tag) => tag.trim())
+          .where((tag) => tag.isNotEmpty)
+          .toList(),
       country: _text(json['country']),
       countryCode: _text(json['countrycode']),
       codec: _text(json['codec']),
