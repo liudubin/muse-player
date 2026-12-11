@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:muse_player/app/demo.dart';
 import 'package:muse_player/audio/audio_backend.dart';
 import 'package:muse_player/audio/silent_backend.dart';
+import 'package:muse_player/data/db/database.dart';
 import 'package:muse_player/domain/track.dart';
 
 import '../support/fake_bridge.dart';
