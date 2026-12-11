@@ -16,6 +16,7 @@ import 'package:material_ui/material_ui.dart'
         Size,
         SizedBox,
         TextButton,
+        Text,
         TextFormField;
 import 'package:muse_player/app/app_dependencies.dart';
 import 'package:muse_player/app/demo.dart';
