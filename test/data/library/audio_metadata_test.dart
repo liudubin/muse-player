@@ -14,18 +14,34 @@ void main() {
   if (!expected.existsSync()) {
     fail('缺少测试素材：先运行 python3 tool/make_fixtures.py');
   }
-  final document = jsonDecode(expected.readAsStringSync()) as Map<String, Object?>;
+  final document =
+      jsonDecode(expected.readAsStringSync()) as Map<String, Object?>;
   final entries = [
-    for (final raw in document['fixtures']! as List<Object?>) raw! as Map<String, Object?>,
+    for (final raw in document['fixtures']! as List<Object?>)
+      raw! as Map<String, Object?>,
   ];
 
   test('素材清单非空且包含各类容器', () {
     expect(entries, isNotEmpty);
     final containers = [
-      for (final entry in entries) (entry['properties']! as Map<String, Object?>)['container'],
+      for (final entry in entries)
+        (entry['properties']! as Map<String, Object?>)['container'],
     ];
-    expect(containers, containsAll(<Object?>['id3v2.2', 'id3v2.3', 'id3v2.4', 'flac', 'mp4', 'mp3']));
-    expect(entries.where((entry) => entry['expectError'] == true).length, greaterThanOrEqualTo(3));
+    expect(
+      containers,
+      containsAll(<Object?>[
+        'id3v2.2',
+        'id3v2.3',
+        'id3v2.4',
+        'flac',
+        'mp4',
+        'mp3',
+      ]),
+    );
+    expect(
+      entries.where((entry) => entry['expectError'] == true).length,
+      greaterThanOrEqualTo(3),
+    );
   });
 
   for (final entry in entries) {
@@ -35,7 +51,11 @@ void main() {
       debugPrintSynchronously('▶ $file');
       final bytes = File('${fixtures.path}/$file').readAsBytesSync();
       if (entry['expectError'] == true) {
-        expect(() => parseAudioMetadata(bytes), throwsA(isA<AudioMetadataException>()), reason: '应当报错');
+        expect(
+          () => parseAudioMetadata(bytes),
+          throwsA(isA<AudioMetadataException>()),
+          reason: '应当报错',
+        );
         debugPrintSynchronously('✓ $file（按预期报错）');
         return;
       }
@@ -80,14 +100,23 @@ void main() {
         expect(picture.size?.width, expectedPicture['width']);
         expect(picture.size?.height, expectedPicture['height']);
         expect(picture.bytes.sublist(0, 4), <int>[0x89, 0x50, 0x4E, 0x47]);
-        expect(parseAudioMetadata(bytes, extractPicture: false).picture, isNull);
+        expect(
+          parseAudioMetadata(bytes, extractPicture: false).picture,
+          isNull,
+        );
       }
       debugPrintSynchronously('✓ $file');
     });
   }
 
   test('空输入直接报错', () {
-    expect(() => parseAudioMetadata(Uint8List(0)), throwsA(isA<AudioMetadataException>()));
-    expect(() => parseAudioMetadata(Uint8List(3)), throwsA(isA<AudioMetadataException>()));
+    expect(
+      () => parseAudioMetadata(Uint8List(0)),
+      throwsA(isA<AudioMetadataException>()),
+    );
+    expect(
+      () => parseAudioMetadata(Uint8List(3)),
+      throwsA(isA<AudioMetadataException>()),
+    );
   });
 }
