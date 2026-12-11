@@ -26,6 +26,8 @@
 
 三条工作流（`bootstrap.yml`、`checks.yml`、`ios.yml`）与 `tool/` 下三个辅助脚本已写好并通过本地校验（YAML 结构、needs 引用、shell 语法、脚本行为），只差推送到仓库。
 
+已就绪的 M1 前置：`docs/notes/audio-api.md`（audio_service 0.18.19 与 just_audio 0.10.6 的确切签名与弃用项）。Checks 的格式步骤改为「CI 自动格式化并回推」，因为开发机没有 Dart SDK。
+
 ## 当前阻塞
 
 `.github/workflows/*.yml` 的写入需要带 `workflow` 权限的凭据：当前 GitHub 集成凭据可写普通文件，但推送工作流文件时 GitHub 返回 `insufficient scopes`。解决：带 `workflow` 权限的 PAT，或给当前 GitHub 连接补上 workflow 权限。
@@ -43,5 +45,7 @@
 
 - 本机没有 Dart 与 Xcode：一切验证看 CI 日志。
 - 本机 Python 只能启动 Python 子进程：本地校验只用纯 Python（PyYAML、bashlex 装在 `/tmp/muse-pylibs`，丢了就重装到同一目录）。
+- 本机做不了 Dart 语法检查（试过 tree-sitter 的 wasm 版、DartPad 远程分析、npm 上的纯 JS 解析器，均不可用）：Dart 代码小步推送，格式差异由 Checks 自动修复回推，类型与 API 问题以 `flutter analyze --fatal-infos` 的日志为准。
+- 写音频相关代码前先读 `docs/notes/audio-api.md`。
 - 仓库写入：普通文件经 GitHub MCP；工作流文件经带 workflow 权限的凭据走本机 git 推送。
 - 架构与规则见 `docs/architecture.md`；CI 环境事实见 `docs/ci-environment.md`。
