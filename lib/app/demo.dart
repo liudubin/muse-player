@@ -5,7 +5,6 @@ import 'package:drift/native.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:go_router/go_router.dart';
 
-import '../audio/play_queue.dart';
 import '../audio/silent_backend.dart';
 import '../data/db/database.dart';
 import '../data/library/library_scanner.dart' show joinPath;
@@ -118,7 +117,7 @@ Future<AppDependencies> bootstrapDemo({
   final folder = await deps.library.ensureBuiltInFolder();
   await db.upsertTracks([
     for (final track in DemoCatalog.tracks(coverPaths))
-      trackRow(track, folderId: folder.id, addedAt: const DateTime(2026, 1, 1)),
+      trackRow(track, folderId: folder.id, addedAt: DateTime(2026, 1, 1)),
   ]);
   return deps;
 }
@@ -151,7 +150,7 @@ Future<void> runDemoPlan(
   await Future<void>.delayed(const Duration(milliseconds: 1200));
   if (plan.screen == 'queue') {
     final context = router.routerDelegate.navigatorKey.currentContext;
-    if (context != null) {
+    if (context != null && context.mounted) {
       await showQueuePage(context, deps.player, deps.player.snapshot);
     }
   }

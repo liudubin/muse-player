@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'audio_backend.dart';
+import 'play_queue.dart';
 
 /// 不出声的引擎：给截图与预览用。它只会让进度条按秒往前走。
 class SilentBackend implements AudioBackend {
@@ -10,19 +11,16 @@ class SilentBackend implements AudioBackend {
   final _status = StreamController<PlayerStatus>.broadcast(sync: true);
   final _errors = StreamController<Object>.broadcast();
   Timer? _ticker;
-  var _current = 0;
   var _at = Duration.zero;
 
   @override
   Future<void> setQueue(List<Playable> items) async {
-    _current = 0;
     _at = Duration.zero;
     _index.add(items.isEmpty ? null : 0);
   }
 
   @override
   Future<void> playIndex(int index, {Duration? startPosition}) async {
-    _current = index;
     _at = startPosition ?? Duration.zero;
     _index.add(index);
     _position.add(_at);
@@ -62,6 +60,9 @@ class SilentBackend implements AudioBackend {
 
   @override
   Stream<int?> get currentIndex => _index.stream;
+
+  @override
+  Stream<Duration> get position => _position.stream;
 
   @override
   Stream<Duration?> get duration => const Stream.empty();
