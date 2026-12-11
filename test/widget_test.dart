@@ -72,20 +72,29 @@ void main() {
     mark('pumpApp pumped');
   }
 
-  /// 卸载界面并关闭依赖后再推进几帧：数据库关闭时会排一个零时长的清理任务，
-  /// 留到测试框架检查时就成了「挂起的定时器」。必须在测试体内做完，不能放进 tearDown。
+  /// 卸载界面后在模拟时间里关闭依赖：这些对象是在模拟时间里被界面订阅的，
+  /// 关闭时的回调也排在模拟时间的队列上。启动关闭后不停推进帧，直到它自己完成；
+  /// 放进真实异步区域去 await 反而会让两种时间互相等待。
   Future<void> closeApp(WidgetTester tester) async {
     mark('closeApp begin');
     await tester.pumpWidget(const SizedBox());
     await tester.pump();
     mark('closeApp unmounted');
-    await tester.runAsync(() async {
-      await deps.dispose();
-      mark('closeApp deps disposed');
-      await backend.close();
-      await db.close();
-      mark('closeApp database closed');
+    Object? failure;
+    var done = false;
+    deps.dispose().then((_) {
+      done = true;
+    }, onError: (Object error) {
+      failure = error;
+      done = true;
     });
+    for (var frame = 0; !done && frame < 200; frame++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    backend.close();
+    mark('closeApp dispose done=$done failure=$failure');
+    expect(done, isTrue, reason: '关闭依赖在 200 帧内没有完成');
+    expect(failure, isNull);
     closed = true;
     await tester.pump();
     await tester.pump(const Duration(seconds: 5));
