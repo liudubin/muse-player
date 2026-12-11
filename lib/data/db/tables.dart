@@ -120,3 +120,30 @@ class RadioStations extends Table {
   @override
   Set<Column> get primaryKey => {uuid};
 }
+
+/// 一台自托管服务器。密码不在这里，存在系统钥匙串里，按 [id] 索引。
+@DataClassName('ServerRow')
+class Servers extends Table {
+  TextColumn get id => text()();
+
+  /// subsonic 或 jellyfin。
+  TextColumn get kind => textEnum<SourceKind>()();
+
+  /// 显示用的名字：用户起的，或者服务器的名字。
+  TextColumn get name => text()();
+  TextColumn get address => text()();
+  TextColumn get username => text()();
+
+  /// 这台设备在这台服务器上的稳定标识，服务器用它区分设备。
+  TextColumn get deviceId => text()();
+
+  /// Jellyfin 登录后拿到的用户与服务器标识；Subsonic 没有这两项。
+  TextColumn get userId => text().nullable()();
+  TextColumn get serverId => text().nullable()();
+  TextColumn get serverVersion => text().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get lastUsedAt => dateTime().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}

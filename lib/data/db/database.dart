@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 
 import '../../domain/radio_station.dart';
+import '../../domain/server.dart';
 import '../../domain/track.dart';
 import 'tables.dart';
 
@@ -19,6 +20,7 @@ part 'database.g.dart';
     PlayHistory,
     QueueSnapshots,
     RadioStations,
+    Servers,
   ],
 )
 class MuseDatabase extends _$MuseDatabase {
@@ -27,7 +29,7 @@ class MuseDatabase extends _$MuseDatabase {
   factory MuseDatabase.open() => MuseDatabase(driftDatabase(name: 'muse'));
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -36,6 +38,10 @@ class MuseDatabase extends _$MuseDatabase {
       // 第 2 版加入收藏的电台。之前的表原样保留，不丢数据。
       if (from < 2) {
         await m.createTable(radioStations);
+      }
+      // 第 3 版加入自托管服务器。
+      if (from < 3) {
+        await m.createTable(servers);
       }
     },
   );
@@ -232,6 +238,28 @@ class MuseDatabase extends _$MuseDatabase {
     return query.go();
   }
 
+  /// 已添加的服务器，按添加先后排。
+  Stream<List<ServerRow>> watchServers() {
+    final query = select(servers)
+      ..orderBy([(row) => OrderingTerm.asc(row.createdAt), (row) => OrderingTerm.asc(row.name)]);
+    return query.watch();
+  }
+
+  Future<ServerRow?> serverById(String id) {
+    final query = select(servers)..where((row) => row.id.equals(id));
+    return query.getSingleOrNull();
+  }
+
+  /// 插入或按主键更新。
+  Future<void> upsertServer(ServerConfig config) {
+    return into(servers).insertOnConflictUpdate(serverRow(config));
+  }
+
+  Future<int> removeServer(String id) {
+    final query = delete(servers)..where((row) => row.id.equals(id));
+    return query.go();
+  }
+
   Future<void> setFolderScanned(int folderId, DateTime at) async {
     final query = update(folders)..where((row) => row.id.equals(folderId));
     await query.write(FoldersCompanion(lastScanAt: Value(at)));
@@ -359,5 +387,38 @@ RadioStationsCompanion radioStationRow(
     clickCount: Value(station.clickCount),
     voteCount: Value(station.voteCount),
     addedAt: addedAt,
+  );
+}
+
+extension ServerRowMapper on ServerRow {
+  ServerConfig toDomain() => ServerConfig(
+    id: id,
+    kind: kind,
+    name: name,
+    address: Uri.parse(address),
+    username: username,
+    deviceId: deviceId,
+    userId: userId,
+    serverId: serverId,
+    serverVersion: serverVersion,
+    createdAt: createdAt,
+    lastUsedAt: lastUsedAt,
+  );
+}
+
+/// 把一台服务器写成数据库行。密码不在这里。
+ServersCompanion serverRow(ServerConfig config) {
+  return ServersCompanion.insert(
+    id: config.id,
+    kind: config.kind,
+    name: config.name,
+    address: config.address.toString(),
+    username: config.username,
+    deviceId: config.deviceId,
+    userId: Value(config.userId),
+    serverId: Value(config.serverId),
+    serverVersion: Value(config.serverVersion),
+    createdAt: config.createdAt,
+    lastUsedAt: Value(config.lastUsedAt),
   );
 }
