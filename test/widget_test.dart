@@ -27,6 +27,14 @@ void main() {
 
   /// 依赖是否已经在测试体内关闭；tearDown 只兜底。
   bool closed = false;
+
+  tearDown(() async {
+    if (!closed) {
+      await deps.dispose();
+      await backend.close();
+      await db.close();
+    }
+  });
   /// 界面测试跑在模拟时间里，而数据库操作内部会排定时器，
   /// 所以准备数据要放进真实异步区域，否则 await 会一直等下去。
   Future<void> pumpApp(WidgetTester tester, List<Track> tracks) async {
