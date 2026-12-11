@@ -144,6 +144,8 @@ void main() {
     await manager.scan(picked);
     expect(await db.tracksInFolder(picked.id), hasLength(1));
 
+    // 两个书签都是 bm：重新解析后，剩下的那个文件夹指向 /music。
+    bridge.resolved['bm'] = '/music';
     await manager.removeFolder(picked.id);
 
     expect(await db.tracksInFolder(picked.id), isEmpty);

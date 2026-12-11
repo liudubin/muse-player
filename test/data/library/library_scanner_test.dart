@@ -127,7 +127,7 @@ void main() {
 
     reader.files['/music/a.mp3'] = fixture('id3v24_footer.mp3');
     reader.modified['/music/a.mp3'] = t0.add(const Duration(minutes: 5));
-    reader.files.remove('c.m4a');
+    reader.files.remove('/music/c.m4a');
     final third = await scan(t1);
     expect(third.addedOrUpdated, 1);
     expect(third.removed, 1);
