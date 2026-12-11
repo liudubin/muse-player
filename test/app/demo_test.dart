@@ -93,7 +93,10 @@ void main() {
     final directory = Directory.systemTemp.createTempSync('muse-demo-');
     addTearDown(() => directory.deleteSync(recursive: true));
 
-    final deps = await bootstrapDemo(documentsDirectory: directory.path, bridge: FakeBridge());
+    final deps = await bootstrapDemo(
+      documentsDirectory: directory.path,
+      bridge: FakeBridge(),
+    );
 
     final rows = await deps.db.allTracks();
     expect(rows, hasLength(7));
