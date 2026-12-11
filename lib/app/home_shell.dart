@@ -57,7 +57,8 @@ class _MiniPlayerHost extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final snapshot = ref.watch(playerSnapshotProvider).value ?? PlayerSnapshot.empty;
+    final snapshot =
+        ref.watch(playerSnapshotProvider).value ?? PlayerSnapshot.empty;
     return MiniPlayer(
       controller: ref.read(depsProvider).player,
       snapshot: snapshot,
@@ -72,8 +73,12 @@ class NowPlayingHost extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final snapshot = ref.watch(playerSnapshotProvider).value ?? PlayerSnapshot.empty;
-    return NowPlayingPage(controller: ref.read(depsProvider).player, snapshot: snapshot);
+    final snapshot =
+        ref.watch(playerSnapshotProvider).value ?? PlayerSnapshot.empty;
+    return NowPlayingPage(
+      controller: ref.read(depsProvider).player,
+      snapshot: snapshot,
+    );
   }
 }
 
@@ -92,7 +97,11 @@ class PlaceholderPage extends StatelessWidget {
       body: Center(
         child: Padding(
           padding: const EdgeInsets.all(32),
-          child: Text(body, textAlign: TextAlign.center, style: textTheme.bodyLarge?.copyWith(height: 1.7)),
+          child: Text(
+            body,
+            textAlign: TextAlign.center,
+            style: textTheme.bodyLarge?.copyWith(height: 1.7),
+          ),
         ),
       ),
     );
@@ -105,17 +114,28 @@ GoRouter buildRouter() {
     initialLocation: '/',
     routes: [
       ShellRoute(
-        builder: (context, state, child) => HomeShell(navigationShell: child as StatefulNavigationShell),
+        builder: (context, state, child) =>
+            HomeShell(navigationShell: child as StatefulNavigationShell),
         routes: [
           StatefulShellRoute.indexedStack(
             builder: (context, state, navigationShell) => navigationShell,
             branches: [
-              StatefulShellBranch(routes: [GoRoute(path: '/', builder: (context, state) => const LibraryPage())]),
+              StatefulShellBranch(
+                routes: [
+                  GoRoute(
+                    path: '/',
+                    builder: (context, state) => const LibraryPage(),
+                  ),
+                ],
+              ),
               StatefulShellBranch(
                 routes: [
                   GoRoute(
                     path: '/playlists',
-                    builder: (context, state) => const PlaceholderPage(title: '歌单', body: '歌单还没做好。目前可以把歌加入播放队列，队列会在下次启动时恢复。'),
+                    builder: (context, state) => const PlaceholderPage(
+                      title: '歌单',
+                      body: '歌单还没做好。目前可以把歌加入播放队列，队列会在下次启动时恢复。',
+                    ),
                   ),
                 ],
               ),
@@ -123,7 +143,10 @@ GoRouter buildRouter() {
                 routes: [
                   GoRoute(
                     path: '/settings',
-                    builder: (context, state) => const PlaceholderPage(title: '设置', body: '设置还没做好。文件夹管理在「资料库」页的右上角。'),
+                    builder: (context, state) => const PlaceholderPage(
+                      title: '设置',
+                      body: '设置还没做好。文件夹管理在「资料库」页的右上角。',
+                    ),
                   ),
                 ],
               ),
@@ -131,7 +154,10 @@ GoRouter buildRouter() {
           ),
         ],
       ),
-      GoRoute(path: '/now-playing', pageBuilder: (context, state) => nowPlayingPage(context, state)),
+      GoRoute(
+        path: '/now-playing',
+        pageBuilder: (context, state) => nowPlayingPage(context, state),
+      ),
     ],
   );
 }
@@ -145,11 +171,20 @@ Page<void> nowPlayingPage(BuildContext context, GoRouterState state) {
     transitionDuration: reduceMotion ? Duration.zero : duration,
     reverseTransitionDuration: reduceMotion ? Duration.zero : duration,
     transitionsBuilder: (context, animation, secondaryAnimation, child) {
-      final curved = CurvedAnimation(parent: animation, curve: const Cubic(0.2, 0.8, 0.2, 1));
+      final curved = CurvedAnimation(
+        parent: animation,
+        curve: const Cubic(0.2, 0.8, 0.2, 1),
+      );
       return FadeTransition(
-        opacity: CurvedAnimation(parent: animation, curve: const Interval(0, 0.6)),
+        opacity: CurvedAnimation(
+          parent: animation,
+          curve: const Interval(0, 0.6),
+        ),
         child: SlideTransition(
-          position: Tween<Offset>(begin: const Offset(0, 0.08), end: Offset.zero).animate(curved),
+          position: Tween<Offset>(
+            begin: const Offset(0, 0.08),
+            end: Offset.zero,
+          ).animate(curved),
           child: child,
         ),
       );

@@ -56,9 +56,15 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
               }
             },
             itemBuilder: (context) => const [
-              PopupMenuItem(value: _LibraryMenu.addFolder, child: Text('添加文件夹')),
+              PopupMenuItem(
+                value: _LibraryMenu.addFolder,
+                child: Text('添加文件夹'),
+              ),
               PopupMenuItem(value: _LibraryMenu.scan, child: Text('重新扫描曲库')),
-              PopupMenuItem(value: _LibraryMenu.manageFolders, child: Text('管理文件夹')),
+              PopupMenuItem(
+                value: _LibraryMenu.manageFolders,
+                child: Text('管理文件夹'),
+              ),
             ],
           ),
         ],
@@ -80,17 +86,21 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
                   return _EmptyLibrary(
                     busy: action.busy,
                     onAddFolder: _addFolder,
-                    onScan: () => ref.read(libraryActionProvider.notifier).scanAll(),
+                    onScan: () =>
+                        ref.read(libraryActionProvider.notifier).scanAll(),
                   );
                 }
                 return ListView.separated(
                   itemCount: tracks.length,
-                  separatorBuilder: (context, index) => const Divider(height: 1, indent: 76),
+                  separatorBuilder: (context, index) =>
+                      const Divider(height: 1, indent: 76),
                   itemBuilder: (context, index) => _TrackTile(
                     track: tracks[index],
                     onPlay: () => _play(tracks, index),
-                    onPlayNext: () => ref.read(depsProvider).player.playNext(tracks[index]),
-                    onAddToQueue: () => ref.read(depsProvider).player.addToQueue(tracks[index]),
+                    onPlayNext: () =>
+                        ref.read(depsProvider).player.playNext(tracks[index]),
+                    onAddToQueue: () =>
+                        ref.read(depsProvider).player.addToQueue(tracks[index]),
                   ),
                 );
               },
@@ -123,7 +133,12 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
 }
 
 class _TrackTile extends StatelessWidget {
-  const _TrackTile({required this.track, required this.onPlay, required this.onPlayNext, required this.onAddToQueue});
+  const _TrackTile({
+    required this.track,
+    required this.onPlay,
+    required this.onPlayNext,
+    required this.onAddToQueue,
+  });
 
   final Track track;
   final VoidCallback onPlay;
@@ -132,17 +147,30 @@ class _TrackTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final secondary = Theme.of(context).brightness == Brightness.dark ? const Color(0xFFA89F91) : const Color(0xFF6B6257);
-    final subtitle = [track.displayArtist, if (track.album != null) track.album!].join(' · ');
+    final secondary = Theme.of(context).brightness == Brightness.dark
+        ? const Color(0xFFA89F91)
+        : const Color(0xFF6B6257);
+    final subtitle = [
+      track.displayArtist,
+      if (track.album != null) track.album!,
+    ].join(' · ');
     return ListTile(
       contentPadding: const EdgeInsets.only(left: 16, right: 4),
       leading: CoverArt(track: track, size: 44, borderRadius: 6),
-      title: Text(track.displayTitle, maxLines: 1, overflow: TextOverflow.ellipsis),
+      title: Text(
+        track.displayTitle,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
       subtitle: Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (track.duration != null) Text(_format(track.duration!), style: TextStyle(fontSize: 12, color: secondary)),
+          if (track.duration != null)
+            Text(
+              _format(track.duration!),
+              style: TextStyle(fontSize: 12, color: secondary),
+            ),
           PopupMenuButton<String>(
             tooltip: '更多操作',
             icon: const Icon(Icons.more_horiz),
@@ -171,7 +199,11 @@ String _format(Duration duration) {
 }
 
 class _EmptyLibrary extends StatelessWidget {
-  const _EmptyLibrary({required this.busy, required this.onAddFolder, required this.onScan});
+  const _EmptyLibrary({
+    required this.busy,
+    required this.onAddFolder,
+    required this.onScan,
+  });
 
   final bool busy;
   final VoidCallback onAddFolder;
@@ -187,7 +219,12 @@ class _EmptyLibrary extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('还没有歌曲', style: textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w600)),
+            Text(
+              '还没有歌曲',
+              style: textTheme.headlineSmall?.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
+            ),
             const SizedBox(height: 12),
             Text(
               '三种方式把歌放进 Muse：\n'
@@ -202,7 +239,10 @@ class _EmptyLibrary extends StatelessWidget {
               icon: const Icon(Icons.create_new_folder_outlined),
               label: const Text('添加文件夹'),
             ),
-            TextButton(onPressed: busy ? null : onScan, child: const Text('我已经放好歌了，重新扫描')),
+            TextButton(
+              onPressed: busy ? null : onScan,
+              child: const Text('我已经放好歌了，重新扫描'),
+            ),
           ],
         ),
       ),
@@ -228,14 +268,23 @@ class _FolderSheet extends ConsumerWidget {
           children: [
             Row(
               children: [
-                Expanded(child: Text('文件夹', style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600))),
+                Expanded(
+                  child: Text(
+                    '文件夹',
+                    style: textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
                 TextButton.icon(
                   onPressed: action.busy
                       ? null
                       : () async {
                           final picked = await FilePicker.pickDirectory();
                           if (picked != null && ref.context.mounted) {
-                            ref.read(libraryActionProvider.notifier).addFolder(picked.toFilePath());
+                            ref
+                                .read(libraryActionProvider.notifier)
+                                .addFolder(picked.toFilePath());
                           }
                         },
                   icon: const Icon(Icons.add),
@@ -245,7 +294,10 @@ class _FolderSheet extends ConsumerWidget {
             ),
             const SizedBox(height: 4),
             folders.when(
-              loading: () => const Padding(padding: EdgeInsets.all(16), child: CircularProgressIndicator()),
+              loading: () => const Padding(
+                padding: EdgeInsets.all(16),
+                child: CircularProgressIndicator(),
+              ),
               error: (error, stackTrace) => Text('读取失败：$error'),
               data: (folders) => Column(
                 mainAxisSize: MainAxisSize.min,
@@ -253,19 +305,29 @@ class _FolderSheet extends ConsumerWidget {
                   for (final folder in folders)
                     ListTile(
                       contentPadding: EdgeInsets.zero,
-                      leading: Icon(folder.rootPath == null ? Icons.folder_off_outlined : Icons.folder_outlined),
+                      leading: Icon(
+                        folder.rootPath == null
+                            ? Icons.folder_off_outlined
+                            : Icons.folder_outlined,
+                      ),
                       title: Text(folder.displayName),
                       subtitle: Text(
                         folder.isBuiltIn
                             ? '「用 Muse 打开」和手动放进来的歌都在这里'
-                            : (folder.rootPath == null ? '访问不了这个文件夹了，请移除后重新添加' : '上次整理：${_when(folder.lastScanAt)}'),
+                            : (folder.rootPath == null
+                                  ? '访问不了这个文件夹了，请移除后重新添加'
+                                  : '上次整理：${_when(folder.lastScanAt)}'),
                       ),
                       trailing: folder.isBuiltIn
                           ? null
                           : IconButton(
                               icon: const Icon(Icons.delete_outline),
                               tooltip: '移除文件夹「${folder.displayName}」',
-                              onPressed: action.busy ? null : () => ref.read(libraryActionProvider.notifier).removeFolder(folder.id),
+                              onPressed: action.busy
+                                  ? null
+                                  : () => ref
+                                        .read(libraryActionProvider.notifier)
+                                        .removeFolder(folder.id),
                             ),
                     ),
                 ],

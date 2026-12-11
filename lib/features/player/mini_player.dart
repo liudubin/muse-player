@@ -8,7 +8,12 @@ import 'now_playing_page.dart';
 
 /// 底部导航上方的迷你播放条。封面与全屏播放页共享同一个过渡标识。
 class MiniPlayer extends StatelessWidget {
-  const MiniPlayer({super.key, required this.controller, required this.snapshot, required this.onOpen});
+  const MiniPlayer({
+    super.key,
+    required this.controller,
+    required this.snapshot,
+    required this.onOpen,
+  });
 
   final PlayerController controller;
   final PlayerSnapshot snapshot;
@@ -21,7 +26,9 @@ class MiniPlayer extends StatelessWidget {
       return const SizedBox.shrink();
     }
     final total = track.duration?.inMilliseconds.toDouble() ?? 0;
-    final progress = total <= 0 ? 0.0 : (snapshot.position.inMilliseconds / total).clamp(0.0, 1.0);
+    final progress = total <= 0
+        ? 0.0
+        : (snapshot.position.inMilliseconds / total).clamp(0.0, 1.0);
     final playing = snapshot.playing && !snapshot.isStoppedAtEnd;
     final scheme = Theme.of(context).colorScheme;
     return Material(
@@ -32,7 +39,11 @@ class MiniPlayer extends StatelessWidget {
           // 顶上那条是真实的播放进度。
           SizedBox(
             height: 2,
-            child: LinearProgressIndicator(value: progress, minHeight: 2, backgroundColor: scheme.onSurface.withValues(alpha: 0.08)),
+            child: LinearProgressIndicator(
+              value: progress,
+              minHeight: 2,
+              backgroundColor: scheme.onSurface.withValues(alpha: 0.08),
+            ),
           ),
           Semantics(
             label: '正在播放：${track.displayTitle}，${track.displayArtist}。点按打开播放页',
@@ -45,7 +56,12 @@ class MiniPlayer extends StatelessWidget {
                   padding: const EdgeInsets.fromLTRB(12, 8, 4, 8),
                   child: Row(
                     children: [
-                      CoverArt(track: track, size: 44, borderRadius: 6, heroTag: coverHeroTag(track)),
+                      CoverArt(
+                        track: track,
+                        size: 44,
+                        borderRadius: 6,
+                        heroTag: coverHeroTag(track),
+                      ),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(
@@ -68,12 +84,19 @@ class MiniPlayer extends StatelessWidget {
                         ),
                       ),
                       TapIcon(
-                        icon: playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                        icon: playing
+                            ? Icons.pause_rounded
+                            : Icons.play_arrow_rounded,
                         label: playing ? '暂停' : '播放',
                         size: 30,
                         onPressed: controller.toggle,
                       ),
-                      TapIcon(icon: Icons.skip_next_rounded, label: '下一首', size: 28, onPressed: controller.next),
+                      TapIcon(
+                        icon: Icons.skip_next_rounded,
+                        label: '下一首',
+                        size: 28,
+                        onPressed: controller.next,
+                      ),
                     ],
                   ),
                 ),

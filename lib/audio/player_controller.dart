@@ -83,7 +83,9 @@ class PlayerController {
   Duration _position = Duration.zero;
 
   /// 状态流：每个订阅者先拿到当前快照，之后跟着变化。
-  late final Stream<PlayerSnapshot> snapshots = Stream<PlayerSnapshot>.multi((multi) {
+  late final Stream<PlayerSnapshot> snapshots = Stream<PlayerSnapshot>.multi((
+    multi,
+  ) {
     multi.add(snapshot);
     final subscription = _snapshots.stream.listen(multi.addSync);
     multi.onCancel = subscription.cancel;

@@ -29,9 +29,13 @@ ThemeData museTheme(Brightness brightness) {
   final dark = brightness == Brightness.dark;
   final accent = dark ? MuseColors.amber : MuseColors.deepAmber;
   final text = dark ? MuseColors.darkText : MuseColors.lightText;
-  final secondaryText = dark ? MuseColors.darkSecondaryText : MuseColors.lightSecondaryText;
+  final secondaryText = dark
+      ? MuseColors.darkSecondaryText
+      : MuseColors.lightSecondaryText;
   final surface = dark ? MuseColors.darkSurface : MuseColors.lightSurface;
-  final background = dark ? MuseColors.darkBackground : MuseColors.lightBackground;
+  final background = dark
+      ? MuseColors.darkBackground
+      : MuseColors.lightBackground;
   final error = dark ? const Color(0xFFFFB4AB) : const Color(0xFFBA1A1A);
 
   return ThemeData(
@@ -47,30 +51,50 @@ ThemeData museTheme(Brightness brightness) {
       onSurface: text,
     ),
     scaffoldBackgroundColor: background,
-    textTheme: (dark ? Typography.material2021().white : Typography.material2021().black).apply(
-      bodyColor: text,
-      displayColor: text,
-    ),
+    textTheme:
+        (dark
+                ? Typography.material2021().white
+                : Typography.material2021().black)
+            .apply(bodyColor: text, displayColor: text),
     iconTheme: IconThemeData(color: secondaryText),
-    dividerTheme: DividerThemeData(color: secondaryText.withValues(alpha: 0.18), thickness: 1, space: 1),
+    dividerTheme: DividerThemeData(
+      color: secondaryText.withValues(alpha: 0.18),
+      thickness: 1,
+      space: 1,
+    ),
     listTileTheme: ListTileThemeData(
       textColor: text,
       iconColor: secondaryText,
       titleTextStyle: TextStyle(fontSize: 16, height: 1.35, color: text),
-      subtitleTextStyle: TextStyle(fontSize: 13, height: 1.4, color: secondaryText),
+      subtitleTextStyle: TextStyle(
+        fontSize: 13,
+        height: 1.4,
+        color: secondaryText,
+      ),
     ),
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: background,
       indicatorColor: accent.withValues(alpha: 0.16),
       iconTheme: WidgetStateProperty.resolveAll((states) {
-        return IconThemeData(color: states.contains(WidgetState.selected) ? accent : secondaryText);
+        return IconThemeData(
+          color: states.contains(WidgetState.selected) ? accent : secondaryText,
+        );
       }),
       labelTextStyle: WidgetStateProperty.resolveAll((states) {
-        return TextStyle(fontSize: 11, color: states.contains(WidgetState.selected) ? accent : secondaryText);
+        return TextStyle(
+          fontSize: 11,
+          color: states.contains(WidgetState.selected) ? accent : secondaryText,
+        );
       }),
     ),
-    snackBarTheme: SnackBarThemeData(backgroundColor: surface, contentTextStyle: TextStyle(color: text)),
-    bottomSheetTheme: BottomSheetThemeData(backgroundColor: surface, modalBackgroundColor: surface),
+    snackBarTheme: SnackBarThemeData(
+      backgroundColor: surface,
+      contentTextStyle: TextStyle(color: text),
+    ),
+    bottomSheetTheme: BottomSheetThemeData(
+      backgroundColor: surface,
+      modalBackgroundColor: surface,
+    ),
     progressIndicatorTheme: ProgressIndicatorThemeData(color: accent),
     sliderTheme: SliderThemeData(
       activeTrackColor: accent,
@@ -87,6 +111,10 @@ TextStyle timeCodeStyle(BuildContext context, {bool secondary = true}) {
   return TextStyle(
     fontSize: 12,
     fontFeatures: const [FontFeature.tabularFigures()],
-    color: secondary ? (Theme.of(context).brightness == Brightness.dark ? MuseColors.darkSecondaryText : MuseColors.lightSecondaryText) : colors.onSurface,
+    color: secondary
+        ? (Theme.of(context).brightness == Brightness.dark
+              ? MuseColors.darkSecondaryText
+              : MuseColors.lightSecondaryText)
+        : colors.onSurface,
   );
 }

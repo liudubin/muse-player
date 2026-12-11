@@ -39,7 +39,12 @@ void main() {
     if (tracks.isNotEmpty) {
       final folder = await deps.library.ensureBuiltInFolder();
       await db.upsertTracks([
-        for (final track in tracks) trackRow(track.copyWith(location: null), folderId: folder.id, addedAt: addedAt),
+        for (final track in tracks)
+          trackRow(
+            track.copyWith(location: null),
+            folderId: folder.id,
+            addedAt: addedAt,
+          ),
       ]);
     }
     await tester.pumpWidget(MuseApp(deps: deps));
@@ -54,7 +59,8 @@ void main() {
 
   Finder miniPlayer() => find.bySemanticsLabel(RegExp('正在播放：'));
 
-  Finder inQueue(String text) => find.descendant(of: find.byType(QueueSheet), matching: find.text(text));
+  Finder inQueue(String text) =>
+      find.descendant(of: find.byType(QueueSheet), matching: find.text(text));
 
   testWidgets('空曲库：说明三种导入方式，没有迷你播放条', (tester) async {
     final handle = tester.ensureSemantics();

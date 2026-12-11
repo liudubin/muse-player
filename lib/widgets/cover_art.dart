@@ -36,12 +36,21 @@ class CoverArt extends StatelessWidget {
             fit: BoxFit.cover,
             // 列表里的缩略图不需要原图那么大的解码尺寸。
             cacheWidth: size > 200 ? 1024 : 256,
-            errorBuilder: (context, error, stackTrace) => _PlaceholderCover(track: track),
+            errorBuilder: (context, error, stackTrace) =>
+                _PlaceholderCover(track: track),
           );
     final squared = SizedBox(width: size, height: size, child: image);
-    final clipped = ClipRRect(borderRadius: BorderRadius.circular(borderRadius), child: squared);
+    final clipped = ClipRRect(
+      borderRadius: BorderRadius.circular(borderRadius),
+      child: squared,
+    );
     final surface = elevation > 0
-        ? Material(elevation: elevation, borderRadius: BorderRadius.circular(borderRadius), clipBehavior: Clip.antiAlias, child: clipped)
+        ? Material(
+            elevation: elevation,
+            borderRadius: BorderRadius.circular(borderRadius),
+            clipBehavior: Clip.antiAlias,
+            child: clipped,
+          )
         : clipped;
     return Semantics(
       image: true,
@@ -61,13 +70,23 @@ class _PlaceholderCover extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final dark = Theme.of(context).brightness == Brightness.dark;
-    final hash = track.id.key.runes.fold<int>(0, (sum, rune) => (sum + rune) % 997);
+    final hash = track.id.key.runes.fold<int>(
+      0,
+      (sum, rune) => (sum + rune) % 997,
+    );
     final tint = hash.isEven ? scheme.primary : scheme.onSurface;
     return Container(
       width: double.infinity,
       height: double.infinity,
-      color: Color.alphaBlend(tint.withValues(alpha: dark ? 0.16 : 0.10), scheme.surface),
-      child: Icon(Icons.music_note, size: 22, color: tint.withValues(alpha: dark ? 0.9 : 0.75)),
+      color: Color.alphaBlend(
+        tint.withValues(alpha: dark ? 0.16 : 0.10),
+        scheme.surface,
+      ),
+      child: Icon(
+        Icons.music_note,
+        size: 22,
+        color: tint.withValues(alpha: dark ? 0.9 : 0.75),
+      ),
     );
   }
 }

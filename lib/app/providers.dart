@@ -16,8 +16,13 @@ final depsProvider = Provider<AppDependencies>((ref) {
 final tracksProvider = StreamProvider<List<Track>>((ref) {
   final deps = ref.watch(depsProvider);
   return deps.db.watchTracks().asyncMap((rows) async {
-    final roots = {for (final folder in await deps.library.folders()) folder.id: folder.rootPath};
-    return [for (final row in rows) row.toDomain(folderRoot: roots[row.folderId])];
+    final roots = {
+      for (final folder in await deps.library.folders())
+        folder.id: folder.rootPath,
+    };
+    return [
+      for (final row in rows) row.toDomain(folderRoot: roots[row.folderId]),
+    ];
   });
 });
 
@@ -52,10 +57,18 @@ class LibraryActionNotifier extends Notifier<LibraryActionState> {
     state = const LibraryActionState(busy: true);
     try {
       final reports = await _deps.library.scanAll();
-      final changed = reports.fold<int>(0, (sum, report) => sum + report.addedOrUpdated);
-      final removed = reports.fold<int>(0, (sum, report) => sum + report.removed);
+      final changed = reports.fold<int>(
+        0,
+        (sum, report) => sum + report.addedOrUpdated,
+      );
+      final removed = reports.fold<int>(
+        0,
+        (sum, report) => sum + report.removed,
+      );
       _refresh();
-      state = LibraryActionState(message: '整理完成：新增或更新 $changed 首，移除 $removed 首');
+      state = LibraryActionState(
+        message: '整理完成：新增或更新 $changed 首，移除 $removed 首',
+      );
     } on Exception catch (error) {
       state = LibraryActionState(message: '整理没有完成：$error');
     }
@@ -67,7 +80,10 @@ class LibraryActionNotifier extends Notifier<LibraryActionState> {
       final folder = await _deps.library.addPickedFolder(path);
       final report = await _deps.library.scan(folder);
       _refresh();
-      state = LibraryActionState(message: '已添加「${folder.displayName}」，收录 ${report?.addedOrUpdated ?? 0} 首');
+      state = LibraryActionState(
+        message:
+            '已添加「${folder.displayName}」，收录 ${report?.addedOrUpdated ?? 0} 首',
+      );
     } on FolderAccessDenied {
       state = const LibraryActionState(message: '没能访问这个文件夹，请重新选择');
     } on Exception catch (error) {
@@ -93,4 +109,7 @@ class LibraryActionNotifier extends Notifier<LibraryActionState> {
   }
 }
 
-final libraryActionProvider = NotifierProvider<LibraryActionNotifier, LibraryActionState>(LibraryActionNotifier.new);
+final libraryActionProvider =
+    NotifierProvider<LibraryActionNotifier, LibraryActionState>(
+      LibraryActionNotifier.new,
+    );

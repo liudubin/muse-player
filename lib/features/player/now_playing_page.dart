@@ -15,7 +15,11 @@ String coverHeroTag(Track track) => 'cover:${track.id.key}';
 
 /// 全屏正在播放页：迷你条里的小封面在这里原地长大。
 class NowPlayingPage extends StatefulWidget {
-  const NowPlayingPage({super.key, required this.controller, required this.snapshot});
+  const NowPlayingPage({
+    super.key,
+    required this.controller,
+    required this.snapshot,
+  });
 
   final PlayerController controller;
   final PlayerSnapshot snapshot;
@@ -54,20 +58,26 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
     }
     final dark = Theme.of(context).brightness == Brightness.dark;
     PaletteGenerator.fromImageProvider(
-      FileImage(File(coverPath)),
-      size: const Size(48, 48),
-      maximumColorCount: 8,
-    ).then((palette) {
-      if (!mounted || !identical(track, widget.snapshot.current)) {
-        return;
-      }
-      final color = palette.dominantColor ?? palette.mutedColor;
-      setState(() => _ambient = color == null ? null : _ambientFrom(color.color, dark));
-    }).catchError((Object error) {
-      if (mounted) {
-        setState(() => _ambient = null);
-      }
-    });
+          FileImage(File(coverPath)),
+          size: const Size(48, 48),
+          maximumColorCount: 8,
+        )
+        .then((palette) {
+          if (!mounted || !identical(track, widget.snapshot.current)) {
+            return;
+          }
+          final color = palette.dominantColor ?? palette.mutedColor;
+          setState(
+            () => _ambient = color == null
+                ? null
+                : _ambientFrom(color.color, dark),
+          );
+        })
+        .catchError((Object error) {
+          if (mounted) {
+            setState(() => _ambient = null);
+          }
+        });
   }
 
   static Color _ambientFrom(Color source, bool dark) {
@@ -95,7 +105,9 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
             final contentWidth = width > 720 ? 560.0 : width - 48.0;
             final coverSize = contentWidth.clamp(0.0, 420.0);
             return AnimatedContainer(
-              duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 380),
+              duration: reduceMotion
+                  ? Duration.zero
+                  : const Duration(milliseconds: 380),
               curve: Curves.easeOutCubic,
               color: background,
               child: Column(
@@ -103,7 +115,11 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
                 children: [
                   _TopBar(
                     onCollapse: () => Navigator.of(context).maybePop(),
-                    onOpenQueue: () => showQueuePage(context, widget.controller, widget.snapshot),
+                    onOpenQueue: () => showQueuePage(
+                      context,
+                      widget.controller,
+                      widget.snapshot,
+                    ),
                   ),
                   Expanded(
                     child: SingleChildScrollView(
@@ -149,13 +165,21 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
                                   track?.displayArtist ?? '去资料库挑一首',
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: textTheme.bodyLarge?.copyWith(color: _secondary(context)),
+                                  style: textTheme.bodyLarge?.copyWith(
+                                    color: _secondary(context),
+                                  ),
                                 ),
                               ),
                               const SizedBox(height: 28),
-                              _Progress(controller: widget.controller, snapshot: snapshot),
+                              _Progress(
+                                controller: widget.controller,
+                                snapshot: snapshot,
+                              ),
                               const SizedBox(height: 8),
-                              _TransportRow(controller: widget.controller, snapshot: snapshot),
+                              _TransportRow(
+                                controller: widget.controller,
+                                snapshot: snapshot,
+                              ),
                             ],
                           ),
                         ),
@@ -173,7 +197,9 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
 }
 
 Color _secondary(BuildContext context) {
-  return Theme.of(context).brightness == Brightness.dark ? const Color(0xFFA89F91) : const Color(0xFF6B6257);
+  return Theme.of(context).brightness == Brightness.dark
+      ? const Color(0xFFA89F91)
+      : const Color(0xFF6B6257);
 }
 
 class _TopBar extends StatelessWidget {
@@ -189,15 +215,27 @@ class _TopBar extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 8),
       child: Row(
         children: [
-          TapIcon(icon: Icons.keyboard_arrow_down, label: '收起播放页', size: 28, onPressed: onCollapse),
+          TapIcon(
+            icon: Icons.keyboard_arrow_down,
+            label: '收起播放页',
+            size: 28,
+            onPressed: onCollapse,
+          ),
           Expanded(
             child: Text(
               '正在播放',
               textAlign: TextAlign.center,
-              style: textTheme.labelLarge?.copyWith(letterSpacing: 0.4, color: _secondary(context)),
+              style: textTheme.labelLarge?.copyWith(
+                letterSpacing: 0.4,
+                color: _secondary(context),
+              ),
             ),
           ),
-          TapIcon(icon: Icons.queue_music, label: '打开播放队列', onPressed: onOpenQueue),
+          TapIcon(
+            icon: Icons.queue_music,
+            label: '打开播放队列',
+            onPressed: onOpenQueue,
+          ),
         ],
       ),
     );
@@ -206,7 +244,11 @@ class _TopBar extends StatelessWidget {
 
 /// 新出现的控件淡入，封面放大到位后再出现。
 class _FadeIn extends StatefulWidget {
-  const _FadeIn({required this.child, required this.reduceMotion, this.delay = Duration.zero});
+  const _FadeIn({
+    required this.child,
+    required this.reduceMotion,
+    this.delay = Duration.zero,
+  });
 
   final Widget child;
   final bool reduceMotion;
@@ -237,7 +279,9 @@ class _FadeInState extends State<_FadeIn> {
   Widget build(BuildContext context) {
     return AnimatedOpacity(
       opacity: _opacity,
-      duration: widget.reduceMotion ? Duration.zero : const Duration(milliseconds: 260),
+      duration: widget.reduceMotion
+          ? Duration.zero
+          : const Duration(milliseconds: 260),
       curve: Curves.easeOutCubic,
       child: widget.child,
     );
@@ -261,7 +305,11 @@ class _ProgressState extends State<_Progress> {
   Widget build(BuildContext context) {
     final duration = widget.snapshot.current?.duration;
     final total = duration?.inMilliseconds.toDouble() ?? 0;
-    final position = (_dragging ?? widget.snapshot.position.inMilliseconds.toDouble()).clamp(0.0, total <= 0 ? 0.0 : total);
+    final position =
+        (_dragging ?? widget.snapshot.position.inMilliseconds.toDouble()).clamp(
+          0.0,
+          total <= 0 ? 0.0 : total,
+        );
     final canSeek = total > 0 && widget.snapshot.current != null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -276,12 +324,15 @@ class _ProgressState extends State<_Progress> {
                 : null,
             onChangeEnd: canSeek
                 ? (value) {
-                    widget.controller.seek(Duration(milliseconds: value.round()));
+                    widget.controller.seek(
+                      Duration(milliseconds: value.round()),
+                    );
                     setState(() => _dragging = null);
                   }
                 : null,
             semanticFormatterCallback: canSeek
-                ? (value) => '播放进度 ${_format(Duration(milliseconds: value.round()))}，共 ${_format(duration!)}'
+                ? (value) =>
+                      '播放进度 ${_format(Duration(milliseconds: value.round()))}，共 ${_format(duration!)}'
                 : null,
           ),
         ),
@@ -290,8 +341,14 @@ class _ProgressState extends State<_Progress> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(_format(Duration(milliseconds: position.round())), style: timeCodeStyle(context)),
-              Text(duration == null ? '--:--' : _format(duration), style: timeCodeStyle(context)),
+              Text(
+                _format(Duration(milliseconds: position.round())),
+                style: timeCodeStyle(context),
+              ),
+              Text(
+                duration == null ? '--:--' : _format(duration),
+                style: timeCodeStyle(context),
+              ),
             ],
           ),
         ),
@@ -325,9 +382,16 @@ class _TransportRow extends StatelessWidget {
           icon: Icons.shuffle,
           label: snapshot.shuffle ? '关闭随机播放' : '随机播放',
           active: snapshot.shuffle,
-          onPressed: hasTrack ? () => controller.setShuffle(!snapshot.shuffle) : null,
+          onPressed: hasTrack
+              ? () => controller.setShuffle(!snapshot.shuffle)
+              : null,
         ),
-        TapIcon(icon: Icons.skip_previous, label: '上一首', size: 34, onPressed: hasTrack ? controller.previous : null),
+        TapIcon(
+          icon: Icons.skip_previous,
+          label: '上一首',
+          size: 34,
+          onPressed: hasTrack ? controller.previous : null,
+        ),
         // 播放键是这一页唯一有实心底的控件。
         Semantics(
           button: true,
@@ -355,7 +419,12 @@ class _TransportRow extends StatelessWidget {
             ),
           ),
         ),
-        TapIcon(icon: Icons.skip_next, label: '下一首', size: 34, onPressed: hasTrack ? controller.next : null),
+        TapIcon(
+          icon: Icons.skip_next,
+          label: '下一首',
+          size: 34,
+          onPressed: hasTrack ? controller.next : null,
+        ),
         TapIcon(
           icon: switch (snapshot.repeat) {
             RepeatMode.off => Icons.repeat,
@@ -368,7 +437,9 @@ class _TransportRow extends StatelessWidget {
             RepeatMode.one => '关闭循环',
           },
           active: snapshot.repeat != RepeatMode.off,
-          onPressed: hasTrack ? () => controller.setRepeat(_nextRepeat(snapshot.repeat)) : null,
+          onPressed: hasTrack
+              ? () => controller.setRepeat(_nextRepeat(snapshot.repeat))
+              : null,
         ),
       ],
     );
