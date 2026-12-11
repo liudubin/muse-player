@@ -21,7 +21,7 @@
 M0 的构建链路已打通（2026-12-11）：
 
 - [x] Bootstrap：`flutter create` 生成的 iOS 工程已入库（AppDelegate 是隐式引擎模式并带 SceneDelegate；RunnerTests 用 Swift Testing）。
-- [x] Checks：drift 代码生成与自动格式化（回推 main）、`flutter analyze --fatal-infos`、`flutter test`（5 分钟硬超时，用例打印 ▶/✓ 进度）、覆盖率门槛 80%（排除生成代码）。当前 82 个测试全过（含五个跑完整界面的用例、演示模式的三个画面与两条无障碍验收），手写代码覆盖率 82.9%。
+- [x] Checks：drift 代码生成与自动格式化（回推 main）、`flutter analyze --fatal-infos`、`flutter test`（5 分钟硬超时，用例打印 ▶/✓ 进度）、覆盖率门槛 80%（排除生成代码）。当前 85 个测试全过（含六个跑完整界面的用例、演示模式的三个画面与三条无障碍验收），手写代码覆盖率 82.9%。
 - [x] iOS：环境探测、模拟器构建 + XCTest、截图证据（推送到 `evidence` 分支）、未签名归档（`flutter build ios --no-codesign` 加 `tool/make_xcarchive.py` 组装，可在 Xcode Organizer 里重签）。五个作业已全绿，原生桥接、隐私清单与 just_audio 都通过了 release 归档构建。
 - [ ] 配好 App Store Connect API Key 后走自动签名并上传 TestFlight（`ios.yml` 已写好，缺三个值）。
 
@@ -51,6 +51,11 @@ M1 已完成的部分（续）：
 - 关闭资源时不等待订阅取消和广播流的关闭通知，只等待引擎释放。
 - 图标按钮自带完整的语义节点；只给工具提示时，读屏软件念不出名字。
 - 判断哪个测试卡住，靠带名字的同步标记，不靠日志里的全局计数；手机界面要先把测试视口设成手机尺寸。
+
+这一轮补上的：
+
+- 设置页不再是占位：关于与版本号、演示封面的来源（作者、许可、一句平实的许可说明、许可链接）、「查看开源许可」入口；封面的许可同时登记进系统的许可注册表。数据在 `assets/demo/credits.json`，与 `CREDITS.md` 对应。
+- 已知缺口：系统的许可页是 Flutter 自带的英文界面，中文 App 里应当本地化，需要引入 flutter_localizations 并补中文文案，留到打磨时做。
 
 M1 还差的三件事：
 
