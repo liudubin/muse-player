@@ -45,7 +45,6 @@ class HomeShell extends StatelessWidget {
             ),
           ],
         ),
-      ),
     );
   }
 }
