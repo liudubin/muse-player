@@ -1,6 +1,6 @@
 # CI 环境探测
 
-生成时间：2026-12-11T03:20:23Z，runner：macos-latest
+生成时间：2026-12-11T03:30:56Z，runner：macos-latest
 
 ## Xcode
 
