@@ -2,7 +2,8 @@ import 'package:drift/native.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show CircularProgressIndicator, SizedBox;
+import 'package:material_ui/material_ui.dart'
+    show CircularProgressIndicator, SizedBox;
 import 'package:muse_player/app/app_dependencies.dart';
 import 'package:muse_player/app/home_shell.dart';
 import 'package:muse_player/app/muse_app.dart';
