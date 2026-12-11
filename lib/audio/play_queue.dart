@@ -3,7 +3,7 @@ import 'dart:math';
 import 'package:collection/collection.dart';
 
 /// 循环模式。
-enum RepeatMode { off, all, one }
+enum LoopMode { off, all, one }
 
 /// 上一首的结果。
 sealed class PreviousDecision {
@@ -35,14 +35,14 @@ class PlayQueue {
   const PlayQueue({
     this.items = const [],
     this.index,
-    this.repeat = RepeatMode.off,
+    this.repeat = LoopMode.off,
     this.shuffle = false,
     this.shuffleOrder = const [],
   });
 
   final List<String> items;
   final int? index;
-  final RepeatMode repeat;
+  final LoopMode repeat;
   final bool shuffle;
   final List<int> shuffleOrder;
 
@@ -64,7 +64,7 @@ class PlayQueue {
   PlayQueue copyWith({
     List<String>? items,
     int? Function()? index,
-    RepeatMode? repeat,
+    LoopMode? repeat,
     bool? shuffle,
     List<int>? shuffleOrder,
   }) {
@@ -194,7 +194,7 @@ class PlayQueue {
 
   PlayQueue clear() => PlayQueue(repeat: repeat);
 
-  PlayQueue setRepeat(RepeatMode mode) => copyWith(repeat: mode);
+  PlayQueue setRepeat(LoopMode mode) => copyWith(repeat: mode);
 
   PlayQueue setShuffle(bool enabled, {Random? random}) {
     if (enabled == shuffle) {
@@ -226,7 +226,7 @@ class PlayQueue {
     if (current == null) {
       return 0;
     }
-    if (repeat == RepeatMode.one && !userInitiated) {
+    if (repeat == LoopMode.one && !userInitiated) {
       return current;
     }
 
@@ -237,10 +237,10 @@ class PlayQueue {
       return following;
     }
     switch (repeat) {
-      case RepeatMode.all:
+      case LoopMode.all:
         return shuffle ? shuffleOrder.first : 0;
-      case RepeatMode.one:
-      case RepeatMode.off:
+      case LoopMode.one:
+      case LoopMode.off:
         return userInitiated ? (shuffle ? shuffleOrder.first : 0) : null;
     }
   }
@@ -261,7 +261,7 @@ class PlayQueue {
     if (preceding != null) {
       return JumpTo(preceding);
     }
-    if (repeat == RepeatMode.all) {
+    if (repeat == LoopMode.all) {
       return JumpTo(order == null ? items.length - 1 : order.last);
     }
     return const StayAtFirst();

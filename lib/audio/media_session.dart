@@ -53,9 +53,9 @@ PlaybackState playbackStateFor(
     updatePosition: snapshot.position,
     speed: 1.0,
     repeatMode: switch (snapshot.repeat) {
-      RepeatMode.off => AudioServiceRepeatMode.none,
-      RepeatMode.one => AudioServiceRepeatMode.one,
-      RepeatMode.all => AudioServiceRepeatMode.all,
+      LoopMode.off => AudioServiceRepeatMode.none,
+      LoopMode.one => AudioServiceRepeatMode.one,
+      LoopMode.all => AudioServiceRepeatMode.all,
     },
     shuffleMode: snapshot.shuffle
         ? AudioServiceShuffleMode.all
@@ -65,11 +65,11 @@ PlaybackState playbackStateFor(
   );
 }
 
-RepeatMode repeatModeFrom(AudioServiceRepeatMode mode) {
+LoopMode repeatModeFrom(AudioServiceRepeatMode mode) {
   return switch (mode) {
-    AudioServiceRepeatMode.one => RepeatMode.one,
+    AudioServiceRepeatMode.one => LoopMode.one,
     AudioServiceRepeatMode.all ||
-    AudioServiceRepeatMode.group => RepeatMode.all,
-    AudioServiceRepeatMode.none => RepeatMode.off,
+    AudioServiceRepeatMode.group => LoopMode.all,
+    AudioServiceRepeatMode.none => LoopMode.off,
   };
 }

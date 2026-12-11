@@ -83,13 +83,8 @@ class _QueueSheetState extends State<QueueSheet> {
                   child: ReorderableListView.builder(
                     buildDefaultDragHandles: false,
                     itemCount: keys.length,
-                    onReorder: (oldIndex, newIndex) {
-                      // 拖到下方时 Flutter 给的新位置要多减一位。
-                      widget.controller.move(
-                        oldIndex,
-                        newIndex > oldIndex ? newIndex - 1 : newIndex,
-                      );
-                    },
+                    // Flutter 已经把「拖到下方时多算一位」调整过了，直接用新位置。
+                    onReorderItem: (oldIndex, newIndex) => widget.controller.move(oldIndex, newIndex),
                     proxyDecorator: (child, index, animation) => Material(
                       elevation: 4,
                       color: Theme.of(context).colorScheme.surface,
@@ -98,9 +93,7 @@ class _QueueSheetState extends State<QueueSheet> {
                     itemBuilder: (context, index) {
                       final track = snapshot.tracks[keys[index]];
                       if (track == null) {
-                        return const SizedBox.shrink(
-                          key: ValueKey('missing-$index'),
-                        );
+                        return SizedBox.shrink(key: ValueKey('missing-$index'));
                       }
                       final current = index == snapshot.queue.index;
                       return _QueueTile(

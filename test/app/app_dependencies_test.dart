@@ -61,7 +61,7 @@ void main() {
     expect(deps.handler.playbackState.value.queueIndex, 2);
 
     await deps.handler.setRepeatMode(AudioServiceRepeatMode.all);
-    expect(deps.player.snapshot.repeat, RepeatMode.all);
+    expect(deps.player.snapshot.repeat, LoopMode.all);
     expect(
       deps.handler.playbackState.value.repeatMode,
       AudioServiceRepeatMode.all,

@@ -21,13 +21,13 @@ void main() {
     return PlayerSnapshot(
       queue: const PlayQueue()
           .replaceWith([a.id.key, b.id.key, c.id.key], startIndex: 1)
-          .setRepeat(RepeatMode.one)
+          .setRepeat(LoopMode.one)
           .setShuffle(true, random: Random(1)),
       tracks: {a.id.key: a, b.id.key: b, c.id.key: c},
       status: status,
       playing: playing,
       position: const Duration(seconds: 12),
-      repeat: RepeatMode.one,
+      repeat: LoopMode.one,
     );
   }
 
@@ -85,9 +85,9 @@ void main() {
   });
 
   test('系统的循环模式映射回队列的循环', () {
-    expect(repeatModeFrom(AudioServiceRepeatMode.none), RepeatMode.off);
-    expect(repeatModeFrom(AudioServiceRepeatMode.one), RepeatMode.one);
-    expect(repeatModeFrom(AudioServiceRepeatMode.all), RepeatMode.all);
-    expect(repeatModeFrom(AudioServiceRepeatMode.group), RepeatMode.all);
+    expect(repeatModeFrom(AudioServiceRepeatMode.none), LoopMode.off);
+    expect(repeatModeFrom(AudioServiceRepeatMode.one), LoopMode.one);
+    expect(repeatModeFrom(AudioServiceRepeatMode.all), LoopMode.all);
+    expect(repeatModeFrom(AudioServiceRepeatMode.group), LoopMode.all);
   });
 }

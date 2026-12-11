@@ -41,7 +41,7 @@ class TapIcon extends StatelessWidget {
 }
 
 class TapScale extends StatefulWidget {
-  const TapScale({required this.child, required this.reduceMotion});
+  const TapScale({super.key, required this.child, required this.reduceMotion});
 
   final Widget child;
   final bool reduceMotion;

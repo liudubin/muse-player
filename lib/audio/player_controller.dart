@@ -24,7 +24,7 @@ class PlayerSnapshot {
   final PlayerStatus status;
   final bool playing;
   final Duration position;
-  final RepeatMode repeat;
+  final LoopMode repeat;
   bool get shuffle => queue.shuffle;
 
   Track? get current {
@@ -41,7 +41,7 @@ class PlayerSnapshot {
     status: PlayerStatus.idle,
     playing: false,
     position: Duration.zero,
-    repeat: RepeatMode.off,
+    repeat: LoopMode.off,
   );
 }
 
@@ -214,7 +214,7 @@ class PlayerController {
     _emit();
   }
 
-  Future<void> setRepeat(RepeatMode mode) async {
+  Future<void> setRepeat(LoopMode mode) async {
     _queue = _queue.setRepeat(mode);
     await _backend.setRepeat(mode);
     _emit();
@@ -355,7 +355,7 @@ class PlayerController {
     if (_applying || status != PlayerStatus.completed) {
       return;
     }
-    if (_queue.repeat == RepeatMode.off) {
+    if (_queue.repeat == LoopMode.off) {
       _playing = false;
       _completed = true;
       _emit();
@@ -465,7 +465,7 @@ class _QueueCodec {
       if (index != null && index >= 0 && index < items.length) {
         queue = queue.playAt(index);
       }
-      final repeat = RepeatMode.values.firstWhereOrNull(
+      final repeat = LoopMode.values.firstWhereOrNull(
         (mode) => mode.name == raw['repeat'],
       );
       if (repeat != null) {

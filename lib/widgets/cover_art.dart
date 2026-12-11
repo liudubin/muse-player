@@ -52,10 +52,11 @@ class CoverArt extends StatelessWidget {
             child: clipped,
           )
         : clipped;
+    final tag = heroTag;
     return Semantics(
       image: true,
       label: '封面：${track.album ?? track.displayTitle}',
-      child: heroTag == null ? surface : Hero(tag: heroTag, child: surface),
+      child: tag == null ? surface : Hero(tag: tag, child: surface),
     );
   }
 }

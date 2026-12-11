@@ -24,7 +24,7 @@ void main() {
     local('c').copyWith(artist: '歌手丙', album: '专辑三'),
   ];
 
-  Future<void> pumpApp(List<Track> tracks) async {
+  Future<void> pumpApp(WidgetTester tester, List<Track> tracks) async {
     db = MuseDatabase(NativeDatabase.memory());
     backend = FakeBackend();
     deps = await AppDependencies.bootstrap(
@@ -64,7 +64,7 @@ void main() {
 
   testWidgets('空曲库：说明三种导入方式，没有迷你播放条', (tester) async {
     final handle = tester.ensureSemantics();
-    await pumpApp(const []);
+    await pumpApp(tester, const []);
 
     expect(find.text('资料库'), findsWidgets);
     expect(find.text('还没有歌曲'), findsOneWidget);
@@ -78,7 +78,7 @@ void main() {
 
   testWidgets('点一首歌开始播放，迷你条出现并能收发播放控制', (tester) async {
     final handle = tester.ensureSemantics();
-    await pumpApp(songs);
+    await pumpApp(tester, songs);
 
     expect(find.text('A'), findsOneWidget);
     expect(find.text('歌手乙 · 专辑二'), findsOneWidget);
@@ -105,7 +105,7 @@ void main() {
 
   testWidgets('迷你条展开成全屏播放页：循环切换、切歌、队列、收起都可用，可点目标有名字、文字对比达标', (tester) async {
     final handle = tester.ensureSemantics();
-    await pumpApp(songs);
+    await pumpApp(tester, songs);
 
     await tester.tap(find.text('A'));
     await tester.pumpAndSettle();

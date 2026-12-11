@@ -119,9 +119,9 @@ void main() {
     expect(backend.index, 0);
     expect(controller.snapshot.current?.title, 'B');
 
-    await controller.setRepeat(RepeatMode.all);
-    expect(backend.repeat, RepeatMode.all);
-    expect(controller.snapshot.repeat, RepeatMode.all);
+    await controller.setRepeat(LoopMode.all);
+    expect(backend.repeat, LoopMode.all);
+    expect(controller.snapshot.repeat, LoopMode.all);
 
     await controller.move(3, 0);
     expect(backend.keys, [d.id.key, b.id.key, e.id.key, c.id.key]);
@@ -152,7 +152,7 @@ void main() {
   test('队列快照编解码往返，坏内容返回空', () {
     final plain = const PlayQueue()
         .replaceWith([a.id.key, b.id.key, c.id.key], startIndex: 1)
-        .setRepeat(RepeatMode.all);
+        .setRepeat(LoopMode.all);
     final restored = decodeQueueSnapshot(
       encodeQueueSnapshot(plain, {
         a.id.key: a,

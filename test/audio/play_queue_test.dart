@@ -24,11 +24,11 @@ void main() {
       final queue = const PlayQueue()
           .replaceWith(ids)
           .setShuffle(true, random: Random(1))
-          .setRepeat(RepeatMode.all);
+          .setRepeat(LoopMode.all);
       final replaced = queue.replaceWith(['x', 'y']);
       expect(replaced.shuffle, isFalse);
       expect(replaced.shuffleOrder, isEmpty);
-      expect(replaced.repeat, RepeatMode.all);
+      expect(replaced.repeat, LoopMode.all);
     });
   });
 
@@ -51,7 +51,7 @@ void main() {
       final queue = const PlayQueue()
           .replaceWith(ids)
           .playAt(3)
-          .setRepeat(RepeatMode.all);
+          .setRepeat(LoopMode.all);
       expect(queue.next(userInitiated: false), 0);
     });
 
@@ -59,7 +59,7 @@ void main() {
       final queue = const PlayQueue()
           .replaceWith(ids)
           .playAt(1)
-          .setRepeat(RepeatMode.one);
+          .setRepeat(LoopMode.one);
       expect(queue.next(userInitiated: false), 1);
       expect(queue.next(userInitiated: true), 2);
     });
@@ -87,7 +87,7 @@ void main() {
       );
       expect(queue.previous(atStart: true), isA<StayAtFirst>());
       expect(
-        queue.setRepeat(RepeatMode.all).previous(atStart: true),
+        queue.setRepeat(LoopMode.all).previous(atStart: true),
         isA<JumpTo>().having((value) => value.index, 'index', 3),
       );
       expect(const PlayQueue().previous(atStart: true), isA<StayAtFirst>());
@@ -119,7 +119,7 @@ void main() {
           .replaceWith(ids)
           .playAt(1)
           .setShuffle(true, random: Random(3))
-          .setRepeat(RepeatMode.all);
+          .setRepeat(LoopMode.all);
       var cursor = queue;
       for (var step = 1; step < ids.length; step += 1) {
         cursor = cursor.playAt(cursor.next(userInitiated: false)!);
@@ -253,10 +253,10 @@ void main() {
       final queue = const PlayQueue().replaceWith(ids).playAt(9);
       expect(queue.index, 0);
       expect(queue.playAt(2).index, 2);
-      final cleared = queue.setRepeat(RepeatMode.one).clear();
+      final cleared = queue.setRepeat(LoopMode.one).clear();
       expect(cleared.items, isEmpty);
       expect(cleared.index, isNull);
-      expect(cleared.repeat, RepeatMode.one);
+      expect(cleared.repeat, LoopMode.one);
     });
   });
 
@@ -266,6 +266,6 @@ void main() {
     expect(first, equals(second));
     expect(first.hashCode, second.hashCode);
     expect(first, isNot(equals(first.playAt(2))));
-    expect(first, isNot(equals(first.setRepeat(RepeatMode.all))));
+    expect(first, isNot(equals(first.setRepeat(LoopMode.all))));
   });
 }

@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:just_audio/just_audio.dart';
+import 'package:just_audio/just_audio.dart' as ja;
 
 import 'audio_backend.dart';
 import 'play_queue.dart';
@@ -8,7 +8,7 @@ import 'play_queue.dart';
 /// 引擎 A：just_audio。后台播放、锁屏控制、AirPlay、HLS 与网络流都靠它。
 class JustAudioBackend implements AudioBackend {
   JustAudioBackend() {
-    _player = AudioPlayer();
+    _player = ja.AudioPlayer();
     _errors = StreamController<Object>.broadcast();
     _subscriptions.add(
       _player.errorStream.listen(_errors.add, onError: _errors.add),
@@ -22,13 +22,13 @@ class JustAudioBackend implements AudioBackend {
     );
   }
 
-  late final AudioPlayer _player;
+  late final ja.AudioPlayer _player;
   late final StreamController<Object> _errors;
   final List<StreamSubscription<Object?>> _subscriptions = [];
 
   @override
   Future<void> setQueue(List<Playable> items) async {
-    final sources = <AudioSource>[
+    final sources = <ja.AudioSource>[
       for (final item in items)
         if (item.uri case final uri?)
           AudioSource.uri(uri, headers: item.headers, tag: item.track.id.key),
@@ -60,13 +60,14 @@ class JustAudioBackend implements AudioBackend {
   Future<void> setSpeed(double speed) => _player.setSpeed(speed);
 
   @override
-  Future<void> setRepeat(RepeatMode mode) {
-    final loop = switch (mode) {
-      RepeatMode.off => LoopMode.off,
-      RepeatMode.all => LoopMode.all,
-      RepeatMode.one => LoopMode.one,
-    };
-    return _player.setLoopMode(loop);
+  Future<void> setRepeat(LoopMode mode) {
+    return _player.setLoopMode(
+      switch (mode) {
+        LoopMode.off => ja.LoopMode.off,
+        LoopMode.all => ja.LoopMode.all,
+        LoopMode.one => ja.LoopMode.one,
+      },
+    );
   }
 
   @override
@@ -86,15 +87,15 @@ class JustAudioBackend implements AudioBackend {
   Stream<PlayerStatus> get status {
     return _player.processingStateStream.map((state) {
       switch (state) {
-        case ProcessingState.idle:
+        case ja.ProcessingState.idle:
           return PlayerStatus.idle;
-        case ProcessingState.loading:
+        case ja.ProcessingState.loading:
           return PlayerStatus.loading;
-        case ProcessingState.buffering:
+        case ja.ProcessingState.buffering:
           return PlayerStatus.buffering;
-        case ProcessingState.ready:
+        case ja.ProcessingState.ready:
           return PlayerStatus.ready;
-        case ProcessingState.completed:
+        case ja.ProcessingState.completed:
           return PlayerStatus.completed;
       }
     }).distinct();

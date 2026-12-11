@@ -9,7 +9,7 @@ class FakeBackend implements AudioBackend {
   int? index;
   bool isPlaying = false;
   Duration lastSeek = Duration.zero;
-  RepeatMode repeat = RepeatMode.off;
+  LoopMode repeat = LoopMode.off;
   final calls = <String>[];
   final indexSink = StreamController<int?>.broadcast(sync: true);
   final statusSink = StreamController<PlayerStatus>.broadcast(sync: true);
@@ -70,7 +70,7 @@ class FakeBackend implements AudioBackend {
   Future<void> setSpeed(double speed) async {}
 
   @override
-  Future<void> setRepeat(RepeatMode mode) async {
+  Future<void> setRepeat(LoopMode mode) async {
     repeat = mode;
   }
 

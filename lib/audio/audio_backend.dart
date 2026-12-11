@@ -35,7 +35,7 @@ abstract class AudioBackend {
 
   Future<void> setSpeed(double speed);
 
-  Future<void> setRepeat(RepeatMode mode);
+  Future<void> setRepeat(LoopMode mode);
 
   Stream<Duration> get position;
 
@@ -46,7 +46,7 @@ abstract class AudioBackend {
   /// 引擎里的当前下标；列表循环、系统控制中心切歌都会让它变化。
   Stream<int?> get currentIndex;
 
-  /// 一张列表播完时发出 [PlayerStatus.completed]（只在 [RepeatMode.off] 下出现）。
+  /// 一张列表播完时发出 [PlayerStatus.completed]（只在 [LoopMode.off] 下出现）。
   Stream<PlayerStatus> get status;
 
   Stream<Object> get errors;

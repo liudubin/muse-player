@@ -427,16 +427,16 @@ class _TransportRow extends StatelessWidget {
         ),
         TapIcon(
           icon: switch (snapshot.repeat) {
-            RepeatMode.off => Icons.repeat,
-            RepeatMode.all => Icons.repeat,
-            RepeatMode.one => Icons.repeat_one,
+            LoopMode.off => Icons.repeat,
+            LoopMode.all => Icons.repeat,
+            LoopMode.one => Icons.repeat_one,
           },
           label: switch (snapshot.repeat) {
-            RepeatMode.off => '列表循环',
-            RepeatMode.all => '单曲循环',
-            RepeatMode.one => '关闭循环',
+            LoopMode.off => '列表循环',
+            LoopMode.all => '单曲循环',
+            LoopMode.one => '关闭循环',
           },
-          active: snapshot.repeat != RepeatMode.off,
+          active: snapshot.repeat != LoopMode.off,
           onPressed: hasTrack
               ? () => controller.setRepeat(_nextRepeat(snapshot.repeat))
               : null,
@@ -446,13 +446,13 @@ class _TransportRow extends StatelessWidget {
   }
 }
 
-RepeatMode _nextRepeat(RepeatMode mode) {
+LoopMode _nextRepeat(LoopMode mode) {
   switch (mode) {
-    case RepeatMode.off:
-      return RepeatMode.all;
-    case RepeatMode.all:
-      return RepeatMode.one;
-    case RepeatMode.one:
-      return RepeatMode.off;
+    case LoopMode.off:
+      return LoopMode.all;
+    case LoopMode.all:
+      return LoopMode.one;
+    case LoopMode.one:
+      return LoopMode.off;
   }
 }
