@@ -118,7 +118,8 @@ void main() {
     addTearDown(directory.close);
     expect(await directory.search(tag: 'jazz'), hasLength(3));
     expect(await directory.search(tag: 'nope'), isEmpty);
-    expect(await directory.search(name: 'night'), hasLength(2));
+    // 名字或标签里带 night 的有三台：夜航电台、Night Waves Radio、Late Night Swing。
+    expect(await directory.search(name: 'night'), hasLength(3));
     expect((await directory.search()).length, 6);
     expect(await directory.byUuid(const ['demo-night']), isEmpty);
   });
