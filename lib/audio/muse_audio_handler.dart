@@ -90,7 +90,8 @@ class QueueSnapshotStore {
   }) : _db = db,
        _controller = controller,
        _now = now ?? DateTime.now {
-    _subscription = controller.snapshots.listen((_) => schedule());
+    // 订阅时会先收到一次当前快照，那不是变化，跳过它再开始延时写库。
+    _subscription = controller.snapshots.skip(1).listen((_) => schedule());
   }
 
   final MuseDatabase _db;
