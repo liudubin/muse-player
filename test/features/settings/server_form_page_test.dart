@@ -19,11 +19,9 @@ import 'package:muse_player/app/providers.dart';
 import 'package:muse_player/app/theme.dart';
 import 'package:muse_player/data/providers/server_connector.dart';
 import 'package:muse_player/data/settings/secret_store.dart';
-import 'package:muse_player/domain/server.dart';
 import 'package:muse_player/domain/track.dart';
 import 'package:muse_player/features/settings/server_form_page.dart';
 import 'package:muse_player/features/settings/server_providers.dart';
-import 'package:muse_player/features/settings/settings_page.dart';
 
 import '../../support/fake_bridge.dart';
 import 'settings_page_test.dart' show FakeServers;

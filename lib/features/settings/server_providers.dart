@@ -4,6 +4,7 @@ import '../../app/providers.dart';
 import '../../data/db/database.dart' show ServerRowMapper;
 import '../../data/providers/server_connector.dart';
 import '../../data/settings/secret_store.dart';
+import '../../domain/library_models.dart' show MusicSourceException;
 import '../../domain/music_source.dart';
 import '../../domain/server.dart';
 

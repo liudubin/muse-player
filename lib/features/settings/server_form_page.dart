@@ -4,8 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/providers.dart';
+import '../../data/db/database.dart' show ServerRowMapper;
 import '../../data/providers/server_connector.dart';
-import '../../data/settings/secret_store.dart';
 import '../../domain/library_models.dart';
 import '../../domain/server.dart';
 import '../../domain/track.dart';
@@ -137,7 +137,7 @@ class _ServerFormPageState extends ConsumerState<ServerFormPage> {
     try {
       final connector = ref.read(serverConnectorProvider);
       final saved = await connector.save(_draft, existing: _existing);
-      ref.read(serverSourcesProvider).invalidate(saved.id);
+      ref.read(serverSourcesProvider.notifier).invalidate(saved.id);
       if (!mounted) {
         return;
       }
@@ -173,7 +173,7 @@ class _ServerFormPageState extends ConsumerState<ServerFormPage> {
     final secrets = ref.read(secretStoreProvider);
     final password = await secrets.read(ServerConnector.passwordKey(config.id));
     await connector.remove(config);
-    ref.read(serverSourcesProvider).invalidate(config.id);
+    ref.read(serverSourcesProvider.notifier).invalidate(config.id);
     if (!mounted) {
       return;
     }

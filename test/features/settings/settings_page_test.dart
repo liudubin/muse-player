@@ -2,7 +2,6 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
-import 'package:flutter/foundation.dart' show LicenseRegistry;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -10,7 +9,6 @@ import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart'
     show
         Brightness,
-        LicensePage,
         MaterialApp,
         Scaffold,
         Scrollable,
