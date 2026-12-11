@@ -367,10 +367,7 @@ class _ProgressState extends State<_Progress> {
                 _format(Duration(milliseconds: position.round())),
                 style: timeCodeStyle(context),
               ),
-              Text(
-                _format(duration),
-                style: timeCodeStyle(context),
-              ),
+              Text(_format(duration), style: timeCodeStyle(context)),
             ],
           ),
         ),

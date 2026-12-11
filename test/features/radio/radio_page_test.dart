@@ -8,7 +8,14 @@ import 'package:go_router/go_router.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart'
-    show Brightness, ChoiceChip, MaterialApp, Size, SizedBox, TextField, TextInputAction;
+    show
+        Brightness,
+        ChoiceChip,
+        MaterialApp,
+        Size,
+        SizedBox,
+        TextField,
+        TextInputAction;
 import 'package:muse_player/app/app_dependencies.dart';
 import 'package:muse_player/app/demo.dart';
 import 'package:muse_player/app/home_shell.dart';
