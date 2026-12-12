@@ -22,7 +22,7 @@ env:
   APPSTORE_API_KEY_ID: ${{ vars.APPSTORE_API_KEY_ID }}
   APPSTORE_ISSUER_ID: ${{ vars.APPSTORE_ISSUER_ID }}
   APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
-  BUNDLE_ID: com.liudubin.museplayer
+  BUNDLE_ID: com.liudubin.melodyhub
   # 导出方式名以 xcodebuild -help 为准（见 docs/ci-environment.md 的探测结果）。
   EXPORT_METHOD: app-store-connect
 
@@ -228,8 +228,8 @@ jobs:
           xcrun altool --list-apps \
             --type ios --apiKey "$APPSTORE_API_KEY_ID" \
             --apiIssuer "$APPSTORE_ISSUER_ID" 2>&1 | tee altool-apps.log | tail -n 20
-          if ! grep -q "com.liudubin.museplayer" altool-apps.log; then
-            echo "::error::App Store Connect 里没有 com.liudubin.museplayer 这个 App。去 appstoreconnect.apple.com → 我的 App → 新建 App（Bundle ID 选 com.liudubin.museplayer），然后重新触发流水线。"
+          if ! grep -q "com.liudubin.melodyhub" altool-apps.log; then
+            echo "::error::App Store Connect 里没有 com.liudubin.melodyhub 这个 App。去 appstoreconnect.apple.com → 我的 App → 新建 App（Bundle ID 选 com.liudubin.melodyhub），然后重新触发流水线。"
             exit 1
           fi
 

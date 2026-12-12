@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 
 import 'audio_backend.dart';
 import 'eq_models.dart';
+import 'play_queue.dart';
 
 /// 引擎 B：原生 AVAudioEngine，带 EQ、响度增益、播放速度和频谱。
 ///

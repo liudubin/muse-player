@@ -1,12 +1,12 @@
 # 进度与交接
 
-更新时间：2026-12-12（M1、M2 的代码和 CI 已完成，M3 的适配器、服务器管理、浏览、播放、续播、歌单与下载已完成；UI 转向液态玻璃结构层；签名材料已配齐，卡在 Bundle ID 不一致）
+更新时间：2026-12-12（M1–M4 的代码和 CI 已完成，M5 进行中；UI 转向液态玻璃结构层；签名材料已配齐，Bundle ID 已改成 ASC 里的 `com.liudubin.melodyhub`）
 
 ## 里程碑状态
 
 | # | 里程碑 | 状态 | 版本 | 验收 | 备注 |
 |---|---|---|---|---|---|
-| M0 | 骨架与 CI | CI 已通；签名材料已配齐，卡在 Bundle ID 不一致 | 0.0.1 | Checks / iOS 流水线绿；TestFlight 出现 0.0.1 | 用户建的 App 用的是 `com.liudubin.melodyhub`，项目写的是 `com.liudubin.museplayer`，二选一 |
+| M0 | 骨架与 CI | CI 已通；签名材料配齐，Bundle ID 已对齐 | 0.0.1 | Checks / iOS 流水线绿；TestFlight 出现 0.0.1 | 等下一次 iOS 运行验证上传 |
 | M1 | 本地曲库 + 播放闭环 | 代码与 CI 已完成，待真机验证 | 0.1.0 | 真机后台播放与锁屏控制正常 | 四个页面与无障碍验收已过；版本号等真机验证后升到 0.1.0 |
 | M2 | 电台与直播流 | 代码与 CI 已完成，待真机验证 | 0.2.0 | HLS 与 Icecast 可播可切 | 电台页截图已进证据库（等看图）；真机上 HLS 与 Icecast 的表现未验证 |
 | M3 | Subsonic + Jellyfin | 代码与 CI 已完成；UI 转向液态玻璃结构层（外壳与四个页签已实现） | 0.3.0 | 两类服务器浏览、流播放、歌单与队列同步 | 待真机验证与看图评审；专辑页截图已含下载按钮 |
@@ -23,7 +23,7 @@ M0 的构建链路已打通（2026-12-11）：
 - [x] Bootstrap：`flutter create` 生成的 iOS 工程已入库（AppDelegate 是隐式引擎模式并带 SceneDelegate；RunnerTests 用 Swift Testing）。
 - [x] Checks：drift 代码生成与自动格式化（回推 main）、`flutter analyze --fatal-infos`、`flutter test`（5 分钟硬超时，用例打印 ▶/✓ 进度）、覆盖率门槛 80%（排除生成代码）。当前 299 个测试全过（含十八个跑完整界面的用例、演示模式的九个画面、四条无障碍验收，以及两类适配器、服务器配置、浏览播放、队列同步、歌单页签与下载的五六十个用例），手写代码覆盖率 86.6%。
 - [x] iOS：环境探测、模拟器构建 + XCTest、截图证据（推送到 `evidence` 分支）、未签名归档（`flutter build ios --no-codesign` 加 `tool/make_xcarchive.py` 组装，可在 Xcode Organizer 里重签）。五个作业已全绿，原生桥接、隐私清单与 just_audio 都通过了 release 归档构建。
-- [ ] 走自动签名并上传 TestFlight：API Key、Issuer、Team ID、Secret 都已配齐；用户在 App Store Connect 建的 App 用的 Bundle ID 是 `com.liudubin.melodyhub`，项目写的是 `com.liudubin.museplayer`。等用户决定改项目还是重建 App。
+- [ ] 走自动签名并上传 TestFlight：API Key、Issuer、Team ID、Secret 都已配齐；Bundle ID 已改成 ASC 里的 `com.liudubin.melodyhub`（用户决定改项目）。等下一次 iOS 运行。
 
 M1 已完成的部分（都有单测）：
 
@@ -174,7 +174,7 @@ M1 还差的三件事：
 
 ## 需要用户提供
 
-1. **Bundle ID 二选一**（当前唯一阻塞）：App Store Connect 里已有的 App「Muse-ls」用的是 `com.liudubin.melodyhub`，项目写的是 `com.liudubin.museplayer`。要么改项目一行配置跟过去，要么在 ASC 重建 App 时选 `museplayer`（若下拉里没有，先去开发者账号注册这个 Identifier）。
+1. Bundle ID 已解决：项目改成 ASC 里的 `com.liudubin.melodyhub`（用户决定）。App 名叫「Muse-ls」是建 App 时填的，不影响代码。
    已完成的部分：API Key、Issuer ID、Team ID 三个 Variables 已写入仓库；`.p8` 私钥经 GitHub Secrets API 直接写入 Secret `APPSTORE_API_PRIVATE_KEY`（本机没有加密库，用纯 Python 实现了 libsodium 的 sealed box，并与真 libsodium 逐字节比对通过）。流水线里 `altool --list-apps` 会在签名前预检 App 是否存在。
 2. 审美评审：当前驱动开发的模型不支持图像输入，界面截图需要你过目（见交接说明）。
 3. 带 workflow 权限的令牌已提供，存放在本机 `~/.config/muse/gh_token`。它的权限比需要的大，建议事后换成只含 `repo` 与 `workflow` 的细粒度令牌，或吊销重发。
