@@ -4,9 +4,9 @@ import 'package:http/http.dart' as http;
 
 import '../../audio/playable_resolver.dart';
 import '../../domain/music_source.dart';
+import '../../domain/library_models.dart' show MusicSourceException;
 import '../../domain/track.dart';
 import '../db/database.dart';
-import 'package:http/http.dart' show ClientException;
 
 /// 把远端曲目下载到本地，断网也能播。
 ///
@@ -51,7 +51,7 @@ class DownloadManager implements DownloadLookup {
     try {
       final request = http.Request('GET', uri)..headers.addAll(playable.headers ?? const {});
       response = await client.send(request).then(http.Response.fromStream);
-    } on ClientException {
+    } on http.ClientException {
       throw const MusicSourceException('连不上服务器，请检查地址和网络');
     } finally {
       client.close();
@@ -77,6 +77,7 @@ class DownloadManager implements DownloadLookup {
   }
 
   /// 本地文件；没下载过或文件已被删掉时返回空。
+  @override
   Future<File?> localFile(Track track) async {
     final row = await db.downloadedTrack(track.id.key);
     if (row == null) {

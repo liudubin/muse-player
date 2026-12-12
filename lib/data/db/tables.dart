@@ -151,7 +151,7 @@ class Servers extends Table {
 /// 已下载到本地的远端曲目。播放时优先用本地文件，断网也能播。
 @DataClassName('DownloadRow')
 class DownloadedTracks extends Table {
-  /// 曲目标识的字符串形式（TrackId.key），例如 subsonic:<serverId>:<remoteId>。
+  /// 曲目标识的字符串形式（TrackId.key），例如 `subsonic:<serverId>:<remoteId>`。
   TextColumn get trackKey => text()();
   TextColumn get serverId => text()();
   TextColumn get remoteId => text()();

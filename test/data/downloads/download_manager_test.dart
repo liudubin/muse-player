@@ -5,11 +5,13 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:muse_player/audio/audio_backend.dart';
 import 'package:muse_player/audio/playable_resolver.dart';
 import 'package:muse_player/data/db/database.dart';
 import 'package:muse_player/data/downloads/download_manager.dart';
 import 'package:muse_player/domain/library_models.dart';
 import 'package:muse_player/domain/music_source.dart';
+import 'package:muse_player/domain/server.dart';
 import 'package:muse_player/domain/track.dart';
 
 /// 离线下载：下载到本地文件，播放时优先用本地文件，断网也能播。
@@ -37,7 +39,7 @@ void main() {
       sourceFor: (sourceId) async => source,
       clientFactory: () => MockClient((request) async {
         requests.add(request);
-        return http.Response(
+        return http.Response.bytes(
           utf8.encode('fakemp3data-${request.url.queryParameters['id']}'),
           200,
           headers: {'content-type': 'audio/mpeg'},
