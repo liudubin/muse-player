@@ -181,6 +181,24 @@ void main() {
       () => Future<void>.delayed(const Duration(milliseconds: 800)),
     );
     await settle(tester);
+    // 临时诊断。
+    final container = ProviderScope.containerOf(
+      tester.element(find.text('播放')),
+      listen: false,
+    );
+    final deps_ = container.read(depsProvider);
+    final dlRows = await flush(
+      tester,
+      () => deps_.db.select(deps_.db.downloadedTracks).get(),
+    );
+    // ignore: avoid_print
+    print(
+      'DIAG requests=${server.requests.take(14)} dlRows=${[
+        for (final r in dlRows) r.trackKey,
+      ]} errorText=${find.textContaining('没下载成').evaluate().length} '
+      'snack=${find.textContaining('已下载').evaluate().length} '
+      'dlButton=${find.textContaining('正在下载').evaluate().length}',
+    );
     expect(find.textContaining('已下载 2 首'), findsOneWidget);
     final container = ProviderScope.containerOf(
       tester.element(find.text('播放')),
