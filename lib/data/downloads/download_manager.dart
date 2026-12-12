@@ -61,7 +61,9 @@ class DownloadManager implements DownloadLookup {
     } finally {
       client.close();
     }
-    debugPrint('DL status ${response.statusCode} len=${response.bodyBytes.length}');
+    debugPrint(
+      'DL status ${response.statusCode} len=${response.bodyBytes.length}',
+    );
     if (response.statusCode != 200) {
       throw MusicSourceException(
         '下载失败：服务器返回了 HTTP ${response.statusCode}',
