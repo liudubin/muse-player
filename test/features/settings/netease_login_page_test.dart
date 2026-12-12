@@ -20,9 +20,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [secretStoreProvider.overrideWithValue(secrets)],
-        child: MaterialApp(
-          home: NetEaseLoginPage(api: api),
-        ),
+        child: MaterialApp(home: NetEaseLoginPage(api: api)),
       ),
     );
     // 拿 key 的 microtask 和它触发的重建。

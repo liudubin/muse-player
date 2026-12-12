@@ -78,7 +78,10 @@ class _NetEaseLoginPageState extends ConsumerState<NetEaseLoginPage> {
         _state = NetEaseLoginState.waiting;
       });
       _poll?.cancel();
-      _poll = Timer.periodic(const Duration(seconds: 2), (_) => unawaited(_check()));
+      _poll = Timer.periodic(
+        const Duration(seconds: 2),
+        (_) => unawaited(_check()),
+      );
       // 立即查一次，别让已经扫了的人等两秒。
       unawaited(_check());
     } on NetEaseException catch (e) {
@@ -142,7 +145,9 @@ class _NetEaseLoginPageState extends ConsumerState<NetEaseLoginPage> {
                 Text(
                   _subline(),
                   textAlign: TextAlign.center,
-                  style: textTheme.bodyMedium?.copyWith(color: _secondary(context)),
+                  style: textTheme.bodyMedium?.copyWith(
+                    color: _secondary(context),
+                  ),
                 ),
                 if (_error != null) ...[
                   const SizedBox(height: 16),
@@ -192,15 +197,16 @@ class _NetEaseLoginPageState extends ConsumerState<NetEaseLoginPage> {
             color: scheme.primary,
           ),
         ),
-        _ => _qrUrl == null
-            ? const SizedBox(width: 220, height: 220)
-            : QrImageView(
-                key: ValueKey(_qrUrl),
-                data: _qrUrl!,
-                size: const Size(220, 220),
-                backgroundColor: Colors.white,
-                padding: const EdgeInsets.all(12),
-              ),
+        _ =>
+          _qrUrl == null
+              ? const SizedBox(width: 220, height: 220)
+              : QrImageView(
+                  key: ValueKey(_qrUrl),
+                  data: _qrUrl!,
+                  size: const Size(220, 220),
+                  backgroundColor: Colors.white,
+                  padding: const EdgeInsets.all(12),
+                ),
       },
     );
   }
