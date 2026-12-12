@@ -76,7 +76,7 @@ void main() {
     });
 
     test('缓存里的原文回到带时间的歌词', () async {
-      store.values['x'] = (lrc: '[00:05.00]缓存里的', source: 'file');
+      store.values['local:x'] = (lrc: '[00:05.00]缓存里的', source: 'file');
       final resolver = LyricsResolver(cache: store);
       final lyrics = await resolver.resolve(
         const Track(
