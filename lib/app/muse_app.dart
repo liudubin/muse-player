@@ -117,8 +117,8 @@ class _ResolverInstallerState extends ConsumerState<_ResolverInstaller> {
   QueueSync? _queueSync;
   AppLifecycleListener? _lifecycle;
 
-  MusicSource _sourceFor(String sourceId) =>
-      ref.read(serverSourcesProvider.notifier).source(serverId) as MusicSource;
+  Future<MusicSource> _sourceFor(String sourceId) =>
+      ref.read(serverSourcesProvider.notifier).source(sourceId);
 
   @override
   void initState() {
