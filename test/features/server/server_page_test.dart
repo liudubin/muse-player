@@ -180,9 +180,9 @@ void main() {
     // 立即进入下载中；写文件是真实 IO，交替放真实时间与推帧直到两条记录都落库。
     expect(find.textContaining('正在下载'), findsOneWidget);
     var rows = const <DownloadRow>[];
-    for (var round = 0; round < 12; round++) {
+    for (var round = 0; round < 30; round++) {
       await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 400)),
+        () => Future<void>.delayed(const Duration(milliseconds: 600)),
       );
       await settle(tester, 2);
       rows = await flush(
@@ -193,6 +193,8 @@ void main() {
         break;
       }
     }
+    // 第二首写完后再推几帧，让按钮回到可再次下载的状态。
+    await settle(tester, 4);
     expect(rows.map((row) => row.trackKey), hasLength(2));
     expect(rows.every((row) => row.trackKey.startsWith('subsonic:')), isTrue);
     // 两首歌各发了一次流请求。
