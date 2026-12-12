@@ -17,10 +17,12 @@ void main() {
           expect(request.url.queryParameters['track_name'], '夜车窗外');
           expect(request.url.queryParameters['duration'], '232');
           return http.Response.bytes(
-            utf8.encode(jsonEncode({
-              'syncedLyrics': '[00:01.00]第一句\n[00:05.00]第二句',
-              'plainLyrics': '第一句\n第二句',
-            })),
+            utf8.encode(
+              jsonEncode({
+                'syncedLyrics': '[00:01.00]第一句\n[00:05.00]第二句',
+                'plainLyrics': '第一句\n第二句',
+              }),
+            ),
             200,
           );
         }),
@@ -58,9 +60,9 @@ void main() {
       final api = LrcLibApi(
         client: MockClient(
           (_) async => http.Response.bytes(
-              utf8.encode(jsonEncode({'instrumental': true})),
-              200,
-            ),
+            utf8.encode(jsonEncode({'instrumental': true})),
+            200,
+          ),
         ),
       );
       expect((await api.find(artist: 'a', title: 'b')).isInstrumental, isTrue);
