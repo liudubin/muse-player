@@ -21,7 +21,10 @@ void main() {
       duration: const Duration(seconds: 200),
     );
     final lyrics = parseLrc(
-      List.generate(30, (i) => '[00:${i.toString().padLeft(2, '0')}.00]第 $i 句').join('\n'),
+      List.generate(
+        30,
+        (i) => '[00:${i.toString().padLeft(2, '0')}.00]第 $i 句',
+      ).join('\n'),
     );
     final snapshot = PlayerSnapshot(
       queue: const PlayQueue(items: ['a.mp3'], index: 0),
@@ -38,9 +41,7 @@ void main() {
             body: NowPlayingPage(
               controller: _FakeController(),
               snapshot: snapshot,
-              lyricsResolver: LyricsResolver(
-                overrides: {'a.mp3': lyrics},
-              ),
+              lyricsResolver: LyricsResolver(overrides: {'a.mp3': lyrics}),
               initialShowLyrics: true,
             ),
           ),
