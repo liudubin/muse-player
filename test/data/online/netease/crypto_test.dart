@@ -19,8 +19,14 @@ void main() {
       // 用固定种子的随机数，这样随机密钥可预测。
       final crypto = NetEaseCrypto(random: Random(42));
       final body = crypto.weapi({'hello': '世界'});
-      final first = _aesCbcDecrypt(base64.decode(body['params']!), _secretKeyFor(42));
-      final plain = _aesCbcDecrypt(base64.decode(first), NetEaseCrypto.presetKey);
+      final first = _aesCbcDecrypt(
+        base64.decode(body['params']!),
+        _secretKeyFor(42),
+      );
+      final plain = _aesCbcDecrypt(
+        base64.decode(first),
+        NetEaseCrypto.presetKey,
+      );
       expect(utf8.decode(plain), '{"hello":"世界"}');
     });
 
@@ -50,7 +56,10 @@ void main() {
     test('输出大写十六进制，能用同一密钥解回', () {
       final encrypted = const NetEaseCrypto().eapi({'id': '123'});
       expect(encrypted, matches(RegExp(r'^[0-9A-F]+$')));
-      final plain = _aesEcbDecrypt(_hexToBytes(encrypted), NetEaseCrypto.eapiKey);
+      final plain = _aesEcbDecrypt(
+        _hexToBytes(encrypted),
+        NetEaseCrypto.eapiKey,
+      );
       expect(utf8.decode(plain), '{"id":"123"}');
     });
   });
@@ -58,10 +67,7 @@ void main() {
   group('NetEaseCrypto.linuxapi', () {
     test('密钥不同，输出不同', () {
       const crypto = NetEaseCrypto();
-      expect(
-        crypto.linuxapi({'a': 1}),
-        isNot(crypto.eapi({'a': 1})),
-      );
+      expect(crypto.linuxapi({'a': 1}), isNot(crypto.eapi({'a': 1})));
     });
   });
 }
@@ -109,6 +115,7 @@ Uint8List _aesEcbDecrypt(Uint8List cipherText, String key) {
 
 Uint8List _hexToBytes(String hex) {
   return Uint8List.fromList([
-    for (var i = 0; i < hex.length; i += 2) int.parse(hex.substring(i, i + 2), radix: 16),
+    for (var i = 0; i < hex.length; i += 2)
+      int.parse(hex.substring(i, i + 2), radix: 16),
   ]);
 }

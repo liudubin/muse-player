@@ -56,10 +56,7 @@ class NetEaseCrypto {
         true,
         PaddedBlockCipherParameters<ParametersWithIV, Null>(
           PKCS7Padding(),
-          ParametersWithIV(
-            KeyParameter(utf8.encode(key)),
-            utf8.encode(iv),
-          ),
+          ParametersWithIV(KeyParameter(utf8.encode(key)), utf8.encode(iv)),
         ),
       );
     final input = utf8.encode(plain);
@@ -71,15 +68,22 @@ class NetEaseCrypto {
 
   String _aesEcbHex(String plain, String key) {
     final cipher = ECBBlockCipher(AESEngine())
-      ..init(true, PaddedBlockCipherParameters<KeyParameter, Null>(
-        PKCS7Padding(),
-        KeyParameter(utf8.encode(key)),
-      ));
+      ..init(
+        true,
+        PaddedBlockCipherParameters<KeyParameter, Null>(
+          PKCS7Padding(),
+          KeyParameter(utf8.encode(key)),
+        ),
+      );
     final input = utf8.encode(plain);
     final out = Uint8List(cipher.getOutputSize(input.length));
     var len = cipher.processBlock(input, 0, input.length, out, 0);
     len += cipher.doFinal(out, len);
-    return out.sublist(0, len).map((b) => b.toRadixString(16).padLeft(2, '0')).join().toUpperCase();
+    return out
+        .sublist(0, len)
+        .map((b) => b.toRadixString(16).padLeft(2, '0'))
+        .join()
+        .toUpperCase();
   }
 
   /// RSA 无填充加密：把明文当大整数做模幂，输出十六进制。
