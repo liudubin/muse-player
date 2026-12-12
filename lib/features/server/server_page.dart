@@ -410,7 +410,8 @@ class _RemoteCollectionPageState extends ConsumerState<RemoteCollectionPage> {
                       onPressed:
                           tracks.isEmpty ||
                               _downloading ||
-                              _type == RemoteCollectionKind.playlist && collection.tracks.isEmpty
+                              _type == RemoteCollectionKind.playlist &&
+                                  collection.tracks.isEmpty
                           ? null
                           : () => _downloadAll(tracks),
                       icon: const Icon(Icons.download_outlined),
