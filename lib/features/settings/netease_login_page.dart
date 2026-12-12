@@ -6,6 +6,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../data/online/netease/netease_api.dart';
 import '../../widgets/glass.dart';
+import '../online/netease_providers.dart';
 import 'server_providers.dart';
 
 /// 网易云的登录 cookie 在钥匙串里的键名。
@@ -109,6 +110,8 @@ class _NetEaseLoginPageState extends ConsumerState<NetEaseLoginPage> {
       // 成功：存 cookie，停轮询。
       _poll?.cancel();
       await ref.read(secretStoreProvider).write(netEaseCookieKey, cookie);
+      // 让来源重建，带上新的登录态。
+      ref.invalidate(neteaseCookieProvider);
       if (!mounted) return;
       setState(() => _state = NetEaseLoginState.done);
     } on NetEaseException catch (e) {

@@ -97,9 +97,9 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                 ListTile(
                   leading: const Icon(Icons.cloud_outlined),
                   title: const Text('网易云音乐'),
-                  subtitle: const Text('扫码登录后可以搜索和播放'),
+                  subtitle: const Text('搜索和播放；没登录的话很多歌播不了'),
                   trailing: const Icon(Icons.chevron_right),
-                  onTap: () => context.push('/settings/netease/login'),
+                  onTap: () => context.push('/settings/netease/search'),
                 ),
                 const _SectionTitle('演示封面的来源'),
                 const Padding(

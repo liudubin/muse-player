@@ -15,6 +15,7 @@ import '../data/providers/server_connector.dart';
 import '../data/settings/secret_store.dart';
 import '../domain/music_source.dart';
 import '../domain/server.dart';
+import '../features/online/netease_providers.dart';
 import '../features/radio/radio_providers.dart';
 import '../features/server/server_providers.dart' show serverConfigProvider;
 import '../features/settings/server_providers.dart';
@@ -154,6 +155,7 @@ class _ResolverInstallerState extends ConsumerState<_ResolverInstaller> {
     );
     deps.player.resolver = SourcePlayableResolver(
       sourceFor: _sourceFor,
+      onlineFor: (platform) => onlineSourceFor(ref, platform),
       downloads: manager,
     );
     deps.handler.cover = (track) =>
