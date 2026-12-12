@@ -62,6 +62,13 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
   }
 
   @override
+  void initState() {
+    super.initState();
+    // 直接打开就停在歌词面时（演示截图），首次 build 就要有歌词可找，不能等快照更新。
+    unawaited(_ensureLyrics());
+  }
+
+  @override
   void didUpdateWidget(NowPlayingPage oldWidget) {
     super.didUpdateWidget(oldWidget);
     // 歌词异步找，找到了再 setState；这里不等它。

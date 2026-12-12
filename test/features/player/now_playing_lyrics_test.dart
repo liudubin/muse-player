@@ -53,22 +53,6 @@ void main() {
     await tester.pump();
 
     expect(find.byType(LyricsView), findsOneWidget);
-    // 把 LyricsView 的尺寸和它构建出来的子树打出来：截图里它是空的，这里看它到底建了什么。
-    final viewBox = tester.renderObject<RenderBox>(find.byType(LyricsView));
-    // ignore: avoid_print
-    print('VIEW SIZE: ${viewBox.size}, constraints: ${viewBox.constraints}');
-    final viewElement = tester.element(find.byType(LyricsView));
-    void walk(Element e, int depth) {
-      final widget = e.widget;
-      final box = e.renderObject is RenderBox
-          ? (e.renderObject as RenderBox).size
-          : null;
-      // ignore: avoid_print
-      print('  ${'  ' * depth}${widget.runtimeType} $box');
-      e.visitChildren((c) => walk(c, depth + 1));
-    }
-
-    walk(viewElement, 0);
     final size = tester.getSize(find.byType(ListView));
     // ignore: avoid_print
     print('LIST SIZE: $size');
