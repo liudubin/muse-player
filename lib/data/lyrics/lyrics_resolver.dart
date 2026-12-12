@@ -35,19 +35,19 @@ class LyricsResolver {
     if (byKey != null) return byKey;
     final byTitle = overridesByTitle[track.title];
     if (byTitle != null) return byTitle;
+    // 本地文件：先看同目录同名的 .lrc。远端曲目没有本地文件，直接跳到在线。
     final location = track.location;
-    if (location == null || !location.isScheme('file')) {
-      return const Lyrics.none();
-    }
-    final audio = File.fromUri(location);
-    final lrc = File(
-      '${audio.parent.path}${Platform.pathSeparator}'
-      '${_basenameWithoutExtension(audio.path)}.lrc',
-    );
-    if (await lrc.exists()) {
-      final bytes = await lrc.readAsBytes();
-      final lyrics = parseLrc(_decode(bytes));
-      if (lyrics.hasLines || lyrics.isInstrumental) return lyrics;
+    if (location != null && location.isScheme('file')) {
+      final audio = File.fromUri(location);
+      final lrc = File(
+        '${audio.parent.path}${Platform.pathSeparator}'
+        '${_basenameWithoutExtension(audio.path)}.lrc',
+      );
+      if (await lrc.exists()) {
+        final bytes = await lrc.readAsBytes();
+        final lyrics = parseLrc(_decode(bytes));
+        if (lyrics.hasLines || lyrics.isInstrumental) return lyrics;
+      }
     }
     // 本地没有：远端曲目、或者本地曲目没配 .lrc，再问在线歌词库。
     final api = online;
