@@ -171,10 +171,7 @@ class DemoLibraryServer extends http.BaseClient {
           headers: {'content-type': 'image/jpeg'},
         );
       } on Exception {
-        return http.StreamedResponse(
-          const Stream<List<int>>.empty(),
-          404,
-        );
+        return http.StreamedResponse(const Stream<List<int>>.empty(), 404);
       }
     }
     final body = switch (view) {
