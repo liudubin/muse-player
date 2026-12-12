@@ -78,15 +78,16 @@ void main() {
       expect(source.saved.single.$2, 1);
       expect(source.saved.single.$3, Duration.zero);
 
-      // 5 秒后换了歌：不立刻存。
+      // 5 秒后换了歌：不立刻存，而是挂一个 10 秒后的计时器。
       now = now.add(const Duration(seconds: 5));
       live.player.playAt(2);
       async.flushMicrotasks();
       expect(source.saved, hasLength(1));
+      expect(async.pendingTimers, hasLength(1));
 
       // 到 15 秒时存最后一次的状态。
       now = now.add(const Duration(seconds: 10));
-      async.elapse(const Duration(seconds: 10));
+      async.elapse(const Duration(seconds: 10, milliseconds: 200));
       async.flushMicrotasks();
       expect(source.saved, hasLength(2));
       expect(source.saved.last.$2, 2);

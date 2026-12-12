@@ -108,7 +108,7 @@ class QueueSync {
     }
   }
 
-  /// 立刻把待存的内容写到服务器。存不上就算了，等下一次；不打扰用户。
+  /// 立刻把待存的内容写到服务器。存不上就留着下次再存；不打扰用户。
   Future<void> flush() async {
     _timer?.cancel();
     _timer = null;
@@ -122,7 +122,8 @@ class QueueSync {
       final source = await sourceFor(plan.serverId);
       await source.savePlayQueue(plan.tracks, plan.index, plan.position);
     } on MusicSourceException {
-      // 连不上就等下次。
+      // 连不上就等下次；期间若有更新的改动，以更新的为准。
+      _pending ??= plan;
     }
   }
 
