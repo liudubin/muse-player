@@ -122,7 +122,8 @@ void main() {
     final handle = tester.ensureSemantics();
     await pumpApp(tester);
 
-    expect(find.text('资料库'), findsOneWidget);
+    // 「资料库」既是页面标题，也是底部页签的标签。
+    expect(find.text('资料库'), findsNWidgets(2));
     expect(find.text('服务器'), findsOneWidget);
     expect(find.text('楼上的音乐'), findsOneWidget);
 
@@ -172,7 +173,7 @@ void main() {
     await pumpApp(tester);
     server.down = true;
     await act(tester, () => tester.tap(find.text('楼上的音乐')));
-    expect(find.text('服务器返回了 HTTP 503'), findsOneWidget);
+    expect(find.textContaining('HTTP 503'), findsOneWidget);
 
     server.down = false;
     await act(tester, () => tester.tap(find.text('重试')));

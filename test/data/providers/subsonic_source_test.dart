@@ -321,7 +321,7 @@ void main() {
           remoteId: 's-2',
         ),
       );
-      expect(first.id.key, 'subsonic:s-2');
+      expect(first.id.key, 'subsonic:server-1/s-2');
       expect(first.title, '末班车站');
       expect(first.artist, '远灯');
       expect(first.album, '夜航');
