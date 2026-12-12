@@ -145,7 +145,7 @@ Available keys for -exportOptionsPlist:
 swift-driver version: 1.148.6 Apple Swift version 6.3.3 (swiftlang-6.3.3.1.3 clang-2100.1.1.101)
 Target: arm64-apple-macosx26.0
 1.17.0
-[32mPlease update using `gem install fastlane`[0m
+#######################################################################
 rustc 1.100.1 (20ddd0171 2026-11-25)
 Python 3.15.2
 ```
