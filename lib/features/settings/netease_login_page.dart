@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../data/online/netease/netease_api.dart';
-import '../../data/settings/secret_store.dart';
 import '../../widgets/glass.dart';
 import 'server_providers.dart';
 
