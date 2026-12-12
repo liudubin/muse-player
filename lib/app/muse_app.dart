@@ -10,6 +10,7 @@ import '../audio/playable_resolver.dart';
 import '../audio/queue_sync.dart';
 import '../data/db/database.dart' show ServerRow;
 import '../data/downloads/download_manager.dart';
+import '../data/lyrics/lyrics_resolver.dart';
 import '../data/providers/server_connector.dart';
 import '../data/settings/secret_store.dart';
 import '../domain/music_source.dart';
@@ -83,6 +84,16 @@ class _MuseAppState extends State<MuseApp> {
               db: widget.deps.db,
               secrets: _demoSecrets!,
               clientFactory: DemoLibraryServer.new,
+            ),
+          ),
+        // 演示曲目没有真实文件，歌词由这张表给：按标题对上「夜车窗外」。
+        if (widget.demo != null)
+          lyricsResolverProvider.overrideWithValue(
+            LyricsResolver(
+              overrides: {
+                for (final track in DemoCatalog.tracks(const {}))
+                  if (track.title == '夜车窗外') track.id.key: demoLyrics(),
+              },
             ),
           ),
       ],

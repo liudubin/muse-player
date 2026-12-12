@@ -23,10 +23,18 @@ class NowPlayingPage extends StatefulWidget {
     super.key,
     required this.controller,
     required this.snapshot,
+    this.lyricsResolver = const LyricsResolver(),
+    this.initialShowLyrics = false,
   });
 
   final PlayerController controller;
   final PlayerSnapshot snapshot;
+
+  /// 找歌词的策略；演示模式传入带固定歌词的版本。
+  final LyricsResolver lyricsResolver;
+
+  /// 打开就停在歌词面；演示截图用，正常使用时点封面才翻过去。
+  final bool initialShowLyrics;
 
   @override
   State<NowPlayingPage> createState() => _NowPlayingPageState();
@@ -35,7 +43,7 @@ class NowPlayingPage extends StatefulWidget {
 class _NowPlayingPageState extends State<NowPlayingPage> {
   Color? _ambient;
   Track? _ambientFor;
-  bool _showLyrics = false;
+  late bool _showLyrics = widget.initialShowLyrics;
   Lyrics? _lyrics;
   Track? _lyricsFor;
 
@@ -45,9 +53,9 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
     if (identical(track, _lyricsFor)) return;
     _lyricsFor = track;
     _lyrics = null;
-    _showLyrics = false;
+    _showLyrics = widget.initialShowLyrics;
     if (track == null) return;
-    final found = await const LyricsResolver().resolve(track);
+    final found = await widget.lyricsResolver.resolve(track);
     if (!mounted || !identical(track, widget.snapshot.current)) return;
     setState(() => _lyrics = found);
   }

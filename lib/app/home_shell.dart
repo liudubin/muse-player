@@ -91,7 +91,9 @@ class _MiniPlayerHost extends ConsumerWidget {
 
 /// 全屏播放页：订阅播放状态。
 class NowPlayingHost extends ConsumerWidget {
-  const NowPlayingHost({super.key});
+  const NowPlayingHost({super.key, this.initialShowLyrics = false});
+
+  final bool initialShowLyrics;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -100,6 +102,8 @@ class NowPlayingHost extends ConsumerWidget {
     return NowPlayingPage(
       controller: ref.read(depsProvider).player,
       snapshot: snapshot,
+      lyricsResolver: ref.read(lyricsResolverProvider),
+      initialShowLyrics: initialShowLyrics,
     );
   }
 }
@@ -208,14 +212,23 @@ GoRouter buildRouter() {
       ),
       GoRoute(
         path: '/now-playing',
-        pageBuilder: (context, state) => nowPlayingPage(context, state),
+        pageBuilder: (context, state) => nowPlayingPage(
+          context,
+          state,
+          // ?face=lyrics 打开就停在歌词面；演示截图用。
+          initialShowLyrics: state.uri.queryParameters['face'] == 'lyrics',
+        ),
       ),
     ],
   );
 }
 
 /// 正在播放页的入口：从下往上推开，封面在两页之间原地放大。减弱动效时不做转场。
-Page<void> nowPlayingPage(BuildContext context, GoRouterState state) {
+Page<void> nowPlayingPage(
+  BuildContext context,
+  GoRouterState state, {
+  bool initialShowLyrics = false,
+}) {
   final reduceMotion = MediaQuery.disableAnimationsOf(context);
   const duration = Duration(milliseconds: 380);
   return CustomTransitionPage<void>(
@@ -241,6 +254,6 @@ Page<void> nowPlayingPage(BuildContext context, GoRouterState state) {
         ),
       );
     },
-    child: const NowPlayingHost(),
+    child: NowPlayingHost(initialShowLyrics: initialShowLyrics),
   );
 }

@@ -12,6 +12,7 @@ import 'package:http/http.dart' as http;
 import '../audio/silent_backend.dart';
 import '../data/db/database.dart';
 import '../data/library/library_scanner.dart' show joinPath;
+import '../data/lyrics/lrc.dart';
 import '../data/providers/server_connector.dart';
 import '../data/radio/radio_browser_api.dart';
 import '../domain/radio_station.dart';
@@ -24,6 +25,41 @@ import '../platform/native_bridge.dart';
 import 'app_dependencies.dart';
 
 /// 截图与预览用的启动参数：`--muse-demo` 开启演示模式，`--muse-screen=<画面>` 指定停在哪一页。
+/// 演示用的歌词：给正在播的那首（「夜车窗外」）配一段，时间按演示的播放位置（94 秒）排，
+/// 截图时当前行落在视口中间。
+Lyrics demoLyrics() => parseLrc('''
+[00:00.00]夜车窗外
+[00:04.00]路灯一盏一盏往后退
+[00:08.00]你靠着窗睡着了
+[00:12.00]我把音量调低了一点
+[00:16.00]城市在玻璃上流成一条河
+[00:20.00]我们谁都没说话
+[00:24.00]电台里放着一首老歌
+[00:28.00]是你在 KTV 唱过的那首
+[00:32.00]你当时站在沙发上说
+[00:36.00]这首要唱给十年后的自己
+[00:40.00]十年后就是这个晚上
+[00:44.00]你却不记得这句了
+[00:48.00]我也没有提醒你
+[00:52.00]车过了江
+[00:56.00]桥上的灯是暖黄色的
+[01:00.00]你说想看海
+[01:04.00]这条路不经过海
+[01:08.00]但末班车会经过江
+[01:12.00]江和海差不多
+[01:16.00]都是黑的一片亮
+[01:20.00]副歌来的时候你醒了
+[01:24.00]你跟着哼了两句
+[01:28.00]又闭上眼睛
+[01:32.00]这一段路好像特别长
+[01:36.00]又好像一下子就到了
+[01:40.00]司机说终点站到了
+[01:44.00]你没有动
+[01:48.00]我也没有动
+[01:52.00]车灯灭了又亮
+[01:56.00]我们就坐到了最后一站
+''');
+
 class DemoPlan {
   const DemoPlan({required this.screen});
 
@@ -32,6 +68,7 @@ class DemoPlan {
   static const screens = [
     'library',
     'now-playing',
+    'lyrics',
     'queue',
     'radio',
     'settings',
@@ -662,7 +699,7 @@ Future<void> runDemoPlan(
   );
   await deps.player.seek(const Duration(seconds: 94));
   await Future<void>.delayed(const Duration(milliseconds: 700));
-  router.push('/now-playing');
+  router.push(plan.screen == 'lyrics' ? '/now-playing?face=lyrics' : '/now-playing');
   await Future<void>.delayed(const Duration(milliseconds: 1200));
   if (plan.screen == 'queue') {
     final context = router.routerDelegate.navigatorKey.currentContext;
