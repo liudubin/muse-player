@@ -47,13 +47,19 @@ class PlaylistEntry {
   }
 }
 
-/// 已添加的服务器，歌单页要按它分组并刷新镜像。
-final playlistServersProvider = FutureProvider.autoDispose<List<ServerConfig>>((
+/// 已添加的服务器，歌单页要按它分组并刷新镜像。监听表：添加服务器后列表会自己更新。
+final playlistServersProvider = StreamProvider.autoDispose<List<ServerConfig>>((
   ref,
-) async {
+) {
   final db = ref.watch(depsProvider).db;
-  final rows = await db.select(db.servers).get();
-  return [for (final row in rows) row.toDomain()];
+  final query =
+      db.select(db.servers)..orderBy([
+        (row) => OrderingTerm.asc(row.createdAt),
+        (row) => OrderingTerm.asc(row.name),
+      ]);
+  return query.watch().map(
+    (rows) => [for (final row in rows) row.toDomain()],
+  );
 });
 
 /// 本地表里的歌单，按名字排；进入歌单页时它随镜像更新。
