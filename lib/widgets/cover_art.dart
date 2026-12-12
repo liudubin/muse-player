@@ -1,12 +1,15 @@
 import 'dart:io';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/track.dart';
+import '../features/settings/server_providers.dart';
 
-/// 封面。有缓存文件就显示图片，没有就给一张按曲目稳定取色的占位。
+/// 封面。本地曲目读缓存文件；远端曲目用服务器给的地址（来源已经加载时才有）；
+/// 都没有就给一张按曲目稳定取色的占位。
 /// [heroTag] 相同的两处封面之间会做原地放大的过渡。
-class CoverArt extends StatelessWidget {
+class CoverArt extends ConsumerWidget {
   const CoverArt({
     super.key,
     required this.track,
@@ -25,12 +28,24 @@ class CoverArt extends StatelessWidget {
   final double elevation;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    // 远端曲目的封面引用要由它所属服务器的来源换成地址；来源加载好了这里会重建。
+    final sources = ref.watch(serverSourcesProvider);
     final coverPath = track.coverPath;
-    final image = coverPath == null
+    final remote = track.id.kind == SourceKind.subsonic || track.id.kind == SourceKind.jellyfin;
+    final ImageProvider? provider;
+    if (coverPath == null) {
+      provider = null;
+    } else if (remote) {
+      final uri = sources[track.id.sourceId]?.coverUri(coverPath, size: size > 200 ? 1024 : 600);
+      provider = uri == null ? null : NetworkImage(uri.toString());
+    } else {
+      provider = FileImage(File(coverPath));
+    }
+    final image = provider == null
         ? _PlaceholderCover(track: track)
-        : Image.file(
-            File(coverPath),
+        : Image(
+            image: provider,
             width: size,
             height: size,
             fit: BoxFit.cover,

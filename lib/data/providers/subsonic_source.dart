@@ -252,7 +252,7 @@ class SubsonicSource implements MusicSource {
     return SearchResults(
       albums: [for (final raw in _list(result['album'])) ?_album(raw)],
       artists: [for (final raw in _list(result['artist'])) ?_artist(raw)],
-      tracks: [for (final raw in _list(result['song'])) ?_track(raw, this.id)],
+      tracks: [for (final raw in _list(result['song'])) ?_track(raw, id)],
     );
   }
 
@@ -366,7 +366,7 @@ class SubsonicSource implements MusicSource {
     final body = await _call('getPlayQueue.view', const {});
     final raw = _map(body['playQueue']);
     final entries = [
-      for (final entry in _list(raw['entry'])) ?_track(entry, this.id),
+      for (final entry in _list(raw['entry'])) ?_track(entry, id),
     ];
     if (entries.isEmpty) {
       return null;

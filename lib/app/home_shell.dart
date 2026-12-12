@@ -7,6 +7,7 @@ import '../features/library/library_page.dart';
 import '../features/player/mini_player.dart';
 import '../features/player/now_playing_page.dart';
 import '../features/radio/radio_page.dart';
+import '../features/server/server_page.dart';
 import '../features/settings/server_form_page.dart';
 import '../features/settings/settings_page.dart';
 import 'providers.dart';
@@ -134,6 +135,40 @@ GoRouter buildRouter() {
               GoRoute(
                 path: '/',
                 builder: (context, state) => const LibraryPage(),
+                routes: [
+                  // 一台服务器：首页、专辑、歌单、艺人。都在资料库这个页签里。
+                  GoRoute(
+                    path: 'server/:serverId',
+                    builder: (context, state) =>
+                        ServerPage(serverId: state.pathParameters['serverId']!),
+                    routes: [
+                      GoRoute(
+                        path: 'album/:albumId',
+                        builder: (context, state) => RemoteCollectionPage(
+                          serverId: state.pathParameters['serverId']!,
+                          collectionId: state.uri.decodeComponent(state.pathParameters['albumId']!),
+                          kind: 'album',
+                        ),
+                      ),
+                      GoRoute(
+                        path: 'playlist/:playlistId',
+                        builder: (context, state) => RemoteCollectionPage(
+                          serverId: state.pathParameters['serverId']!,
+                          collectionId: state.uri.decodeComponent(state.pathParameters['playlistId']!),
+                          kind: 'playlist',
+                        ),
+                      ),
+                      GoRoute(
+                        path: 'artist/:artistId',
+                        builder: (context, state) => ArtistPage(
+                          serverId: state.pathParameters['serverId']!,
+                          artistId: state.uri.decodeComponent(state.pathParameters['artistId']!),
+                          name: state.uri.queryParameters['name'] ?? '艺人',
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ],
           ),

@@ -1,12 +1,15 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/providers.dart';
+import '../../domain/server.dart';
 import '../../domain/track.dart';
 import '../../widgets/cover_art.dart';
 import '../../widgets/row_menu.dart';
 import '../../widgets/tap_icon.dart';
+import '../settings/server_providers.dart';
 
 enum _LibraryMenu { addFolder, scan, manageFolders }
 
@@ -78,6 +81,8 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
       body: Column(
         children: [
           if (action.busy) const LinearProgressIndicator(minHeight: 3),
+          // 添加了服务器才有这一排；点一台就进去浏览。
+          const _ServerShelf(),
           Expanded(
             child: tracks.when(
               loading: () => const Center(child: CircularProgressIndicator()),
@@ -144,6 +149,49 @@ const _trackMenu = <PopupMenuEntry<_TrackMenu>>[
   PopupMenuItem(value: _TrackMenu.playNext, child: Text('下一首播放')),
   PopupMenuItem(value: _TrackMenu.addToQueue, child: Text('加入队列')),
 ];
+
+/// 资料库顶部的一排服务器：添加了才有。每台一张小卡片，点进去浏览。
+class _ServerShelf extends ConsumerWidget {
+  const _ServerShelf();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final servers = ref.watch(serversProvider).value ?? const <ServerConfig>[];
+    if (servers.isEmpty) {
+      return const SizedBox(width: 0, height: 0);
+    }
+    final textTheme = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+          child: Text('服务器', style: textTheme.titleSmall),
+        ),
+        SizedBox(
+          height: 64,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            itemCount: servers.length,
+            separatorBuilder: (context, index) => const SizedBox(width: 8),
+            itemBuilder: (context, index) {
+              final server = servers[index];
+              return ActionChip(
+                avatar: const Icon(Icons.dns_outlined, size: 18),
+                label: Text(server.name),
+                // 同一对象一个说法：卡片上的说明就是设置页里的那一行。
+                tooltip: server.subtitle,
+                onPressed: () => context.push('/server/${server.id}'),
+              );
+            },
+          ),
+        ),
+        const SizedBox(height: 4),
+      ],
+    );
+  }
+}
 
 class _TrackTile extends StatelessWidget {
   const _TrackTile({
