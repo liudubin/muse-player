@@ -7,6 +7,7 @@ import '../../app/retry.dart';
 import '../../audio/player_controller.dart';
 import '../../domain/library_models.dart';
 import '../../domain/track.dart';
+import '../../widgets/glass.dart';
 import '../../widgets/tap_icon.dart';
 import '../settings/server_providers.dart';
 import 'server_providers.dart';
@@ -34,7 +35,8 @@ class _ServerPageState extends ConsumerState<ServerPage> {
   Widget build(BuildContext context) {
     final server = ref.watch(serverConfigProvider(widget.serverId)).value;
     return Scaffold(
-      appBar: AppBar(
+      extendBodyBehindAppBar: true,
+      appBar: MuseGlassAppBar(
         title: Text(server?.name ?? '服务器'),
         actions: [
           TapIcon(
@@ -57,7 +59,12 @@ class _ServerPageState extends ConsumerState<ServerPage> {
           ),
         ],
       ),
-      body: _ServerHome(serverId: widget.serverId),
+      body: Padding(
+        padding: EdgeInsets.only(
+          top: MediaQuery.paddingOf(context).top + kToolbarHeight,
+        ),
+        child: _ServerHome(serverId: widget.serverId),
+      ),
     );
   }
 
@@ -159,8 +166,12 @@ class _ServerSearchPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final results = ref.watch(serverSearchProvider((serverId, query)));
     return Scaffold(
-      appBar: AppBar(title: Text('「$query」')),
-      body: results.when(
+      appBar: MuseGlassAppBar(title: Text('「$query」')),
+      body: Padding(
+        padding: EdgeInsets.only(
+          top: MediaQuery.paddingOf(context).top + kToolbarHeight,
+        ),
+        child: results.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, stackTrace) => _ServerError(
           message: error is MusicSourceException
@@ -197,6 +208,7 @@ class _ServerSearchPage extends ConsumerWidget {
           );
         },
       ),
+      )
     );
   }
 }
@@ -328,10 +340,14 @@ class _RemoteCollectionPageState extends ConsumerState<RemoteCollectionPage> {
     );
     final textTheme = Theme.of(context).textTheme;
     return Scaffold(
-      appBar: AppBar(
+      appBar: MuseGlassAppBar(
         title: Text(type == RemoteCollectionKind.playlist ? '歌单' : '专辑'),
       ),
-      body: collection.when(
+      body: Padding(
+        padding: EdgeInsets.only(
+          top: MediaQuery.paddingOf(context).top + kToolbarHeight,
+        ),
+        child: collection.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, stackTrace) => _ServerError(
           message: error is MusicSourceException
@@ -448,6 +464,7 @@ class _RemoteCollectionPageState extends ConsumerState<RemoteCollectionPage> {
           );
         },
       ),
+      )
     );
   }
 }
@@ -477,8 +494,12 @@ class ArtistPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final albums = ref.watch(ArtistPage.albums((serverId, artistId)));
     return Scaffold(
-      appBar: AppBar(title: Text(name)),
-      body: albums.when(
+      appBar: MuseGlassAppBar(title: Text(name)),
+      body: Padding(
+        padding: EdgeInsets.only(
+          top: MediaQuery.paddingOf(context).top + kToolbarHeight,
+        ),
+        child: albums.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, stackTrace) => _ServerError(
           message: error is MusicSourceException
@@ -507,6 +528,7 @@ class ArtistPage extends ConsumerWidget {
           );
         },
       ),
+      )
     );
   }
 }
