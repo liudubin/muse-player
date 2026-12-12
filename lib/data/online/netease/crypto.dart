@@ -57,7 +57,8 @@ class NetEaseCrypto {
     final parser = ASN1Parser(base64.decode(publicKeyBody));
     final outer = parser.nextObject() as ASN1Sequence;
     final bitString = outer.elements![1] as ASN1BitString;
-    final inner = ASN1Parser(bitString.valueBytes!).nextObject() as ASN1Sequence;
+    final inner =
+        ASN1Parser(bitString.valueBytes!).nextObject() as ASN1Sequence;
     final modulus = (inner.elements![0] as ASN1Integer).integer!;
     final exponent = (inner.elements![1] as ASN1Integer).integer!;
     return (modulus, exponent);
