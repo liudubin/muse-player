@@ -86,8 +86,8 @@ void main() {
 
     test('只在高频有能量时，高条亮、低条不亮', () {
       final mags = List<double>.filled(1024, 0);
-      // 10 kHz 在 44.1k 采样、1024 点 FFT 里约在 bin 232。
-      for (var i = 220; i < 250; i++) {
+      // bin 宽 = nyquist / 点数 = 22050 / 1024 ≈ 21.5 Hz；12 kHz 约在 bin 557。
+      for (var i = 550; i < 565; i++) {
         mags[i] = 1;
       }
       final out = spectrum.bin(mags, sampleRate: 44100);
