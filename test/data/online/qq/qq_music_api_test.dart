@@ -76,13 +76,19 @@ void main() {
           'data': {
             'sip': ['https://ws.stream.qq.com', 'http://ws.stream.qq.com'],
             'midurlinfo': [
-              {'songmid': '003rJSwm3TechU', 'purl': 'C400003rJSwm3TechU.m4a?x=1'},
+              {
+                'songmid': '003rJSwm3TechU',
+                'purl': 'C400003rJSwm3TechU.m4a?x=1',
+              },
             ],
           },
         },
       };
       final uri = await api().songUrl('003rJSwm3TechU');
-      expect(uri.toString(), 'https://ws.stream.qq.comC400003rJSwm3TechU.m4a?x=1');
+      expect(
+        uri.toString(),
+        'https://ws.stream.qq.comC400003rJSwm3TechU.m4a?x=1',
+      );
     });
 
     test('purl 为空时返回 null', () async {
@@ -135,10 +141,7 @@ void main() {
 
   group('QqMusicApi.lyric', () {
     test('LRC 原文按 LRC 解析', () async {
-      response = {
-        'lyric': '[00:01.00]第一句\n[00:05.00]第二句',
-        'islyric': 1,
-      };
+      response = {'lyric': '[00:01.00]第一句\n[00:05.00]第二句', 'islyric': 1};
       final lyrics = await api().lyric('m');
       expect(lyrics.lines.map((l) => l.text), ['第一句', '第二句']);
       expect(sent.single.url.queryParameters['songmid'], 'm');
