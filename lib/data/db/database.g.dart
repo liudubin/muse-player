@@ -4571,7 +4571,7 @@ class $DownloadedTracksTable extends DownloadedTracks
 }
 
 class DownloadRow extends DataClass implements Insertable<DownloadRow> {
-  /// 曲目标识的字符串形式（TrackId.key），例如 subsonic:<serverId>:<remoteId>。
+  /// 曲目标识的字符串形式（TrackId.key），例如 `subsonic:<serverId>:<remoteId>`。
   final String trackKey;
   final String serverId;
   final String remoteId;
