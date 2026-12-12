@@ -132,6 +132,12 @@ void main() {
     print(
       'DIAG rows=${[for (final r in diagRows) r.name]} requests=${server.requests.take(12)}',
     );
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(ListTile).first),
+      listen: false,
+    );
+    // ignore: avoid_print
+    print('DIAG stream=${container.read(localPlaylistsProvider)}');
     expect(find.text('夜跑'), findsOneWidget);
     expect(find.textContaining('楼上的音乐'), findsOneWidget);
 
