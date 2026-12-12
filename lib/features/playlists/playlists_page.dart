@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:drift/drift.dart' show OrderingTerm;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -45,6 +46,15 @@ class PlaylistEntry {
     return count == null ? name : '$name · $count 首';
   }
 }
+
+/// 已添加的服务器，歌单页要按它分组并刷新镜像。
+final playlistServersProvider = FutureProvider.autoDispose<List<ServerConfig>>((
+  ref,
+) async {
+  final db = ref.watch(depsProvider).db;
+  final rows = await db.select(db.servers).get();
+  return [for (final row in rows) row.toDomain()];
+});
 
 /// 本地表里的歌单，按名字排；进入歌单页时它随镜像更新。
 final localPlaylistsProvider = StreamProvider<List<PlaylistRow>>((ref) {
@@ -105,8 +115,7 @@ class PlaylistsPage extends ConsumerWidget {
           for (final server in (servers.value ?? const <ServerConfig>[])) {
             unawaited(
               ref
-                  .read(mirrorProvider(_targetFor(server)))
-                  .future
+                  .read(mirrorProvider(_targetFor(server)).future)
                   .then(
                     (_) => ref.invalidate(localPlaylistsProvider),
                     onError: (Object _) {},
