@@ -30,9 +30,9 @@ void main() {
         child: MaterialApp(
           home: Scaffold(
             body: LyricsView(
-            controller: _FakeController(),
-            snapshot: snapshot,
-            lyrics: lyrics,
+              controller: _FakeController(),
+              snapshot: snapshot,
+              lyrics: lyrics,
               onBack: () {},
             ),
           ),
