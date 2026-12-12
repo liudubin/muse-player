@@ -197,15 +197,16 @@ class _NetEaseLoginPageState extends ConsumerState<NetEaseLoginPage> {
             color: scheme.primary,
           ),
         ),
-        _ => _qrUrl == null
-            ? const SizedBox(width: 220, height: 220)
-            : QrImageView(
-                key: ValueKey(_qrUrl),
-                data: _qrUrl!,
-                size: 220,
-                backgroundColor: Colors.white,
-                padding: const EdgeInsets.all(12),
-              ),
+        _ =>
+          _qrUrl == null
+              ? const SizedBox(width: 220, height: 220)
+              : QrImageView(
+                  key: ValueKey(_qrUrl),
+                  data: _qrUrl!,
+                  size: 220,
+                  backgroundColor: Colors.white,
+                  padding: const EdgeInsets.all(12),
+                ),
       },
     );
   }
