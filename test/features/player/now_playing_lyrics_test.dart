@@ -60,11 +60,14 @@ void main() {
     final viewElement = tester.element(find.byType(LyricsView));
     void walk(Element e, int depth) {
       final widget = e.widget;
-      final box = e.renderObject is RenderBox ? (e.renderObject as RenderBox).size : null;
+      final box = e.renderObject is RenderBox
+          ? (e.renderObject as RenderBox).size
+          : null;
       // ignore: avoid_print
       print('  ${'  ' * depth}${widget.runtimeType} $box');
       e.visitChildren((c) => walk(c, depth + 1));
     }
+
     walk(viewElement, 0);
     final size = tester.getSize(find.byType(ListView));
     // ignore: avoid_print
