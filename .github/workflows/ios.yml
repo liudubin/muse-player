@@ -215,10 +215,12 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/private_keys"
           KEY_PATH="$RUNNER_TEMP/private_keys/AuthKey_${APPSTORE_API_KEY_ID}.p8"
-          printf '%s' "$APPSTORE_API_PRIVATE_KEY" > "$KEY_PATH"
-          # 清洗粘贴可能引入的 CRLF 和多余空白
-          sed -i '' -e $'s/\r$//' "$KEY_PATH"
-          if [ "$(tail -c 1 "$KEY_PATH" | od -An -c | tr -d ' \n')" != '\n' ]; then echo >> "$KEY_PATH"; fi
+          # 从 Secret 重构 PEM：去全部空白，按 64 字符一行重拆，加 BEGIN/END 头尾
+          {
+            echo "-----BEGIN PRIVATE KEY-----"
+            printf '%s' "$APPSTORE_API_PRIVATE_KEY" | tr -d ' \t\n\r' | fold -w 64
+            echo "-----END PRIVATE KEY-----"
+          } > "$KEY_PATH"
           # PEM 需要以换行结尾
           if [ "$(tail -c 1 "$KEY_PATH" | wc -l)" -eq 0 ]; then echo >> "$KEY_PATH"; fi
           chmod 600 "$KEY_PATH"
