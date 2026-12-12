@@ -219,6 +219,20 @@ jobs:
           printf '%s\n' "$APPSTORE_API_PRIVATE_KEY" | sed -e $'s/\r$//' -e '/^$/d' > "$KEY_PATH"
           wc -l < "$KEY_PATH" | sed 's/^/pem lines: /'
           openssl pkey -in "$KEY_PATH" -noout 2>&1 | head -1 | sed 's/^/openssl: /' || true
+      - name: Check the app exists in App Store Connect
+        if: steps.signing.outputs.signed == '1'
+        run: |
+          # 自动签名要能找到（或创建）描述文件，前提是 App Store Connect 里有这个 Bundle ID 的 App。
+          # 查得到就继续；查不到把「该做什么」说清楚，比 xcodebuild 的一堆 No profiles 好读。
+          xcrun altool --list-apps \
+            --type ios --issuer "$APPSTORE_ISSUER_ID" \
+            --apiKey "$APPSTORE_API_KEY_ID" \
+            --key "$KEY_PATH" 2>&1 | tee altool-apps.log | tail -n 20
+          if ! grep -q "com.liudubin.museplayer" altool-apps.log; then
+            echo "::error::App Store Connect 里没有 com.liudubin.museplayer 这个 App。去 appstoreconnect.apple.com → 我的 App → 新建 App（Bundle ID 选 com.liudubin.museplayer），然后重新触发流水线。"
+            exit 1
+          fi
+
       - name: Archive (signed)
         if: steps.signing.outputs.signed == '1'
         run: |
