@@ -45,7 +45,10 @@ class _ServerPageState extends ConsumerState<ServerPage> {
               }
               await Navigator.of(context).push(
                 MaterialPageRoute<void>(
-                  builder: (context) => _ServerSearchPage(serverId: widget.serverId, query: query),
+                  builder: (context) => _ServerSearchPage(
+                    serverId: widget.serverId,
+                    query: query,
+                  ),
                 ),
               );
             },
@@ -93,10 +96,8 @@ class _ServerHome extends ConsumerWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 itemCount: home.recent.length,
                 separatorBuilder: (context, index) => const SizedBox(width: 12),
-                itemBuilder: (context, index) => _AlbumTile(
-                  serverId: serverId,
-                  album: home.recent[index],
-                ),
+                itemBuilder: (context, index) =>
+                    _AlbumTile(serverId: serverId, album: home.recent[index]),
               ),
             ),
           const SizedBox(height: 20),
@@ -160,8 +161,11 @@ class _ServerSearchPage extends ConsumerWidget {
       body: results.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, stackTrace) => _ServerError(
-          message: error is MusicSourceException ? error.message : '搜索失败：$error',
-          onRetry: () => ref.invalidate(serverSearchProvider((serverId, query))),
+          message: error is MusicSourceException
+              ? error.message
+              : '搜索失败：$error',
+          onRetry: () =>
+              ref.invalidate(serverSearchProvider((serverId, query))),
         ),
         data: (results) {
           if (results.isEmpty) {
@@ -184,7 +188,8 @@ class _ServerSearchPage extends ConsumerWidget {
               ],
               if (results.tracks.isNotEmpty) ...[
                 const _SectionTitle('曲目'),
-                for (final track in results.tracks) _RemoteTrackTile(track: track, queue: results.tracks),
+                for (final track in results.tracks)
+                  _RemoteTrackTile(track: track, queue: results.tracks),
               ],
             ],
           );
@@ -234,7 +239,10 @@ class _SearchDialogState extends State<_SearchDialog> {
         onSubmitted: (value) => Navigator.of(context).pop(value.trim()),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('取消')),
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('取消'),
+        ),
         TextButton(
           onPressed: () => Navigator.of(context).pop(_controller.text.trim()),
           child: const Text('搜索'),
@@ -261,16 +269,26 @@ class RemoteCollectionPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final type = kind == 'playlist' ? RemoteCollectionKind.playlist : RemoteCollectionKind.album;
-    final collection = ref.watch(remoteCollectionProvider((serverId, collectionId, type)));
+    final type = kind == 'playlist'
+        ? RemoteCollectionKind.playlist
+        : RemoteCollectionKind.album;
+    final collection = ref.watch(
+      remoteCollectionProvider((serverId, collectionId, type)),
+    );
     final textTheme = Theme.of(context).textTheme;
     return Scaffold(
-      appBar: AppBar(title: Text(type == RemoteCollectionKind.playlist ? '歌单' : '专辑')),
+      appBar: AppBar(
+        title: Text(type == RemoteCollectionKind.playlist ? '歌单' : '专辑'),
+      ),
       body: collection.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, stackTrace) => _ServerError(
-          message: error is MusicSourceException ? error.message : '读取失败：$error',
-          onRetry: () => ref.invalidate(remoteCollectionProvider((serverId, collectionId, type))),
+          message: error is MusicSourceException
+              ? error.message
+              : '读取失败：$error',
+          onRetry: () => ref.invalidate(
+            remoteCollectionProvider((serverId, collectionId, type)),
+          ),
         ),
         data: (collection) {
           final tracks = collection.tracks;
@@ -284,7 +302,11 @@ class RemoteCollectionPage extends ConsumerWidget {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _CollectionCover(serverId: serverId, coverId: collection.coverId, size: 148),
+                  _CollectionCover(
+                    serverId: serverId,
+                    coverId: collection.coverId,
+                    size: 148,
+                  ),
                   const SizedBox(width: 16),
                   Expanded(
                     child: Column(
@@ -298,11 +320,17 @@ class RemoteCollectionPage extends ConsumerWidget {
                         ),
                         if (collection.subtitle.isNotEmpty) ...[
                           const SizedBox(height: 4),
-                          Text(collection.subtitle, style: textTheme.bodyMedium),
+                          Text(
+                            collection.subtitle,
+                            style: textTheme.bodyMedium,
+                          ),
                         ],
                         const SizedBox(height: 4),
                         Text(
-                          [if (tracks.isNotEmpty) '${tracks.length} 首', if (total > Duration.zero) _minutes(total)].join(' · '),
+                          [
+                            if (tracks.isNotEmpty) '${tracks.length} 首',
+                            if (total > Duration.zero) _minutes(total),
+                          ].join(' · '),
                           style: textTheme.bodySmall,
                         ),
                       ],
@@ -321,7 +349,11 @@ class RemoteCollectionPage extends ConsumerWidget {
                 ),
               ),
               for (var index = 0; index < tracks.length; index++)
-                _RemoteTrackTile(track: tracks[index], queue: tracks, index: index),
+                _RemoteTrackTile(
+                  track: tracks[index],
+                  queue: tracks,
+                  index: index,
+                ),
             ],
           );
         },
@@ -332,16 +364,24 @@ class RemoteCollectionPage extends ConsumerWidget {
 
 /// 艺人的专辑。
 class ArtistPage extends ConsumerWidget {
-  const ArtistPage({super.key, required this.serverId, required this.artistId, required this.name});
+  const ArtistPage({
+    super.key,
+    required this.serverId,
+    required this.artistId,
+    required this.name,
+  });
 
   final String serverId;
   final String artistId;
   final String name;
 
-  static final albums = FutureProvider.autoDispose.family<List<Album>, (String, String)>((ref, key) async {
-    final source = await ref.watch(serverSourcesProvider.notifier).source(key.$1);
-    return source.artistAlbums(key.$2);
-  });
+  static final albums = FutureProvider.autoDispose
+      .family<List<Album>, (String, String)>((ref, key) async {
+        final source = await ref
+            .watch(serverSourcesProvider.notifier)
+            .source(key.$1);
+        return source.artistAlbums(key.$2);
+      });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -351,8 +391,11 @@ class ArtistPage extends ConsumerWidget {
       body: albums.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, stackTrace) => _ServerError(
-          message: error is MusicSourceException ? error.message : '读取失败：$error',
-          onRetry: () => ref.invalidate(ArtistPage.albums((serverId, artistId))),
+          message: error is MusicSourceException
+              ? error.message
+              : '读取失败：$error',
+          onRetry: () =>
+              ref.invalidate(ArtistPage.albums((serverId, artistId))),
         ),
         data: (albums) {
           if (albums.isEmpty) {
@@ -364,7 +407,11 @@ class ArtistPage extends ConsumerWidget {
               for (final album in albums)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 12),
-                  child: _AlbumTile(serverId: serverId, album: album, wide: true),
+                  child: _AlbumTile(
+                    serverId: serverId,
+                    album: album,
+                    wide: true,
+                  ),
                 ),
             ],
           );
@@ -376,7 +423,11 @@ class ArtistPage extends ConsumerWidget {
 
 /// 最近添加里的一张专辑：封面在上面，名字与艺人在下面。
 class _AlbumTile extends StatelessWidget {
-  const _AlbumTile({required this.serverId, required this.album, this.wide = false});
+  const _AlbumTile({
+    required this.serverId,
+    required this.album,
+    this.wide = false,
+  });
 
   final String serverId;
   final Album album;
@@ -387,17 +438,33 @@ class _AlbumTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final cover = _CollectionCover(serverId: serverId, coverId: album.coverId, size: wide ? 72 : 132);
+    final cover = _CollectionCover(
+      serverId: serverId,
+      coverId: album.coverId,
+      size: wide ? 72 : 132,
+    );
     final text = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(album.name, maxLines: wide ? 2 : 1, overflow: TextOverflow.ellipsis, style: textTheme.bodyMedium),
+        Text(
+          album.name,
+          maxLines: wide ? 2 : 1,
+          overflow: TextOverflow.ellipsis,
+          style: textTheme.bodyMedium,
+        ),
         if (album.artist != null)
-          Text(album.artist!, maxLines: 1, overflow: TextOverflow.ellipsis, style: textTheme.bodySmall),
+          Text(
+            album.artist!,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: textTheme.bodySmall,
+          ),
       ],
     );
-    final onTap = () => context.push('/server/$serverId/album/${Uri.encodeComponent(album.id)}');
+    final onTap = () => context.push(
+      '/server/$serverId/album/${Uri.encodeComponent(album.id)}',
+    );
     final semantics = Semantics(
       button: true,
       label: [album.name, if (album.artist != null) album.artist!].join('，'),
@@ -407,7 +474,11 @@ class _AlbumTile extends StatelessWidget {
                 onTap: onTap,
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [cover, const SizedBox(width: 12), Expanded(child: text)],
+                  children: [
+                    cover,
+                    const SizedBox(width: 12),
+                    Expanded(child: text),
+                  ],
                 ),
               )
             : SizedBox(
@@ -428,7 +499,11 @@ class _AlbumTile extends StatelessWidget {
 
 /// 远端封面：来源加载好了就有图，没有就占位。
 class _CollectionCover extends ConsumerWidget {
-  const _CollectionCover({required this.serverId, required this.coverId, required this.size});
+  const _CollectionCover({
+    required this.serverId,
+    required this.coverId,
+    required this.size,
+  });
 
   final String serverId;
   final String? coverId;
@@ -437,12 +512,17 @@ class _CollectionCover extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final source = ref.watch(serverSourcesProvider)[serverId];
-    final uri = coverId == null ? null : source?.coverUri(coverId, size: size > 200 ? 1024 : 600);
+    final uri = coverId == null
+        ? null
+        : source?.coverUri(coverId, size: size > 200 ? 1024 : 600);
     final scheme = Theme.of(context).colorScheme;
     final placeholder = Container(
       width: size,
       height: size,
-      color: Color.alphaBlend(scheme.primary.withValues(alpha: 0.12), scheme.surface),
+      color: Color.alphaBlend(
+        scheme.primary.withValues(alpha: 0.12),
+        scheme.surface,
+      ),
       child: Icon(Icons.album, size: size / 3, color: scheme.primary),
     );
     return Semantics(
@@ -467,7 +547,11 @@ class _CollectionCover extends ConsumerWidget {
 
 /// 远端曲目的一行：序号（或专辑封面小图）、标题、时长；点它就把所在的列表设为队列。
 class _RemoteTrackTile extends ConsumerWidget {
-  const _RemoteTrackTile({required this.track, required this.queue, this.index});
+  const _RemoteTrackTile({
+    required this.track,
+    required this.queue,
+    this.index,
+  });
 
   final Track track;
   final List<Track> queue;
@@ -478,7 +562,9 @@ class _RemoteTrackTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final player = ref.watch(depsProvider).player;
-    final current = (ref.watch(playerSnapshotProvider).value ?? PlayerSnapshot.empty).current;
+    final current =
+        (ref.watch(playerSnapshotProvider).value ?? PlayerSnapshot.empty)
+            .current;
     final playing = current?.id == track.id;
     final textTheme = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
@@ -489,13 +575,25 @@ class _RemoteTrackTile extends ConsumerWidget {
               width: 24,
               child: Center(
                 child: playing
-                    ? Icon(Icons.graphic_eq, color: scheme.primary, semanticLabel: '正在播放')
+                    ? Icon(
+                        Icons.graphic_eq,
+                        color: scheme.primary,
+                        semanticLabel: '正在播放',
+                      )
                     : Text('${index! + 1}', style: textTheme.bodyMedium),
               ),
             ),
-      title: Text(track.displayTitle, maxLines: 1, overflow: TextOverflow.ellipsis),
-      subtitle: track.artist == null ? null : Text(track.artist!, maxLines: 1, overflow: TextOverflow.ellipsis),
-      trailing: track.duration == null ? null : Text(_minutes(track.duration!), style: textTheme.bodySmall),
+      title: Text(
+        track.displayTitle,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
+      subtitle: track.artist == null
+          ? null
+          : Text(track.artist!, maxLines: 1, overflow: TextOverflow.ellipsis),
+      trailing: track.duration == null
+          ? null
+          : Text(_minutes(track.duration!), style: textTheme.bodySmall),
       onTap: () => player.setTracks(queue, startIndex: queue.indexOf(track)),
     );
   }

@@ -35,13 +35,16 @@ void main() {
     Object? failure;
     var done = false;
     T? result;
-    action().then((value) {
-      result = value;
-      done = true;
-    }, onError: (Object error) {
-      failure = error;
-      done = true;
-    });
+    action().then(
+      (value) {
+        result = value;
+        done = true;
+      },
+      onError: (Object error) {
+        failure = error;
+        done = true;
+      },
+    );
     for (var frame = 0; !done && frame < 600; frame++) {
       await tester.pump(const Duration(milliseconds: 50));
     }
@@ -82,7 +85,11 @@ void main() {
     );
     server = FakeLibraryServer();
     final secrets = MemorySecretStore();
-    final connector = ServerConnector(db: deps.db, secrets: secrets, clientFactory: server.newClient);
+    final connector = ServerConnector(
+      db: deps.db,
+      secrets: secrets,
+      clientFactory: server.newClient,
+    );
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -149,7 +156,10 @@ void main() {
     final snapshot = deps.player.snapshot;
     expect(snapshot.queue.items, hasLength(2));
     expect(snapshot.current?.title, '末班车站');
-    expect(snapshot.current?.id.key, 'subsonic:${snapshot.current!.id.sourceId}/s-2');
+    expect(
+      snapshot.current?.id.key,
+      'subsonic:${snapshot.current!.id.sourceId}/s-2',
+    );
     expect(snapshot.current?.id.sourceId, isNotNull);
     expect(find.byIcon(Icons.graphic_eq), findsWidgets);
 
@@ -180,13 +190,19 @@ class FakeLibraryServer {
 
   http.Response ok(Object? body) => http.Response(
     jsonEncode({
-      'subsonic-response': {'status': 'ok', 'version': '1.16.1', 'type': 'navidrome', ..._spread(body)},
+      'subsonic-response': {
+        'status': 'ok',
+        'version': '1.16.1',
+        'type': 'navidrome',
+        ..._spread(body),
+      },
     }),
     200,
     headers: {'content-type': 'application/json; charset=utf-8'},
   );
 
-  static Map<String, Object?> _spread(Object? body) => body is Map<String, Object?> ? body : const {};
+  static Map<String, Object?> _spread(Object? body) =>
+      body is Map<String, Object?> ? body : const {};
 
   Map<String, Object?> album(String id, String name, int count) => {
     'id': id,
@@ -200,7 +216,12 @@ class FakeLibraryServer {
     'created': '2026-05-01T09:30:00.000Z',
   };
 
-  Map<String, Object?> song(String id, String title, int track, {int duration = 200}) => {
+  Map<String, Object?> song(
+    String id,
+    String title,
+    int track, {
+    int duration = 200,
+  }) => {
     'id': id,
     'title': title,
     'album': '夜航',
@@ -227,7 +248,9 @@ class FakeLibraryServer {
         return ok({'serverVersion': '0.53.3'});
       case 'getAlbumList2.view':
         return ok({
-          'albumList2': {'album': [album('al-1', '夜航', 2)]},
+          'albumList2': {
+            'album': [album('al-1', '夜航', 2)],
+          },
         });
       case 'getPlaylists.view':
         return ok({

@@ -97,7 +97,8 @@ class _ResolverInstallerState extends ConsumerState<_ResolverInstaller> {
         return;
       }
       ref.read(depsProvider).player.resolver = SourcePlayableResolver(
-        sourceFor: (sourceId) => ref.read(serverSourcesProvider.notifier).source(sourceId),
+        sourceFor: (sourceId) =>
+            ref.read(serverSourcesProvider.notifier).source(sourceId),
       );
     });
   }

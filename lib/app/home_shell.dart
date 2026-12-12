@@ -146,7 +146,9 @@ GoRouter buildRouter() {
                         path: 'album/:albumId',
                         builder: (context, state) => RemoteCollectionPage(
                           serverId: state.pathParameters['serverId']!,
-                          collectionId: state.uri.decodeComponent(state.pathParameters['albumId']!),
+                          collectionId: state.uri.decodeComponent(
+                            state.pathParameters['albumId']!,
+                          ),
                           kind: 'album',
                         ),
                       ),
@@ -154,7 +156,9 @@ GoRouter buildRouter() {
                         path: 'playlist/:playlistId',
                         builder: (context, state) => RemoteCollectionPage(
                           serverId: state.pathParameters['serverId']!,
-                          collectionId: state.uri.decodeComponent(state.pathParameters['playlistId']!),
+                          collectionId: state.uri.decodeComponent(
+                            state.pathParameters['playlistId']!,
+                          ),
                           kind: 'playlist',
                         ),
                       ),
@@ -162,7 +166,9 @@ GoRouter buildRouter() {
                         path: 'artist/:artistId',
                         builder: (context, state) => ArtistPage(
                           serverId: state.pathParameters['serverId']!,
-                          artistId: state.uri.decodeComponent(state.pathParameters['artistId']!),
+                          artistId: state.uri.decodeComponent(
+                            state.pathParameters['artistId']!,
+                          ),
                           name: state.uri.queryParameters['name'] ?? '艺人',
                         ),
                       ),

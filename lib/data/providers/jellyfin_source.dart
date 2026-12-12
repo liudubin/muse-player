@@ -372,8 +372,7 @@ class JellyfinSource implements MusicSource {
       await _get('/Playlists/$playlistId/Items', {'userId': session.userId}),
     );
     final tracks = [
-      for (final entry in _list(entries['Items']))
-        ?_track(_map(entry), id),
+      for (final entry in _list(entries['Items'])) ?_track(_map(entry), id),
     ];
     return playlist.withTracks(tracks);
   }

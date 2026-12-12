@@ -32,12 +32,17 @@ class CoverArt extends ConsumerWidget {
     // 远端曲目的封面引用要由它所属服务器的来源换成地址；来源加载好了这里会重建。
     final sources = ref.watch(serverSourcesProvider);
     final coverPath = track.coverPath;
-    final remote = track.id.kind == SourceKind.subsonic || track.id.kind == SourceKind.jellyfin;
+    final remote =
+        track.id.kind == SourceKind.subsonic ||
+        track.id.kind == SourceKind.jellyfin;
     final ImageProvider? provider;
     if (coverPath == null) {
       provider = null;
     } else if (remote) {
-      final uri = sources[track.id.sourceId]?.coverUri(coverPath, size: size > 200 ? 1024 : 600);
+      final uri = sources[track.id.sourceId]?.coverUri(
+        coverPath,
+        size: size > 200 ? 1024 : 600,
+      );
       provider = uri == null ? null : NetworkImage(uri.toString());
     } else {
       provider = FileImage(File(coverPath));
