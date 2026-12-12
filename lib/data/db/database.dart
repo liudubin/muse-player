@@ -157,6 +157,32 @@ class MuseDatabase extends _$MuseDatabase {
     return (select(playlists)..where((row) => row.id.equals(id))).getSingle();
   }
 
+  /// 全部歌单，按名字排。
+  Future<List<PlaylistRow>> allPlaylists() {
+    final query =
+        select(playlists)..orderBy([(row) => OrderingTerm.asc(row.name)]);
+    return query.get();
+  }
+
+  /// 插入或按主键更新。镜像服务器上的歌单时用：名字变了以服务器为准。
+  Future<void> upsertPlaylist(
+    String id,
+    String name,
+    PlaylistKind kind,
+    DateTime at, {
+    String? remoteRef,
+  }) {
+    return into(playlists).insertOnConflictUpdate(
+      PlaylistsCompanion.insert(
+        id: id,
+        name: name,
+        kind: kind,
+        updatedAt: at,
+        remoteRef: Value(remoteRef),
+      ),
+    );
+  }
+
   /// 用给定的曲目列表整体替换歌单内容。
   Future<void> replacePlaylistItems(
     String playlistId,

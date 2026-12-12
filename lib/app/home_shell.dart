@@ -6,6 +6,7 @@ import '../audio/player_controller.dart';
 import '../features/library/library_page.dart';
 import '../features/player/mini_player.dart';
 import '../features/player/now_playing_page.dart';
+import '../features/playlists/playlists_page.dart';
 import '../features/radio/radio_page.dart';
 import '../features/server/server_page.dart';
 import '../features/settings/server_form_page.dart';
@@ -90,33 +91,6 @@ class NowPlayingHost extends ConsumerWidget {
     );
   }
 }
-
-/// 还没做的页面先如实说明，不放空的占位卡片。
-class PlaceholderPage extends StatelessWidget {
-  const PlaceholderPage({super.key, required this.title, required this.body});
-
-  final String title;
-  final String body;
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    return Scaffold(
-      appBar: AppBar(title: Text(title)),
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(32),
-          child: Text(
-            body,
-            textAlign: TextAlign.center,
-            style: textTheme.bodyLarge?.copyWith(height: 1.7),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 /// 根导航的钥匙：全屏页和「添加服务器」要盖在页签外壳上面。
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
 
@@ -190,10 +164,7 @@ GoRouter buildRouter() {
             routes: [
               GoRoute(
                 path: '/playlists',
-                builder: (context, state) => const PlaceholderPage(
-                  title: '歌单',
-                  body: '歌单还没做好。目前可以把歌加入播放队列，队列会在下次启动时恢复。',
-                ),
+                builder: (context, state) => const PlaylistsPage(),
               ),
             ],
           ),
