@@ -105,6 +105,9 @@ void main() {
       now = now.add(const Duration(seconds: 10));
       async.elapse(const Duration(seconds: 10, milliseconds: 200));
       async.flushMicrotasks();
+      // 临时诊断。
+      // ignore: avoid_print
+      print('DIAG attempts=${source.attempts} timers=${async.pendingTimers.length}');
       expect(source.saved, hasLength(2));
       expect(source.saved.last.$2, 2);
 
