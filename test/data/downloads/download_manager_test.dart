@@ -17,7 +17,11 @@ import 'package:muse_player/domain/track.dart';
 /// 离线下载：下载到本地文件，播放时优先用本地文件，断网也能播。
 void main() {
   Track remote(String id) => Track(
-    id: TrackId.remote(kind: SourceKind.subsonic, sourceId: 'srv-1', remoteId: id),
+    id: TrackId.remote(
+      kind: SourceKind.subsonic,
+      sourceId: 'srv-1',
+      remoteId: id,
+    ),
     title: '歌 $id',
     duration: const Duration(seconds: 200),
   );
@@ -85,7 +89,8 @@ void main() {
       db: db,
       root: root,
       sourceFor: (sourceId) async => failing,
-      clientFactory: () => MockClient((request) async => http.Response('later', 503)),
+      clientFactory: () =>
+          MockClient((request) async => http.Response('later', 503)),
     );
     await expectLater(
       broken.download(remote('b')),
@@ -105,9 +110,8 @@ void main() {
       db: db,
       root: root,
       sourceFor: (sourceId) async => failing,
-      clientFactory: () => MockClient(
-        (request) async => throw http.ClientException('refused'),
-      ),
+      clientFactory: () =>
+          MockClient((request) async => throw http.ClientException('refused')),
     );
     await expectLater(
       offline.download(remote('c')),
@@ -175,7 +179,9 @@ void main() {
         createdAt: DateTime(2026),
       ),
     );
-    await old.customStatement('DROP TABLE "${old.downloadedTracks.actualTableName}"');
+    await old.customStatement(
+      'DROP TABLE "${old.downloadedTracks.actualTableName}"',
+    );
     await old.customStatement('PRAGMA user_version = 3');
     await old.close();
 
@@ -197,7 +203,9 @@ class _RecordingSource implements MusicSource {
   Playable resolvePlayable(Track track) {
     return Playable(
       track: track,
-      uri: Uri.parse('https://music.example.com/rest/stream?id=${track.id.remoteId}'),
+      uri: Uri.parse(
+        'https://music.example.com/rest/stream?id=${track.id.remoteId}',
+      ),
       headers: const {'Accept': '*/*'},
     );
   }
@@ -215,10 +223,12 @@ class _FailingSource implements MusicSource {
 
   @override
   Playable resolvePlayable(Track track) {
-    return Playable(track: track, uri: Uri.parse('https://music.example.com/rest/stream'));
+    return Playable(
+      track: track,
+      uri: Uri.parse('https://music.example.com/rest/stream'),
+    );
   }
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
-
