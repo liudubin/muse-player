@@ -214,7 +214,8 @@ jobs:
         if: steps.signing.outputs.signed == '1'
         run: |
           mkdir -p "$RUNNER_TEMP/private_keys"
-          KEY_PATH="$RUNNER_TEMP/private_keys/AuthKey_${APPSTORE_API_KEY_ID}.p8"
+          mkdir -p "$HOME/private_keys"
+          KEY_PATH="$HOME/private_keys/AuthKey_${APPSTORE_API_KEY_ID}.p8"
           # Secret 是用 API 写入的完整原始 PEM，原样落盘；只去 CRLF 与多余空行。
           printf '%s\n' "$APPSTORE_API_PRIVATE_KEY" | sed -e $'s/\r$//' -e '/^$/d' > "$KEY_PATH"
           wc -l < "$KEY_PATH" | sed 's/^/pem lines: /'
