@@ -156,7 +156,7 @@ void main() {
     print(
       'DIAG allTexts=${[
         for (final element in find.byType(Text, skipOffstage: false).evaluate())
-          ((element.widget as Text).data ?? '(rich)') + (element.widget as Text).includeSemanticsLabel.toString().substring(0, 0),
+          ((element.widget as Text).data ?? '(rich)'),
       ]} '
       'containing=${find.textContaining('楼上的音乐', skipOffstage: true).evaluate().length} '
       'containingAll=${find.textContaining('楼上的音乐', skipOffstage: false).evaluate().length}',
