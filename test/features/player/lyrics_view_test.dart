@@ -43,8 +43,15 @@ void main() {
     expect(find.text('第一句'), findsOneWidget);
     expect(find.text('第二句'), findsOneWidget);
     expect(find.text('第三句'), findsOneWidget);
-    // 94 秒落在第二句（90 秒）上
-    expect(find.bySemanticsLabel('当前歌词：第二句'), findsOneWidget);
+    // 94 秒落在第二句（90 秒）上：当前行用主文字色，其余行是次级色。
+    final scheme = Theme.of(tester.element(find.text('第二句'))).colorScheme;
+    Color? colorOf(String text) =>
+        tester.widget<AnimatedDefaultTextStyle>(
+          find.ancestor(of: find.text(text), matching: find.byType(AnimatedDefaultTextStyle)),
+        ).style.color;
+    expect(colorOf('第二句'), scheme.onSurface);
+    expect(colorOf('第一句'), isNot(scheme.onSurface));
+    expect(colorOf('第三句'), isNot(scheme.onSurface));
   });
 
   testWidgets('没有歌词时说明原因', (tester) async {
