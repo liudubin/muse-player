@@ -10,7 +10,7 @@
 | M1 | 本地曲库 + 播放闭环 | 代码与 CI 已完成，待真机验证 | 0.1.0 | 真机后台播放与锁屏控制正常 | 四个页面与无障碍验收已过；版本号等真机验证后升到 0.1.0 |
 | M2 | 电台与直播流 | 代码与 CI 已完成，待真机验证 | 0.2.0 | HLS 与 Icecast 可播可切 | 电台页截图已进证据库（等看图）；真机上 HLS 与 Icecast 的表现未验证 |
 | M3 | Subsonic + Jellyfin | 代码与 CI 已完成；UI 转向液态玻璃结构层（外壳与四个页签已实现） | 0.3.0 | 两类服务器浏览、流播放、歌单与队列同步 | 待真机验证与看图评审；专辑页截图已含下载按钮 |
-| M4 | 歌词 + 网易云 + QQ | 进行中：歌词链完成；网易云从加密到适配器全通 | 0.4.0 | 搜索、播放、扫码登录、LRC/QRC/YRC | 扫码登录、搜索页接入、QQ 未开始 |
+| M4 | 歌词 + 网易云 + QQ | 进行中：歌词链完成；网易云加密、接口、适配器、扫码登录接口全通 | 0.4.0 | 搜索、播放、扫码登录、LRC/QRC/YRC | 登录页与搜索页接入、QQ 未开始 |
 | M5 | 引擎 B（EQ / 频谱 / 响度） | 未开始 | 0.5.0 | XCTest 校准通过；真机 EQ 可听出差异 | |
 | M6 | Last.fm + 元数据编辑 + 睡眠定时 | 未开始 | 0.6.0 | 写回后重扫一致 | |
 | M7 | 酷狗 + 咪咕 + 酷我 | 未开始 | 0.7.0 | 与 M4 同标准 | 酷我先调研 |
@@ -21,7 +21,7 @@
 M0 的构建链路已打通（2026-12-11）：
 
 - [x] Bootstrap：`flutter create` 生成的 iOS 工程已入库（AppDelegate 是隐式引擎模式并带 SceneDelegate；RunnerTests 用 Swift Testing）。
-- [x] Checks：drift 代码生成与自动格式化（回推 main）、`flutter analyze --fatal-infos`、`flutter test`（5 分钟硬超时，用例打印 ▶/✓ 进度）、覆盖率门槛 80%（排除生成代码）。当前 258 个测试全过（含十八个跑完整界面的用例、演示模式的九个画面、四条无障碍验收，以及两类适配器、服务器配置、浏览播放、队列同步、歌单页签与下载的五六十个用例），手写代码覆盖率 86.6%。
+- [x] Checks：drift 代码生成与自动格式化（回推 main）、`flutter analyze --fatal-infos`、`flutter test`（5 分钟硬超时，用例打印 ▶/✓ 进度）、覆盖率门槛 80%（排除生成代码）。当前 265 个测试全过（含十八个跑完整界面的用例、演示模式的九个画面、四条无障碍验收，以及两类适配器、服务器配置、浏览播放、队列同步、歌单页签与下载的五六十个用例），手写代码覆盖率 86.6%。
 - [x] iOS：环境探测、模拟器构建 + XCTest、截图证据（推送到 `evidence` 分支）、未签名归档（`flutter build ios --no-codesign` 加 `tool/make_xcarchive.py` 组装，可在 Xcode Organizer 里重签）。五个作业已全绿，原生桥接、隐私清单与 just_audio 都通过了 release 归档构建。
 - [ ] 走自动签名并上传 TestFlight：API Key、Issuer、Team ID、Secret 都已配齐；用户在 App Store Connect 建的 App 用的 Bundle ID 是 `com.liudubin.melodyhub`，项目写的是 `com.liudubin.museplayer`。等用户决定改项目还是重建 App。
 
@@ -150,7 +150,8 @@ M1 还差的三件事：
 - [x] 网易云加密层 `lib/data/online/netease/crypto.dart`：weapi（固定密钥 AES-CBC → 随机密钥 AES-CBC → RSA 加密反转后的随机密钥）、eapi 与 linuxapi（固定密钥 AES-ECB，大写十六进制）。RSA 公钥从 SubjectPublicKeyInfo 的 DER 里剥两层读出模与指数。往返解密验证通过。
 - [x] 网易云接口层 `lib/data/online/netease/netease_api.dart`：搜索、播放地址、歌词三个接口走 weapi；cookie 带设备信息与登录态，header 带浏览器 UA 与 Referer；错误码翻成一句说得清的原因（301 要登录、403 不能播、502 暂不可用）。
 - [x] 网易云适配器 `lib/data/online/netease/netease_source.dart`：实现 `MusicSource`，搜索翻成 `Track`（标识 `netease:<id>`），封面带 `?param=WxH` 缩放，不支持的操作抛 `MusicSourceException`。在线平台的播放地址有时效，走 `OnlinePlayable.playUrl` 异步路径——`MusicSource.resolvePlayable` 是同步签名，拿不到。
-- [ ] 扫码登录（`login_qr_key` / `login_qr_check`）与搜索页接入。
+- [x] 扫码登录接口：`qrKey` 拿 key → 二维码内容是 `https://music.163.com/login?codekey=<key>` → `qrCheck` 轮询。800 过期抛错，801 未扫返回 null，802 已扫待确认返回空串，803 成功时从 `Set-Cookie` 里挑出 `MUSIC_U` 与 `__csrf` 拼成 cookie。`http` 包把多值头合并成一个字符串，按逗号拆时只认白名单里的 name。
+- [ ] 登录页（渲染二维码、轮询、存 cookie 进钥匙串）与搜索页接入。
 - [ ] QQ 音乐适配器。
 
 ## 需要用户提供
