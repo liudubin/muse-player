@@ -141,10 +141,6 @@ class _ResolverInstallerState extends ConsumerState<_ResolverInstaller> {
     deps.player.resolver = SourcePlayableResolver(sourceFor: _sourceFor);
     deps.handler.cover = (track) =>
         remoteCover(ref.read(serverSourcesProvider), track);
-    // 来源加载好之后，把当前这首的封面重新发给系统。
-    ref.listen(serverSourcesProvider, (previous, next) {
-      deps.handler.cover = deps.handler.coverLocator;
-    });
     if (!widget.sync) {
       return;
     }
@@ -222,5 +218,12 @@ class _ResolverInstallerState extends ConsumerState<_ResolverInstaller> {
   }
 
   @override
-  Widget build(BuildContext context) => widget.child;
+  Widget build(BuildContext context) {
+    // 来源加载好之后，把当前这首的封面重新发给系统，锁屏上的封面才会更新。
+    ref.listen(serverSourcesProvider, (previous, next) {
+      final deps = ref.read(depsProvider);
+      deps.handler.cover = deps.handler.coverLocator;
+    });
+    return widget.child;
+  }
 }
