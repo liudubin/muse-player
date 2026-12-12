@@ -10,7 +10,7 @@
 | M1 | 本地曲库 + 播放闭环 | 代码与 CI 已完成，待真机验证 | 0.1.0 | 真机后台播放与锁屏控制正常 | 四个页面与无障碍验收已过；版本号等真机验证后升到 0.1.0 |
 | M2 | 电台与直播流 | 代码与 CI 已完成，待真机验证 | 0.2.0 | HLS 与 Icecast 可播可切 | 电台页截图已进证据库（等看图）；真机上 HLS 与 Icecast 的表现未验证 |
 | M3 | Subsonic + Jellyfin | 代码与 CI 已完成；UI 转向液态玻璃结构层（外壳与四个页签已实现） | 0.3.0 | 两类服务器浏览、流播放、歌单与队列同步 | 待真机验证与看图评审；专辑页截图已含下载按钮 |
-| M4 | 歌词 + 网易云 + QQ | 进行中：LRC 解析、本地与 LRCLIB 来源、歌词页已完成 | 0.4.0 | 搜索、播放、扫码登录、LRC/QRC/YRC | 网易云/QQ 适配器未开始 |
+| M4 | 歌词 + 网易云 + QQ | 进行中：歌词链全部完成；网易云加密层完成 | 0.4.0 | 搜索、播放、扫码登录、LRC/QRC/YRC | 网易云接口层、QQ 适配器未开始 |
 | M5 | 引擎 B（EQ / 频谱 / 响度） | 未开始 | 0.5.0 | XCTest 校准通过；真机 EQ 可听出差异 | |
 | M6 | Last.fm + 元数据编辑 + 睡眠定时 | 未开始 | 0.6.0 | 写回后重扫一致 | |
 | M7 | 酷狗 + 咪咕 + 酷我 | 未开始 | 0.7.0 | 与 M4 同标准 | 酷我先调研 |
@@ -21,7 +21,7 @@
 M0 的构建链路已打通（2026-12-11）：
 
 - [x] Bootstrap：`flutter create` 生成的 iOS 工程已入库（AppDelegate 是隐式引擎模式并带 SceneDelegate；RunnerTests 用 Swift Testing）。
-- [x] Checks：drift 代码生成与自动格式化（回推 main）、`flutter analyze --fatal-infos`、`flutter test`（5 分钟硬超时，用例打印 ▶/✓ 进度）、覆盖率门槛 80%（排除生成代码）。当前 230 个测试全过（含十八个跑完整界面的用例、演示模式的九个画面、四条无障碍验收，以及两类适配器、服务器配置、浏览播放、队列同步、歌单页签与下载的五六十个用例），手写代码覆盖率 86.6%。
+- [x] Checks：drift 代码生成与自动格式化（回推 main）、`flutter analyze --fatal-infos`、`flutter test`（5 分钟硬超时，用例打印 ▶/✓ 进度）、覆盖率门槛 80%（排除生成代码）。当前 237 个测试全过（含十八个跑完整界面的用例、演示模式的九个画面、四条无障碍验收，以及两类适配器、服务器配置、浏览播放、队列同步、歌单页签与下载的五六十个用例），手写代码覆盖率 86.6%。
 - [x] iOS：环境探测、模拟器构建 + XCTest、截图证据（推送到 `evidence` 分支）、未签名归档（`flutter build ios --no-codesign` 加 `tool/make_xcarchive.py` 组装，可在 Xcode Organizer 里重签）。五个作业已全绿，原生桥接、隐私清单与 just_audio 都通过了 release 归档构建。
 - [ ] 走自动签名并上传 TestFlight：API Key、Issuer、Team ID、Secret 都已配齐；用户在 App Store Connect 建的 App 用的 Bundle ID 是 `com.liudubin.melodyhub`，项目写的是 `com.liudubin.museplayer`。等用户决定改项目还是重建 App。
 
@@ -147,7 +147,9 @@ M1 还差的三件事：
 - [x] 歌词展示页：全屏播放页的第二面，点封面翻过去，封面缩成顶部一行；当前行用主文字色，其余淡下去，随播放滚到视口上三分之一；拖动浏览松手三秒回当前行；点任一行跳播。
 - [x] 歌词来源：本地同名 `.lrc`（UTF-8，容忍 BOM）→ LRCLIB（按艺术家、标题、时长查，404 与网络错误都当没有）→ 各平台接口（未接）。远端曲目跳过本地文件直接问在线。
 - [x] 歌词缓存进 `lyrics_cache` 表（schema 5）：存解析前的 LRC 原文而不是解析后的行，格式改动时不用迁移；纯音乐存空串，没找到不写行（下次再问）。解析器只认一个 `LyricsCacheStore` 接口，`MuseDatabase` 实现它。
-- [ ] 网易云与 QQ 适配器：搜索、播放、扫码登录、LRC/QRC/YRC 三种歌词格式。
+- [x] 网易云加密层 `lib/data/online/netease/crypto.dart`：weapi（固定密钥 AES-CBC → 随机密钥 AES-CBC → RSA 加密反转后的随机密钥）、eapi 与 linuxapi（固定密钥 AES-ECB，大写十六进制）。RSA 公钥从 SubjectPublicKeyInfo 的 DER 里剥两层读出模与指数。往返解密验证通过。
+- [ ] 网易云接口层：搜索（`/api/cloudsearch/pc`）、播放地址（`/api/song/enhance/player/url/v1`）、歌词（`/api/song/lyric/v1`，LRC/QRC/YRC 三种）、扫码登录（`login_qr_key` / `login_qr_check`）。cookie、设备信息与签名在调用方拼。
+- [ ] QQ 音乐适配器。
 
 ## 需要用户提供
 
