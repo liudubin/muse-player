@@ -185,20 +185,16 @@ void main() {
         () => Future<void>.delayed(const Duration(milliseconds: 400)),
       );
       await settle(tester, 2);
-      rows =
-          await flush(
-            tester,
-            () => deps.db.select(deps.db.downloadedTracks).get(),
-          );
+      rows = await flush(
+        tester,
+        () => deps.db.select(deps.db.downloadedTracks).get(),
+      );
       if (rows.length == 2) {
         break;
       }
     }
     expect(rows.map((row) => row.trackKey), hasLength(2));
-    expect(
-      rows.every((row) => row.trackKey.startsWith('subsonic:')),
-      isTrue,
-    );
+    expect(rows.every((row) => row.trackKey.startsWith('subsonic:')), isTrue);
     // 两首歌各发了一次流请求。
     expect(
       server.requests.where((view) => view.contains('stream')),
