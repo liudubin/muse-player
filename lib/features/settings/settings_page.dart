@@ -57,64 +57,64 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
           top: MediaQuery.paddingOf(context).top + kToolbarHeight,
         ),
         child: FutureBuilder<(String?, List<CoverCredit>)>(
-        future: _loaded,
-        builder: (context, snapshot) {
-          final version = snapshot.data?.$1;
-          final credits = snapshot.data?.$2 ?? const <CoverCredit>[];
-          return ListView(
-            children: [
-              const _SectionTitle('关于'),
-              ListTile(
-                leading: const _AppMark(),
-                title: const Text('Muse'),
-                subtitle: Text(version == null ? '预览版' : '版本 $version'),
-              ),
-              const _SectionTitle('服务器'),
-              for (final server in servers)
+          future: _loaded,
+          builder: (context, snapshot) {
+            final version = snapshot.data?.$1;
+            final credits = snapshot.data?.$2 ?? const <CoverCredit>[];
+            return ListView(
+              children: [
+                const _SectionTitle('关于'),
                 ListTile(
-                  leading: Icon(
-                    Icons.dns_outlined,
-                    semanticLabel: ServerConfig.kindLabel(server.kind),
-                  ),
-                  title: Text(server.name),
-                  subtitle: Text(server.subtitle),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => context.push('/settings/servers/${server.id}'),
+                  leading: const _AppMark(),
+                  title: const Text('Muse'),
+                  subtitle: Text(version == null ? '预览版' : '版本 $version'),
                 ),
-              if (servers.isEmpty)
+                const _SectionTitle('服务器'),
+                for (final server in servers)
+                  ListTile(
+                    leading: Icon(
+                      Icons.dns_outlined,
+                      semanticLabel: ServerConfig.kindLabel(server.kind),
+                    ),
+                    title: Text(server.name),
+                    subtitle: Text(server.subtitle),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.push('/settings/servers/${server.id}'),
+                  ),
+                if (servers.isEmpty)
+                  const Padding(
+                    padding: EdgeInsets.fromLTRB(16, 0, 16, 4),
+                    child: Text(
+                      '还没有添加服务器。添加 Navidrome、Jellyfin 这类自托管的音乐服务器，就能浏览和播放上面的歌。',
+                    ),
+                  ),
+                ListTile(
+                  leading: const Icon(Icons.add),
+                  title: const Text('添加服务器'),
+                  onTap: () => context.push('/settings/servers/new'),
+                ),
+                const _SectionTitle('演示封面的来源'),
                 const Padding(
                   padding: EdgeInsets.fromLTRB(16, 0, 16, 4),
-                  child: Text(
-                    '还没有添加服务器。添加 Navidrome、Jellyfin 这类自托管的音乐服务器，就能浏览和播放上面的歌。',
+                  child: Text('演示模式里的封面来自 Wikimedia Commons，按各自的许可使用。'),
+                ),
+                for (final credit in credits) _CreditTile(credit: credit),
+                const SizedBox(height: 8),
+                ListTile(
+                  title: const Text('查看开源许可'),
+                  subtitle: const Text('应用所用开源软件与演示封面的许可'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => showLicensePage(
+                    context: context,
+                    applicationName: 'Muse',
+                    applicationVersion: version ?? '预览版',
                   ),
                 ),
-              ListTile(
-                leading: const Icon(Icons.add),
-                title: const Text('添加服务器'),
-                onTap: () => context.push('/settings/servers/new'),
-              ),
-              const _SectionTitle('演示封面的来源'),
-              const Padding(
-                padding: EdgeInsets.fromLTRB(16, 0, 16, 4),
-                child: Text('演示模式里的封面来自 Wikimedia Commons，按各自的许可使用。'),
-              ),
-              for (final credit in credits) _CreditTile(credit: credit),
-              const SizedBox(height: 8),
-              ListTile(
-                title: const Text('查看开源许可'),
-                subtitle: const Text('应用所用开源软件与演示封面的许可'),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => showLicensePage(
-                  context: context,
-                  applicationName: 'Muse',
-                  applicationVersion: version ?? '预览版',
-                ),
-              ),
-            ],
-          );
-        },
+              ],
+            );
+          },
+        ),
       ),
-        )
     );
   }
 }

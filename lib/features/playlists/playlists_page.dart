@@ -107,41 +107,41 @@ class PlaylistsPage extends ConsumerWidget {
           top: MediaQuery.paddingOf(context).top + kToolbarHeight,
         ),
         child: playlists.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, stackTrace) => Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Text('歌单读取失败：$error', textAlign: TextAlign.center),
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (error, stackTrace) => Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Text('歌单读取失败：$error', textAlign: TextAlign.center),
+            ),
           ),
-        ),
-        data: (playlists) {
-          // 给每台服务器刷一遍镜像。watch 是为了保活：完成时写库，列表的监听流会自己更新。
-          for (final server in (servers.value ?? const <ServerConfig>[])) {
-            ref.watch(mirrorProvider(_targetFor(server)));
-          }
-          if (playlists.isEmpty) {
-            return const _EmptyPlaylists();
-          }
-          return ListView(
-            padding: const EdgeInsets.only(bottom: 150),
-            children: [
-              for (final playlist in playlists)
-                ListTile(
-                  leading: Icon(
-                    playlist.kind == PlaylistKind.local
-                        ? Icons.queue_music
-                        : Icons.dns_outlined,
+          data: (playlists) {
+            // 给每台服务器刷一遍镜像。watch 是为了保活：完成时写库，列表的监听流会自己更新。
+            for (final server in (servers.value ?? const <ServerConfig>[])) {
+              ref.watch(mirrorProvider(_targetFor(server)));
+            }
+            if (playlists.isEmpty) {
+              return const _EmptyPlaylists();
+            }
+            return ListView(
+              padding: const EdgeInsets.only(bottom: 150),
+              children: [
+                for (final playlist in playlists)
+                  ListTile(
+                    leading: Icon(
+                      playlist.kind == PlaylistKind.local
+                          ? Icons.queue_music
+                          : Icons.dns_outlined,
+                    ),
+                    title: Text(playlist.name),
+                    subtitle: Text(_subtitle(context, ref, playlist)),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => _open(context, ref, playlist),
                   ),
-                  title: Text(playlist.name),
-                  subtitle: Text(_subtitle(context, ref, playlist)),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => _open(context, ref, playlist),
-                ),
-            ],
-          );
-        },
+              ],
+            );
+          },
+        ),
       ),
-        )
     );
   }
 

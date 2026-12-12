@@ -25,10 +25,9 @@ class MuseGlass extends StatelessWidget {
     final dark = Theme.of(context).brightness == Brightness.dark;
     final scheme = Theme.of(context).colorScheme;
     // 薄雾：浅色偏白、深色偏黑。给的透明度以「模糊后的背景上文字对比度足够」为准。
-    final mist =
-        (dark ? scheme.surface : Colors.white).withValues(
-          alpha: dark ? 0.60 : 0.66,
-        );
+    final mist = (dark ? scheme.surface : Colors.white).withValues(
+      alpha: dark ? 0.60 : 0.66,
+    );
     final highlight = Colors.white.withValues(alpha: dark ? 0.12 : 0.55);
     final decorated = DecoratedBox(
       decoration: BoxDecoration(
@@ -36,10 +35,7 @@ class MuseGlass extends StatelessWidget {
         borderRadius: borderRadius,
         border: Border.all(color: highlight, width: 1),
       ),
-      child:
-          padding == null
-          ? child
-          : Padding(padding: padding!, child: child),
+      child: padding == null ? child : Padding(padding: padding!, child: child),
     );
     final blurred = BackdropFilter(
       filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
@@ -53,8 +49,7 @@ class MuseGlass extends StatelessWidget {
 
   /// 背景模糊是否在当前平台启用（决定外壳要不要给内容留出玻璃下方的滚动空间）。
   static bool get blurEnabled =>
-      !kIsWeb &&
-      defaultTargetPlatform == TargetPlatform.iOS;
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
 }
 
 /// 页首：玻璃表面上的应用栏。页面用 `extendBodyBehindAppBar: true` 并给正文留出
@@ -67,9 +62,8 @@ class MuseGlassAppBar extends StatelessWidget implements PreferredSizeWidget {
   final PreferredSizeWidget? bottom;
 
   @override
-  Size get preferredSize => Size.fromHeight(
-    kToolbarHeight + (bottom?.preferredSize.height ?? 0),
-  );
+  Size get preferredSize =>
+      Size.fromHeight(kToolbarHeight + (bottom?.preferredSize.height ?? 0));
 
   @override
   Widget build(BuildContext context) {

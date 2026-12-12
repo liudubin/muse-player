@@ -87,47 +87,49 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
           top: MediaQuery.paddingOf(context).top + kToolbarHeight,
         ),
         child: Column(
-        children: [
-          if (action.busy) const LinearProgressIndicator(minHeight: 3),
-          // 添加了服务器才有这一排；点一台就进去浏览。
-          const _ServerShelf(),
-          Expanded(
-            child: tracks.when(
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (error, stackTrace) => Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Text('曲库读取失败：$error', textAlign: TextAlign.center),
-                ),
-              ),
-              data: (tracks) {
-                if (tracks.isEmpty) {
-                  return _EmptyLibrary(
-                    busy: action.busy,
-                    onAddFolder: _addFolder,
-                    onScan: () =>
-                        ref.read(libraryActionProvider.notifier).scanAll(),
-                  );
-                }
-                return ListView.separated(
-                  itemCount: tracks.length,
-                  separatorBuilder: (context, index) =>
-                      const Divider(height: 1, indent: 76),
-                  itemBuilder: (context, index) => _TrackTile(
-                    track: tracks[index],
-                    onPlay: () => _play(tracks, index),
-                    onPlayNext: () =>
-                        ref.read(depsProvider).player.playNext(tracks[index]),
-                    onAddToQueue: () =>
-                        ref.read(depsProvider).player.addToQueue(tracks[index]),
+          children: [
+            if (action.busy) const LinearProgressIndicator(minHeight: 3),
+            // 添加了服务器才有这一排；点一台就进去浏览。
+            const _ServerShelf(),
+            Expanded(
+              child: tracks.when(
+                loading: () => const Center(child: CircularProgressIndicator()),
+                error: (error, stackTrace) => Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Text('曲库读取失败：$error', textAlign: TextAlign.center),
                   ),
-                );
-              },
+                ),
+                data: (tracks) {
+                  if (tracks.isEmpty) {
+                    return _EmptyLibrary(
+                      busy: action.busy,
+                      onAddFolder: _addFolder,
+                      onScan: () =>
+                          ref.read(libraryActionProvider.notifier).scanAll(),
+                    );
+                  }
+                  return ListView.separated(
+                    itemCount: tracks.length,
+                    separatorBuilder: (context, index) =>
+                        const Divider(height: 1, indent: 76),
+                    itemBuilder: (context, index) => _TrackTile(
+                      track: tracks[index],
+                      onPlay: () => _play(tracks, index),
+                      onPlayNext: () =>
+                          ref.read(depsProvider).player.playNext(tracks[index]),
+                      onAddToQueue: () => ref
+                          .read(depsProvider)
+                          .player
+                          .addToQueue(tracks[index]),
+                    ),
+                  );
+                },
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
-        )
     );
   }
 

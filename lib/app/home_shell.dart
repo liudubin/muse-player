@@ -38,12 +38,11 @@ class HomeShell extends StatelessWidget {
               child: NavigationBar(
                 backgroundColor: Colors.transparent,
                 selectedIndex: navigationShell.currentIndex,
-                onDestinationSelected:
-                    (index) => navigationShell.goBranch(
-                      index,
-                      // 再点一次当前页签回到这一页的起点。
-                      initialLocation: index == navigationShell.currentIndex,
-                    ),
+                onDestinationSelected: (index) => navigationShell.goBranch(
+                  index,
+                  // 再点一次当前页签回到这一页的起点。
+                  initialLocation: index == navigationShell.currentIndex,
+                ),
                 destinations: const [
                   NavigationDestination(
                     icon: Icon(Icons.library_music_outlined),
