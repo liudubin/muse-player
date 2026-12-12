@@ -182,11 +182,7 @@ void main() {
     );
     await settle(tester);
     // 临时诊断。
-    final container = ProviderScope.containerOf(
-      tester.element(find.text('播放')),
-      listen: false,
-    );
-    final deps_ = container.read(depsProvider);
+    final deps_ = ref.read(depsProvider);
     final dlRows = await flush(
       tester,
       () => deps_.db.select(deps_.db.downloadedTracks).get(),
