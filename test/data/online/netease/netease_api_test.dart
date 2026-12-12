@@ -18,10 +18,7 @@ void main() {
   NetEaseApi api() => NetEaseApi(
     client: MockClient((request) async {
       sent.add(request);
-      return http.Response.bytes(
-        utf8.encode(jsonEncode(responseBody)),
-        200,
-      );
+      return http.Response.bytes(utf8.encode(jsonEncode(responseBody)), 200);
     }),
     crypto: NetEaseCrypto(),
     cookie: 'MUSIC_U=abc; __csrf=token123',
@@ -30,7 +27,10 @@ void main() {
 
   group('NetEaseApi 请求构造', () {
     test('走 weapi 路径，带浏览器 UA、Referer 和 cookie', () async {
-      responseBody = {'code': 200, 'result': {'songs': []}};
+      responseBody = {
+        'code': 200,
+        'result': {'songs': []},
+      };
       await api().search('夜车窗外');
       final request = sent.single;
       expect(request.url.host, 'music.163.com');
@@ -48,11 +48,17 @@ void main() {
     });
 
     test('params 是合法 base64，encSecKey 是 256 位十六进制', () async {
-      responseBody = {'code': 200, 'result': {'songs': []}};
+      responseBody = {
+        'code': 200,
+        'result': {'songs': []},
+      };
       await api().search('夜车窗外', limit: 10);
       final params = sent.single.bodyFields['params']!;
       expect(() => base64.decode(params), returnsNormally);
-      expect(sent.single.bodyFields['encSecKey'], matches(RegExp(r'^[0-9a-f]{256}$')));
+      expect(
+        sent.single.bodyFields['encSecKey'],
+        matches(RegExp(r'^[0-9a-f]{256}$')),
+      );
     });
   });
 
@@ -85,7 +91,10 @@ void main() {
     });
 
     test('没有结果时返回空列表', () async {
-      responseBody = {'code': 200, 'result': {'songs': null}};
+      responseBody = {
+        'code': 200,
+        'result': {'songs': null},
+      };
       expect(await api().search('不存在的'), isEmpty);
     });
   });
@@ -124,7 +133,11 @@ void main() {
     });
 
     test('纯音乐', () async {
-      responseBody = {'code': 200, 'pureMusic': true, 'lrc': {'lyric': ''}};
+      responseBody = {
+        'code': 200,
+        'pureMusic': true,
+        'lrc': {'lyric': ''},
+      };
       expect((await api().lyric(1)).isInstrumental, isTrue);
     });
   });
@@ -135,7 +148,11 @@ void main() {
       expect(
         () => api().search('x'),
         throwsA(
-          isA<NetEaseException>().having((e) => e.message, 'message', '需要登录网易云音乐'),
+          isA<NetEaseException>().having(
+            (e) => e.message,
+            'message',
+            '需要登录网易云音乐',
+          ),
         ),
       );
     });
@@ -144,10 +161,7 @@ void main() {
       final api = NetEaseApi(
         client: MockClient((_) async => http.Response('', 503)),
       );
-      await expectLater(
-        api.search('x'),
-        throwsA(isA<NetEaseException>()),
-      );
+      await expectLater(api.search('x'), throwsA(isA<NetEaseException>()));
     });
 
     test('网络错误', () async {

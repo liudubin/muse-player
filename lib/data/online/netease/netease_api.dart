@@ -39,12 +39,15 @@ class NetEaseApi {
     Map<String, Object?> data,
   ) async {
     final body = _crypto.weapi({...data, 'csrf_token': _csrfToken()});
-    final request = http.Request(
-      'POST',
-      Uri.parse('$domain/weapi/${path.replaceFirst(RegExp(r'^/api/'), '')}'),
-    )
-      ..headers.addAll(_headers())
-      ..bodyFields = body;
+    final request =
+        http.Request(
+            'POST',
+            Uri.parse(
+              '$domain/weapi/${path.replaceFirst(RegExp(r'^/api/'), '')}',
+            ),
+          )
+          ..headers.addAll(_headers())
+          ..bodyFields = body;
     final http.Response response;
     try {
       response = await _client.send(request).then(http.Response.fromStream);
