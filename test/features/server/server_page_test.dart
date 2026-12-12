@@ -15,6 +15,7 @@ import 'package:muse_player/data/providers/server_connector.dart';
 import 'package:muse_player/data/settings/secret_store.dart';
 import 'package:muse_player/domain/server.dart';
 import 'package:muse_player/domain/track.dart';
+import 'package:muse_player/features/server/server_providers.dart';
 import 'package:muse_player/features/settings/server_providers.dart';
 
 import '../../support/fake_bridge.dart';
