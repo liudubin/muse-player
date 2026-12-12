@@ -154,12 +154,9 @@ void main() {
     // 临时诊断：可达树里的所有 Text。
     // ignore: avoid_print
     print(
-      'DIAG allTexts=${[
-        for (final element in find.byType(Text, skipOffstage: false).evaluate())
-          ((element.widget as Text).data ?? '(rich)'),
-      ]} ',
+      'DIAG allTexts=${[for (final element in find.byType(Text, skipOffstage: false).evaluate()) ((element.widget as Text).data ?? '(rich)')]} ',
       'containing=${find.textContaining('楼上的音乐', skipOffstage: true).evaluate().length} '
-      'containingAll=${find.textContaining('楼上的音乐', skipOffstage: false).evaluate().length}',
+          'containingAll=${find.textContaining('楼上的音乐', skipOffstage: false).evaluate().length}',
     );
     expect(find.textContaining('楼上的音乐'), findsOneWidget);
 
