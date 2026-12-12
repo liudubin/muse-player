@@ -27,7 +27,8 @@ class NetEaseApi {
   final NetEaseCrypto _crypto;
 
   /// 最近一次响应的 Set-Cookie；登录成功时 MUSIC_U 从这里拿。
-  List<String>? _lastSetCookie;
+  /// `http` 包把多值头合并成一个字符串（逗号分隔），解析时按逗号再拆。
+  String? _lastSetCookie;
 
   /// 登录态 cookie（含 `MUSIC_U`）；游客为空。
   final String cookie;
@@ -203,7 +204,7 @@ class NetEaseApi {
     final set = _lastSetCookie;
     if (set == null || set.isEmpty) return null;
     final kept = <String>[];
-    for (final line in set) {
+    for (final line in set.split(',')) {
       final pair = line.split(';').first;
       final eq = pair.indexOf('=');
       if (eq <= 0) continue;

@@ -10,13 +10,13 @@ void main() {
   late List<http.Request> sent;
   late Map<String, Object?> responseBody;
 
+  Map<String, String> responseHeaders = const {};
+
   setUp(() {
     sent = [];
     responseBody = {'code': 200};
     responseHeaders = const {};
   });
-
-  Map<String, String> responseHeaders = const {};
 
   NetEaseApi api() => NetEaseApi(
     client: MockClient((request) async {
