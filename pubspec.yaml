@@ -26,6 +26,7 @@ dependencies:
   palette_generator: ^0.3.3+7
   path_provider: ^2.1.6
   pointycastle: ^4.0.0
+  qr_flutter: ^4.1.0
   rxdart: ^0.28.0
 
 dev_dependencies:

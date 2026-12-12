@@ -9,6 +9,7 @@ import '../features/player/now_playing_page.dart';
 import '../features/playlists/playlists_page.dart';
 import '../features/radio/radio_page.dart';
 import '../features/server/server_page.dart';
+import '../features/settings/netease_login_page.dart';
 import '../features/settings/server_form_page.dart';
 import '../features/settings/settings_page.dart';
 import '../widgets/glass.dart';
@@ -191,6 +192,10 @@ GoRouter buildRouter() {
                 path: '/settings',
                 builder: (context, state) => const SettingsPage(),
                 routes: [
+                  GoRoute(
+                    path: 'netease/login',
+                    builder: (context, state) => const NetEaseLoginPage(),
+                  ),
                   GoRoute(
                     path: 'servers/new',
                     // 「添加服务器」是新的一页，不在页签外壳里。
