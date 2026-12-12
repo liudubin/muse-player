@@ -14,20 +14,12 @@ import '../support/tracks.dart';
 /// 把队列存到服务器，并接着别的设备听。
 void main() {
   Track remote(String id) => Track(
-    id: TrackId.remote(
-      kind: SourceKind.subsonic,
-      sourceId: 'srv-1',
-      remoteId: id,
-    ),
+    id: TrackId.remote(kind: SourceKind.subsonic, sourceId: 'srv-1', remoteId: id),
     title: '歌 $id',
     duration: const Duration(seconds: 200),
   );
   Track otherServer(String id) => Track(
-    id: TrackId.remote(
-      kind: SourceKind.jellyfin,
-      sourceId: 'srv-2',
-      remoteId: id,
-    ),
+    id: TrackId.remote(kind: SourceKind.jellyfin, sourceId: 'srv-2', remoteId: id),
     title: '另一台 $id',
   );
 
@@ -38,13 +30,17 @@ void main() {
   late List<QueueOffer> asked;
   var answer = false;
 
-  PlayerController makePlayer() => PlayerController(
-    backend: backend,
-    resolver: SourcePlayableResolver(sourceFor: (sourceId) async => source),
-  );
-
-  QueueSync makeSync({Duration throttle = const Duration(seconds: 15)}) {
-    return QueueSync(
+  /// 在当前的时间区里建一套播放器：模拟时间的用例要在它自己的时间区里建，事件才推得动。
+  ({PlayerController player, _RecordingSource source, QueueSync sync}) fresh({
+    Duration throttle = const Duration(seconds: 15),
+  }) {
+    backend = FakeBackend();
+    source = _RecordingSource();
+    player = PlayerController(
+      backend: backend,
+      resolver: SourcePlayableResolver(sourceFor: (sourceId) async => source),
+    );
+    final sync = QueueSync(
       player: player,
       sourceFor: (sourceId) async => source,
       ask: (offer) async {
@@ -53,16 +49,16 @@ void main() {
       },
       throttle: throttle,
       now: () => now,
-    );
+    )..attach();
+    return (player: player, source: source, sync: sync);
   }
 
   setUp(() {
-    backend = FakeBackend();
-    player = makePlayer();
-    source = _RecordingSource();
     now = DateTime(2026, 5, 1, 20);
     asked = [];
     answer = false;
+    backend = FakeBackend();
+    player = PlayerController(backend: backend);
   });
 
   tearDown(() async {
@@ -72,22 +68,19 @@ void main() {
 
   test('队列里是服务器上的曲目：立刻存一次，之后的改动攒到 15 秒再存', () {
     fakeAsync((async) {
-      final sync = makeSync()..attach();
-      async.flushMicrotasks();
-      player.setTracks([remote('a'), remote('b'), remote('c')], startIndex: 1);
+      final live = fresh();
+      player = live.player;
+      source = live.source;
+      live.player.setTracks([remote('a'), remote('b'), remote('c')], startIndex: 1);
       async.flushMicrotasks();
       expect(source.saved, hasLength(1));
-      expect(source.saved.single.$1.map((track) => track.id.remoteId), [
-        'a',
-        'b',
-        'c',
-      ]);
+      expect(source.saved.single.$1.map((track) => track.id.remoteId), ['a', 'b', 'c']);
       expect(source.saved.single.$2, 1);
       expect(source.saved.single.$3, Duration.zero);
 
       // 5 秒后换了歌：不立刻存。
       now = now.add(const Duration(seconds: 5));
-      player.playAt(2);
+      live.player.playAt(2);
       async.flushMicrotasks();
       expect(source.saved, hasLength(1));
 
@@ -98,71 +91,69 @@ void main() {
       expect(source.saved, hasLength(2));
       expect(source.saved.last.$2, 2);
 
-      // 15 秒内没有新改动：不再存。
+      // 之后没有新改动：不再存。
       now = now.add(const Duration(seconds: 30));
       async.elapse(const Duration(seconds: 30));
       async.flushMicrotasks();
       expect(source.saved, hasLength(2));
-      sync.detach();
+      live.sync.detach();
     });
   });
 
   test('混合队列只存该服务器的那一段；当前曲目不是服务器上的就不存', () {
     fakeAsync((async) {
-      final sync = makeSync()..attach();
-      async.flushMicrotasks();
-      final localTrack = local('x.mp3');
-      player.setTracks([
-        localTrack,
-        remote('a'),
-        otherServer('z'),
-        remote('b'),
-      ], startIndex: 1);
+      final live = fresh();
+      player = live.player;
+      source = live.source;
+      live.player.setTracks([local('x.mp3'), remote('a'), otherServer('z'), remote('b')], startIndex: 1);
       async.flushMicrotasks();
       expect(source.saved, hasLength(1));
-      expect(source.saved.single.$1.map((track) => track.id.remoteId), [
-        'a',
-        'b',
-      ]);
+      expect(source.saved.single.$1.map((track) => track.id.remoteId), ['a', 'b']);
       expect(source.saved.single.$2, 0);
 
-      // 播到本地曲目：没有要存的。
+      // 播到本地曲目：没有要存的，计时器也撤掉。
       source.saved.clear();
-      player.playAt(0);
+      live.player.playAt(0);
       async.flushMicrotasks();
       expect(source.saved, isEmpty);
+      expect(async.pendingTimers, isEmpty);
 
-      // 另一台服务器的曲目：会去问那台服务器，而不是这台。
-      player.playAt(2);
+      // 另一台服务器的曲目：不会存到这台上来。
+      live.player.playAt(2);
       async.flushMicrotasks();
       expect(source.saved, isEmpty);
-      sync.detach();
+      live.sync.detach();
     });
   });
 
   test('进后台时立刻存待存的内容；存不上不崩，下一次照常再存', () async {
-    final sync = makeSync();
-    sync.attach();
+    final live = fresh();
+    player = live.player;
+    source = live.source;
     await player.setTracks([remote('a'), remote('b')], startIndex: 0);
     await Future<void>.delayed(Duration.zero);
     expect(source.saved, hasLength(1));
 
-    source.failNext = true;
-    source.saved.clear();
+    // 15 秒内换歌不会自动存，进后台时立刻存。
     player.playAt(1);
     await Future<void>.delayed(Duration.zero);
-    expect(source.saved, isEmpty);
+    expect(source.saved, hasLength(1));
+    source.failNext = true;
+    await live.sync.flush();
+    expect(source.saved, hasLength(1));
     expect(source.attempts, 2);
 
-    await sync.flush();
-    expect(source.saved, hasLength(1));
-    expect(source.saved.single.$2, 1);
-    sync.detach();
+    // 再存一次就成功了。
+    await live.sync.flush();
+    expect(source.saved, hasLength(2));
+    expect(source.saved.last.$2, 1);
+    live.sync.detach();
   });
 
   test('回到前台：别的设备五分钟内换过歌、而且和这里不一样，才问；答应了就接着听', () async {
-    final sync = makeSync();
-    sync.attach();
+    final live = fresh();
+    player = live.player;
+    source = live.source;
     await player.setTracks([remote('a'), remote('b')], startIndex: 0);
 
     // 太久以前换的：不问。
@@ -172,7 +163,7 @@ void main() {
       position: const Duration(seconds: 30),
       changed: now.subtract(const Duration(minutes: 6)),
     );
-    await sync.restore(['srv-1']);
+    await live.sync.restore(['srv-1']);
     expect(asked, isEmpty);
 
     // 五分钟内换的、和这里不同：问。
@@ -184,42 +175,43 @@ void main() {
       username: '书房的平板',
     );
     answer = false;
-    await sync.restore(['srv-1']);
+    await live.sync.restore(['srv-1']);
     expect(asked, hasLength(1));
     expect(asked.single.title, '歌 y');
     expect(asked.single.username, '书房的平板');
     expect(player.snapshot.current?.id.remoteId, 'a');
 
     answer = true;
-    await sync.restore(['srv-1']);
+    await live.sync.restore(['srv-1']);
     expect(player.snapshot.queue.items, hasLength(2));
     expect(player.snapshot.current?.id.remoteId, 'y');
     expect(player.position, const Duration(seconds: 30));
 
     // 和这里正在听的是同一首：不问。
     asked.clear();
-    await sync.restore(['srv-1']);
+    await live.sync.restore(['srv-1']);
     expect(asked, isEmpty);
 
     // 服务器上没有队列：不问。
     source.remoteQueue = null;
-    await sync.restore(['srv-1']);
+    await live.sync.restore(['srv-1']);
     expect(asked, isEmpty);
-    sync.detach();
+    live.sync.detach();
   });
 
-  test('同一时刻只会挂一个计时器；拆掉之后不再存', () {
+  test('15 秒内的连续改动只挂一个计时器；拆掉之后不再存', () {
     fakeAsync((async) {
-      final sync = makeSync()..attach();
+      final live = fresh();
+      player = live.player;
+      source = live.source;
+      live.player.setTracks([remote('a')], startIndex: 0);
       async.flushMicrotasks();
-      player.setTracks([remote('a')], startIndex: 0);
-      async.flushMicrotasks();
-      player.playAt(0);
-      player.playAt(0);
-      player.playAt(0);
+      live.player.playAt(0);
+      live.player.playAt(0);
+      live.player.playAt(0);
       async.flushMicrotasks();
       expect(async.pendingTimers.length, lessThanOrEqualTo(1));
-      sync.detach();
+      live.sync.detach();
       expect(async.pendingTimers, isEmpty);
       source.saved.clear();
       now = now.add(const Duration(seconds: 60));
@@ -244,20 +236,11 @@ class _RecordingSource implements MusicSource {
 
   @override
   Playable resolvePlayable(Track track) {
-    return Playable(
-      track: track,
-      uri: Uri.parse(
-        'https://music.example.com/stream?id=${track.id.remoteId}',
-      ),
-    );
+    return Playable(track: track, uri: Uri.parse('https://music.example.com/stream?id=${track.id.remoteId}'));
   }
 
   @override
-  Future<void> savePlayQueue(
-    List<Track> queue,
-    int current,
-    Duration position,
-  ) async {
+  Future<void> savePlayQueue(List<Track> queue, int current, Duration position) async {
     attempts += 1;
     if (failNext) {
       failNext = false;
