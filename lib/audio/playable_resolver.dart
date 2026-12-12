@@ -57,8 +57,10 @@ class SourcePlayableResolver implements PlayableResolver {
       if (source == null) {
         throw MusicSourceException('没有接入 $platform');
       }
-      if (source is OnlinePlayable) {
-        return source.playUrl(track);
+      // 接口类型的变量做 is 检查不会提升（MusicSource 没声明实现它），先放宽成 Object。
+      final Object? resolved = source;
+      if (resolved is OnlinePlayable) {
+        return resolved.playUrl(track);
       }
       throw MusicSourceException('$platform 不支持在线播放');
     }
