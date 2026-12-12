@@ -52,7 +52,10 @@ void main() {
     test('输出大写十六进制，能用同一密钥解回', () {
       final encrypted = NetEaseCrypto().eapi({'id': '123'});
       expect(encrypted, matches(RegExp(r'^[0-9A-F]+$')));
-      final plain = _aesEcbDecrypt(_hexToBytes(encrypted), NetEaseCrypto.eapiKey);
+      final plain = _aesEcbDecrypt(
+        _hexToBytes(encrypted),
+        NetEaseCrypto.eapiKey,
+      );
       expect(utf8.decode(plain), '{"id":"123"}');
     });
   });
