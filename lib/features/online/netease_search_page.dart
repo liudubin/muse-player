@@ -11,7 +11,6 @@ import '../../domain/library_models.dart';
 import '../../domain/track.dart';
 import '../../widgets/cover_art.dart';
 import '../../widgets/glass.dart';
-import '../settings/server_providers.dart';
 import 'netease_providers.dart';
 
 /// 网易云搜索页：输入框在页面上，结果按曲目列出，点一首就把整个结果列表排进队列。

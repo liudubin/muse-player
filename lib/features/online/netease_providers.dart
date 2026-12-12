@@ -1,9 +1,7 @@
-import 'package:flutter/widgets.dart' show WidgetRef;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/online/netease/netease_api.dart';
 import '../../data/online/netease/netease_source.dart';
-import '../../domain/library_models.dart';
 import '../../domain/music_source.dart';
 import '../settings/server_providers.dart';
 
