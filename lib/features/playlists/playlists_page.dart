@@ -185,13 +185,10 @@ class PlaylistsPage extends ConsumerWidget {
   }
 
   String? _serverIdOf(PlaylistRow playlist) {
-    final ref = playlist.remoteRef;
-    if (ref == null) {
-      return null;
-    }
-    // 镜像行的标识是 srv:<serverId>:<remoteId>，服务器标识本身不含冒号。
-    final parts = ref.split(':');
-    return parts.length >= 2 ? parts[1] : null;
+    // 镜像行的标识是 srv:<serverId>:<remoteId>，服务器标识本身不含冒号；
+    // remoteRef 存的是远端的歌单 id，里面可能有任意字符，不拿来拆。
+    final parts = playlist.id.split(':');
+    return parts.length >= 2 && parts.first == 'srv' ? parts[1] : null;
   }
 }
 
