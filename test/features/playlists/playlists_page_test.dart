@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart'
-    show Icons, ListTile, MaterialApp, Scaffold, Size, SizedBox;
+    show Icons, ListTile, MaterialApp, Scaffold, Size, SizedBox, Text;
 import 'package:muse_player/app/app_dependencies.dart';
 import 'package:muse_player/app/demo.dart';
 import 'package:muse_player/app/providers.dart';
@@ -142,9 +142,8 @@ void main() {
     print(
       'DIAG listTiles=${find.byType(ListTile).evaluate().length} '
       'titles=${find.byType(ListTile).evaluate().map((element) {
-        final tile = element.widget as ListTile;
-        final title = tile.title;
-        return title is Text ? title.data : title.runtimeType.toString();
+        final title = (element.widget as ListTile).title;
+        return title is Text ? (title.data ?? '(无)') : title.runtimeType.toString();
       }).toList()}',
     );
     expect(find.text('夜跑'), findsOneWidget);
