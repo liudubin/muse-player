@@ -90,9 +90,7 @@ class _MuseAppState extends State<MuseApp> {
         if (widget.demo != null)
           lyricsResolverProvider.overrideWithValue(
             // 曲目经过数据库往返后标识会变，按标题对。
-            const LyricsResolver(
-              overridesByTitle: {'夜车窗外': kDemoLyrics},
-            ),
+            const LyricsResolver(overridesByTitle: {'夜车窗外': kDemoLyrics}),
           ),
       ],
       // 播放器与锁屏在状态管理建好之后才会知道该向哪台服务器要地址；演示模式不做队列同步。
