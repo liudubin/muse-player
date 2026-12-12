@@ -142,8 +142,12 @@ void main() {
     print(
       'DIAG listTiles=${find.byType(ListTile).evaluate().length} '
       'titles=${find.byType(ListTile).evaluate().map((element) {
-        final title = (element.widget as ListTile).title;
-        return title is Text ? (title.data ?? '(无)') : title.runtimeType.toString();
+        final tile = element.widget as ListTile;
+        final title = tile.title;
+        final subtitle = tile.subtitle;
+        final sub = subtitle is Text ? (subtitle.data ?? '(无)') : subtitle?.runtimeType.toString() ?? '(没有)';
+        final t2 = title is Text ? (title.data ?? '(无)') : title.runtimeType.toString();
+        return '$t2 / $sub';
       }).toList()}',
     );
     expect(find.text('夜跑'), findsOneWidget);
