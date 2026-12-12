@@ -57,10 +57,6 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
     _showLyrics = widget.initialShowLyrics;
     if (track == null) return;
     final found = await widget.lyricsResolver.resolve(track);
-    debugPrintSynchronously(
-      'LYRICS resolved for ${track.title}: ${found.lines.length} lines, '
-      'instrumental=${found.isInstrumental}, show=$_showLyrics',
-    );
     if (!mounted || !identical(track, widget.snapshot.current)) return;
     setState(() => _lyrics = found);
   }
