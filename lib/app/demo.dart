@@ -152,7 +152,7 @@ class DemoLibraryServer extends http.BaseClient {
   final Future<Uint8List> Function(String asset) _loadAsset;
 
   static Future<Uint8List> _loadFromBundle(String asset) async {
-    final data = await rootBundle.loadData(asset);
+    final data = await rootBundle.load(asset);
     return data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
   }
 
@@ -171,7 +171,10 @@ class DemoLibraryServer extends http.BaseClient {
           headers: {'content-type': 'image/jpeg'},
         );
       } on Exception {
-        return http.StreamedResponse(const Stream<int>.empty(), 404);
+        return http.StreamedResponse(
+          const Stream<List<int>>.empty(),
+          404,
+        );
       }
     }
     final body = switch (view) {
