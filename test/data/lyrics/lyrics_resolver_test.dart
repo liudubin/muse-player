@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -41,7 +42,7 @@ void main() {
     test('UTF-8 BOM 不进第一行文字', () async {
       File(
         '${dir.path}${Platform.pathSeparator}song.lrc',
-      ).writeAsBytesSync([0xEF, 0xBB, 0xBF, ...'[00:01.00]开头'.codeUnits]);
+      ).writeAsBytesSync([0xEF, 0xBB, 0xBF, ...utf8.encode('[00:01.00]开头')]);
       final lyrics = await const LyricsResolver().resolve(track);
       expect(lyrics.lines.single.text, '开头');
     });
