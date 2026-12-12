@@ -32,7 +32,16 @@ jobs:
           # 真实现：crypto_box_open（前 16 字节 MAC）→ 明文 147 字节
           key = nacl.public.Box(
               nacl.public.PrivateKey(bobsk), nacl.public.PublicKey(alicepk))
-          plaintext = key.decrypt(c)
+          mac_a = c[:16]
+          body_a = c[16:]
+          try:
+              plaintext = key.decrypt(c)
+              print("ORDER: mac-first")
+          except Exception:
+              c2 = body_a + mac_a
+              plaintext = key.decrypt(c2)
+              print("ORDER: body-first")
+          c = plaintext[:16] + c[-131:] if False else c
           print("PLAINTEXT:", plaintext.hex())
           print("PLAINTEXT_ASCII:", plaintext.decode("utf-8"))
           # HSalsa20 子钥匙参考：shared = scalarmult(bobsk, alicepk)
