@@ -2,8 +2,8 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pointycastle/export.dart';
 import 'package:muse_player/data/online/netease/crypto.dart';
+import 'package:pointycastle/export.dart';
 
 void main() {
   group('NetEaseCrypto.weapi', () {
