@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:drift/drift.dart' show OrderingTerm;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -111,16 +109,9 @@ class PlaylistsPage extends ConsumerWidget {
           ),
         ),
         data: (playlists) {
-          // 给每台服务器后台刷一遍镜像；刷新不阻塞列表（本地表先显示）。
+          // 给每台服务器刷一遍镜像。watch 是为了保活：完成时写库，列表的监听流会自己更新。
           for (final server in (servers.value ?? const <ServerConfig>[])) {
-            unawaited(
-              ref
-                  .read(mirrorProvider(_targetFor(server)).future)
-                  .then(
-                    (_) => ref.invalidate(localPlaylistsProvider),
-                    onError: (Object _) {},
-                  ),
-            );
+            ref.watch(mirrorProvider(_targetFor(server)));
           }
           if (playlists.isEmpty) {
             return const _EmptyPlaylists();
