@@ -107,7 +107,9 @@ void main() {
       async.flushMicrotasks();
       // 临时诊断。
       // ignore: avoid_print
-      print('DIAG attempts=${source.attempts} timers=${async.pendingTimers.length}');
+      print(
+        'DIAG attempts=${source.attempts} timers=${async.pendingTimers.length}',
+      );
       expect(source.saved, hasLength(2));
       expect(source.saved.last.$2, 2);
 
