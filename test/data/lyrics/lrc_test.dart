@@ -1,5 +1,5 @@
-import 'package:muse_player/data/lyrics/lrc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:muse_player/data/lyrics/lrc.dart';
 
 void main() {
   group('parseLrc 的时间标签', () {

@@ -98,7 +98,7 @@ Lyrics parseLrc(String source) {
       final match = tagPattern.firstMatch(rest);
       if (match == null) break;
       tags.add(match.group(1)!.trim());
-      rest = rest.substring(match.end());
+      rest = rest.substring(match.end);
     }
 
     final times = <Duration>[];
