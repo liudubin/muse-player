@@ -53,9 +53,7 @@ class QqMusicApi {
 
   /// 搜索单曲。
   Future<List<QqSong>> search(String keywords, {int limit = 30}) async {
-    final uri = Uri.parse(
-      '$cHost/soso/fcgi-bin/client_search_cp',
-    ).replace(
+    final uri = Uri.parse('$cHost/soso/fcgi-bin/client_search_cp').replace(
       queryParameters: {
         'cr': '1',
         't': '0',
@@ -111,12 +109,9 @@ class QqMusicApi {
       'loginUin': _uin.toString(),
       'comm': {'uin': _uin.toString(), 'format': 'json', 'ct': 24, 'cv': 0},
     };
-    final uri = Uri.parse('$uHost/cgi-bin/musicu.fcg').replace(
-      queryParameters: {
-        'format': 'json',
-        'data': jsonEncode(data),
-      },
-    );
+    final uri = Uri.parse(
+      '$uHost/cgi-bin/musicu.fcg',
+    ).replace(queryParameters: {'format': 'json', 'data': jsonEncode(data)});
     final response = await _getJson(uri);
     if (response is! Map<String, Object?>) return null;
     final req0 = response['req_0'];
@@ -140,16 +135,17 @@ class QqMusicApi {
 
   /// 歌词：QQ 返回的是 LRC 原文（Base64 或明文，看接口版本）。
   Future<Lyrics> lyric(String songmid) async {
-    final uri = Uri.parse('$cHost/lyric/fcgi-bin/fcg_query_lyric_new.fcg').replace(
-      queryParameters: {
-        'songmid': songmid,
-        'format': 'json',
-        'nobase64': '1',
-        'g_tk': '5381',
-        'inCharset': 'utf8',
-        'outCharset': 'utf-8',
-      },
-    );
+    final uri = Uri.parse('$cHost/lyric/fcgi-bin/fcg_query_lyric_new.fcg')
+        .replace(
+          queryParameters: {
+            'songmid': songmid,
+            'format': 'json',
+            'nobase64': '1',
+            'g_tk': '5381',
+            'inCharset': 'utf8',
+            'outCharset': 'utf-8',
+          },
+        );
     final data = await _getJson(uri);
     if (data is! Map<String, Object?>) return const Lyrics.none();
     final lyric = data['lyric'];
