@@ -39,9 +39,21 @@ class _LyricsViewState extends State<LyricsView> {
   int? _current;
 
   @override
+  void initState() {
+    super.initState();
+    // 首次 build 就要有当前行：演示截图直接打开歌词面，不会有后续的快照更新来触发。
+    _current = _currentIndex();
+  }
+
+  @override
   void didUpdateWidget(LyricsView oldWidget) {
     super.didUpdateWidget(oldWidget);
     _sync();
+  }
+
+  int? _currentIndex() {
+    final line = widget.lyrics.lineAt(widget.snapshot.position);
+    return line == null ? null : widget.lyrics.lines.indexOf(line);
   }
 
   @override
