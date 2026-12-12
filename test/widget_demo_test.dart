@@ -179,7 +179,8 @@ void main() {
       settleFor: const Duration(milliseconds: 2200),
     );
 
-    expect(find.text('设置'), findsOneWidget);
+    // 「设置」既是页面标题，也是底部页签的标签。
+    expect(find.text('设置'), findsNWidgets(2));
     expect(find.text('服务器'), findsOneWidget);
     expect(find.text('家里的音乐'), findsOneWidget);
     expect(find.text('music.demo.example.com · Subsonic 兼容'), findsOneWidget);
