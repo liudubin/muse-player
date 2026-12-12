@@ -41,9 +41,7 @@ void main() {
             body: NowPlayingPage(
               controller: _FakeController(),
               snapshot: snapshot,
-              lyricsResolver: LyricsResolver(
-                overrides: {track.id.key: lyrics},
-              ),
+              lyricsResolver: LyricsResolver(overrides: {track.id.key: lyrics}),
               initialShowLyrics: true,
             ),
           ),
