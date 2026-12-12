@@ -319,7 +319,7 @@ class JellyfinSource implements MusicSource {
       'sortBy': 'ParentIndexNumber,IndexNumber',
       'includeItemTypes': 'Audio',
     }, inMusicLibrary: false);
-    return album.withTracks([for (final song in songs) ?_track(song, id)]);
+    return album.withTracks([for (final song in songs) ?_track(song, this.id)]);
   }
 
   @override
@@ -345,7 +345,7 @@ class JellyfinSource implements MusicSource {
       ],
       tracks: [
         for (final item in items)
-          if (item['Type'] == 'Audio') ?_track(item, id),
+          if (item['Type'] == 'Audio') ?_track(item, this.id),
       ],
     );
   }
@@ -372,7 +372,7 @@ class JellyfinSource implements MusicSource {
       await _get('/Playlists/$playlistId/Items', {'userId': session.userId}),
     );
     final tracks = [
-      for (final entry in _list(entries['Items'])) ?_track(_map(entry), id),
+      for (final entry in _list(entries['Items'])) ?_track(_map(entry), this.id),
     ];
     return playlist.withTracks(tracks);
   }
@@ -500,7 +500,7 @@ class JellyfinSource implements MusicSource {
     for (final raw in sessions) {
       final sessionJson = _map(raw);
       final nowPlaying = _map(sessionJson['NowPlayingItem']);
-      final track = _track(nowPlaying, id);
+      final track = _track(nowPlaying, this.id);
       if (track == null) {
         continue;
       }

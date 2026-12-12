@@ -478,6 +478,8 @@ void main() {
       final detail = await source.playlist('pl-1');
       expect(detail.name, '夜跑');
       expect(detail.tracks!.map((track) => track.title), ['夜车窗外', '末班车站']);
+      // 曲目记得自己属于哪台服务器，而不是所属的歌单。
+      expect(detail.tracks!.first.id.sourceId, 'server-j');
 
       fake = FakeJellyfin(onRequest: (request) => ok({'Id': 'pl-new'}));
       source = JellyfinSource(
