@@ -127,9 +127,9 @@ void main() {
     // 镜像刷新会触发页面重算；多推几帧等它完成。
     await settle(tester, 6);
     // 临时诊断。
-    final rows = await flush(tester, () => deps.db.allPlaylists());
+    final diagRows = await flush(tester, () => deps.db.allPlaylists());
     // ignore: avoid_print
-    print('DIAG rows=${[for (final r in rows) r.name]} requests=${server.requests.take(12)}');
+    print('DIAG rows=${[for (final r in diagRows) r.name]} requests=${server.requests.take(12)}');
     expect(find.text('夜跑'), findsOneWidget);
     expect(find.textContaining('楼上的音乐'), findsOneWidget);
 
