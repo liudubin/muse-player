@@ -191,7 +191,10 @@ void main() {
       listen: false,
     );
     final deps_ = container.read(depsProvider);
-    final rows = await flush(tester, () => deps_.db.select(deps_.db.servers).get());
+    final rows = await flush(
+      tester,
+      () => deps_.db.select(deps_.db.servers).get(),
+    );
     for (final row in rows) {
       // ignore: avoid_print
       print('DIAG home=${container.read(serverHomeProvider(row.id))}');
