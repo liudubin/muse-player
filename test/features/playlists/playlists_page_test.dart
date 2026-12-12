@@ -93,9 +93,8 @@ void main() {
         ),
         GoRoute(
           path: '/server/:serverId/playlist/:playlistId',
-          builder: (context, state) => Scaffold(
-            body: Text('详情:${state.pathParameters['playlistId']}'),
-          ),
+          builder: (context, state) =>
+              Scaffold(body: Text('详情:${state.pathParameters['playlistId']}')),
         ),
       ],
     );
