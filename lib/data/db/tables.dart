@@ -162,3 +162,24 @@ class DownloadedTracks extends Table {
   @override
   Set<Column> get primaryKey => {trackKey};
 }
+
+/// 找到的歌词，按曲目标识存一份 LRC 原文。
+///
+/// 存解析前的原文而不是解析后的行：格式改动时不用迁移，纯音乐与「没有」也能分开存。
+/// 纯音乐存空串；没找到不写行（下次再问）。
+@DataClassName('LyricsCacheRow')
+class LyricsCache extends Table {
+  /// 曲目标识的字符串形式（TrackId.key）。
+  TextColumn get trackKey => text()();
+
+  /// LRC 原文；空串表示纯音乐。
+  TextColumn get lrc => text()();
+
+  /// 歌词来自哪里：`file`、`lrclib`、`netease`、`qq`。排查问题时知道该查哪条路。
+  TextColumn get source => text()();
+
+  DateTimeColumn get cachedAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {trackKey};
+}

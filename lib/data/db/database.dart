@@ -4,6 +4,7 @@ import 'package:drift_flutter/drift_flutter.dart';
 import '../../domain/radio_station.dart';
 import '../../domain/server.dart';
 import '../../domain/track.dart';
+import '../lyrics/lyrics_resolver.dart' show LyricsCacheStore;
 import 'tables.dart';
 
 export 'tables.dart';
@@ -22,15 +23,16 @@ part 'database.g.dart';
     RadioStations,
     Servers,
     DownloadedTracks,
+    LyricsCache,
   ],
 )
-class MuseDatabase extends _$MuseDatabase {
+class MuseDatabase extends _$MuseDatabase implements LyricsCacheStore {
   MuseDatabase(super.executor);
 
   factory MuseDatabase.open() => MuseDatabase(driftDatabase(name: 'muse'));
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -47,6 +49,10 @@ class MuseDatabase extends _$MuseDatabase {
       // 第 4 版加入已下载的曲目。
       if (from < 4) {
         await m.createTable(downloadedTracks);
+      }
+      // 第 5 版加入歌词缓存。
+      if (from < 5) {
+        await m.createTable(lyricsCache);
       }
     },
   );
@@ -490,4 +496,24 @@ ServersCompanion serverRow(ServerConfig config) {
     createdAt: config.createdAt,
     lastUsedAt: Value(config.lastUsedAt),
   );
+
+  @override
+  Future<String?> read(String trackKey) async {
+    final row = await (select(
+      lyricsCache,
+    )..where((row) => row.trackKey.equals(trackKey))).getSingleOrNull();
+    return row?.lrc;
+  }
+
+  @override
+  Future<void> write(String trackKey, String lrc, String source) {
+    return into(lyricsCache).insertOnConflictUpdate(
+      LyricsCacheCompanion.insert(
+        trackKey: trackKey,
+        lrc: lrc,
+        source: source,
+        cachedAt: DateTime.now(),
+      ),
+    );
+  }
 }

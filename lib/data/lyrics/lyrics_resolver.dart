@@ -6,6 +6,15 @@ import '../../domain/track.dart';
 import 'lrc.dart';
 import 'lrclib_api.dart';
 
+/// 歌词缓存的读写；由数据库实现，解析器只认这个接口。
+abstract interface class LyricsCacheStore {
+  /// 读缓存的原文；没缓存过返回 null。
+  Future<String?> read(String trackKey);
+
+  /// 写缓存；同一曲目覆盖。
+  Future<void> write(String trackKey, String lrc, String source);
+}
+
 /// 找一首歌的歌词。
 ///
 /// 现在只认本地同名 `.lrc`（`歌.mp3` → `歌.lrc`，同一个文件夹）；在线来源（LRCLIB、
@@ -16,6 +25,7 @@ class LyricsResolver {
     this.overrides = const {},
     this.overridesByTitle = const {},
     this.online,
+    this.cache,
   });
 
   /// 文件编码：LRC 绝大多数是 UTF-8；GBK 的老文件需要额外依赖，遇到了再加。
@@ -30,11 +40,20 @@ class LyricsResolver {
   /// 本地找不到时问的在线歌词库；不传就只认本地文件。
   final LrcLibApi? online;
 
+  /// 歌词缓存；不传就每次都重新找。
+  final LyricsCacheStore? cache;
+
   Future<Lyrics> resolve(Track track) async {
     final byKey = overrides[track.id.key];
     if (byKey != null) return byKey;
     final byTitle = overridesByTitle[track.title];
     if (byTitle != null) return byTitle;
+    final key = track.id.key;
+    final store = cache;
+    if (store != null) {
+      final hit = await store.read(key);
+      if (hit != null) return _fromCached(hit);
+    }
     // 本地文件：先看同目录同名的 .lrc。远端曲目没有本地文件，直接跳到在线。
     final location = track.location;
     if (location != null && location.isScheme('file')) {
@@ -45,8 +64,12 @@ class LyricsResolver {
       );
       if (await lrc.exists()) {
         final bytes = await lrc.readAsBytes();
-        final lyrics = parseLrc(_decode(bytes));
-        if (lyrics.hasLines || lyrics.isInstrumental) return lyrics;
+        final text = _decode(bytes);
+        final lyrics = parseLrc(text);
+        if (lyrics.hasLines || lyrics.isInstrumental) {
+          await store?.write(key, text, 'file');
+          return lyrics;
+        }
       }
     }
     // 本地没有：远端曲目、或者本地曲目没配 .lrc，再问在线歌词库。
@@ -54,11 +77,36 @@ class LyricsResolver {
     if (api == null) return const Lyrics.none();
     final artist = track.artist ?? track.albumArtist;
     if (artist == null || artist.isEmpty) return const Lyrics.none();
-    return api.find(
+    final found = await api.find(
       artist: artist,
       title: track.title,
       duration: track.duration,
     );
+    // 在线找到的才缓存（纯音乐也缓存，省得每次都问）；没找到不写，下次再试。
+    if (found.hasLines || found.isInstrumental) {
+      await store?.write(key, _toLrc(found), 'lrclib');
+    }
+    return found;
+  }
+
+  /// 缓存里的原文回到歌词：空串是纯音乐。
+  static Lyrics _fromCached(String lrc) {
+    if (lrc.isEmpty) return const Lyrics.instrumental();
+    final lyrics = parseLrc(lrc);
+    return lyrics.hasLines ? lyrics : const Lyrics.none();
+  }
+
+  /// 在线找到的歌词写回 LRC 原文，缓存里存的就是文件格式。
+  static String _toLrc(Lyrics lyrics) {
+    if (lyrics.isInstrumental) return '';
+    return lyrics.lines.map((l) => '[${_stamp(l.at)}]${l.text}').join('\n');
+  }
+
+  static String _stamp(Duration at) {
+    final minutes = at.inMinutes.toString().padLeft(2, '0');
+    final seconds = at.inSeconds.remainder(60).toString().padLeft(2, '0');
+    final hundredths = (at.inMilliseconds.remainder(1000) ~/ 10).toString().padLeft(2, '0');
+    return '$minutes:$seconds.$hundredths';
   }
 
   /// 去掉最后一个扩展名；隐藏文件（以点开头、没有其它扩展名）整个保留。

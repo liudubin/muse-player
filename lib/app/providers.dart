@@ -121,5 +121,5 @@ final libraryActionProvider =
 final lyricsResolverProvider = Provider<LyricsResolver>((ref) {
   final api = LrcLibApi();
   ref.onDispose(api.close);
-  return LyricsResolver(online: api);
+  return LyricsResolver(online: api, cache: ref.watch(depsProvider).db);
 });
