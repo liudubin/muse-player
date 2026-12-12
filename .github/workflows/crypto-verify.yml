@@ -11,8 +11,9 @@ jobs:
       - uses: actions/checkout@v7
       - name: Print libsodium reference values
         run: |
-          python3 -m pip install pynacl
-          python3 - <<'PY'
+          python3 -m venv /tmp/venv
+          /tmp/venv/bin/python -m pip install pynacl
+          /tmp/venv/bin/python - <<'PY'
           import nacl.secret, nacl.public, hashlib, binascii
           bobsk = bytes.fromhex("5dab087e624a8a4b79e17f8b83800ee66f3bb1292618b6fd1c2f8b27ff88e0eb")
           alicepk = bytes.fromhex("8520f0098930a754748b7ddcb43ef75a0dbf3a0d26381af4eba4a98eaa9b4e6a")
