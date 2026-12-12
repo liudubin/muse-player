@@ -13,12 +13,19 @@ void main() {
   setUp(() {
     sent = [];
     responseBody = {'code': 200};
+    responseHeaders = const {};
   });
+
+  Map<String, String> responseHeaders = const {};
 
   NetEaseApi api() => NetEaseApi(
     client: MockClient((request) async {
       sent.add(request);
-      return http.Response.bytes(utf8.encode(jsonEncode(responseBody)), 200);
+      return http.Response.bytes(
+        utf8.encode(jsonEncode(responseBody)),
+        200,
+        headers: responseHeaders,
+      );
     }),
     crypto: NetEaseCrypto(),
     cookie: 'MUSIC_U=abc; __csrf=token123',
@@ -139,6 +146,66 @@ void main() {
         'lrc': {'lyric': ''},
       };
       expect((await api().lyric(1)).isInstrumental, isTrue);
+    });
+  });
+
+  group('NetEaseApi 扫码登录', () {
+    test('qrKey 从 unikey 字段拿', () async {
+      responseBody = {'code': 200, 'unikey': 'abc123'};
+      expect(await api().qrKey(), 'abc123');
+      expect(sent.single.url.path, '/weapi/login/qrcode/unikey');
+    });
+
+    test('拿不到 key 时说得清', () async {
+      responseBody = {'code': 200, 'unikey': ''};
+      await expectLater(api().qrKey(), throwsA(isA<NetEaseException>()));
+    });
+
+    test('二维码地址带 codekey', () {
+      expect(
+        NetEaseApi.qrUrl('abc').toString(),
+        'https://music.163.com/login?codekey=abc',
+      );
+    });
+
+    test('801 未扫返回 null，802 已扫待确认返回空串', () async {
+      responseBody = {'code': 801};
+      expect(await api().qrCheck('k'), isNull);
+      responseBody = {'code': 802};
+      expect(await api().qrCheck('k'), '');
+    });
+
+    test('800 过期抛说得清的原因', () async {
+      responseBody = {'code': 800};
+      await expectLater(
+        api().qrCheck('k'),
+        throwsA(
+          isA<NetEaseException>().having(
+            (e) => e.message,
+            'message',
+            contains('过期'),
+          ),
+        ),
+      );
+    });
+
+    test('803 成功：从 Set-Cookie 里挑出 MUSIC_U 与 __csrf', () async {
+      responseBody = {'code': 803};
+      responseHeaders = {
+        'set-cookie': 'MUSIC_U=token123; Path=/; Domain=.music.163.com, '
+            '__csrf=csrf456; Path=/, '
+            'NMTID=xyz; Path=/',
+      };
+      final cookie = await api().qrCheck('k');
+      expect(cookie, contains('MUSIC_U=token123'));
+      expect(cookie, contains('__csrf=csrf456'));
+      expect(cookie, isNot(contains('NMTID')));
+    });
+
+    test('803 但没有 MUSIC_U 时返回 null', () async {
+      responseBody = {'code': 803};
+      responseHeaders = {'set-cookie': '__csrf=csrf456; Path=/'};
+      expect(await api().qrCheck('k'), isNull);
     });
   });
 

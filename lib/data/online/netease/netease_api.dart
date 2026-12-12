@@ -26,6 +26,9 @@ class NetEaseApi {
   final http.Client _client;
   final NetEaseCrypto _crypto;
 
+  /// 最近一次响应的 Set-Cookie；登录成功时 MUSIC_U 从这里拿。
+  List<String>? _lastSetCookie;
+
   /// 登录态 cookie（含 `MUSIC_U`）；游客为空。
   final String cookie;
 
@@ -57,6 +60,7 @@ class NetEaseApi {
     if (response.statusCode != 200) {
       throw NetEaseException('网易云音乐返回了 HTTP ${response.statusCode}');
     }
+    _lastSetCookie = response.headers['set-cookie'];
     final Object? decoded;
     try {
       decoded = jsonDecode(utf8.decode(response.bodyBytes));
@@ -159,6 +163,57 @@ class NetEaseApi {
     if (url is! String || url.isEmpty) return null;
     // fee 1 = VIP，4 = 付费专辑，8 = 非会员可听低音质：有地址就放，音质由账号决定。
     return Uri.tryParse(url);
+  }
+
+  /// 扫码登录第一步：拿一个 key，二维码内容是 `https://music.163.com/login?codekey=<key>`。
+  Future<String> qrKey() async {
+    final data = await _post('/api/login/qrcode/unikey', {'type': 3});
+    final unikey = data['unikey'];
+    if (unikey is! String || unikey.isEmpty) {
+      throw const NetEaseException('拿不到登录二维码');
+    }
+    return unikey;
+  }
+
+  /// 扫码登录二维码的地址。
+  static Uri qrUrl(String key) =>
+      Uri.parse('$domain/login?codekey=$key');
+
+  /// 扫码登录第三步：轮询。成功时返回 cookie（含 `MUSIC_U`），调用方存起来。
+  ///
+  /// 返回值：`null` 还没扫；空串 扫了但还没确认；非空 成功后的 cookie。
+  Future<String?> qrCheck(String key) async {
+    final data = await _post('/api/login/qrcode/client/login', {
+      'key': key,
+      'type': 3,
+    });
+    final code = data['code'];
+    if (code == 800) {
+      throw const NetEaseException('二维码已过期，请重新获取');
+    }
+    if (code == 803) {
+      return _cookieFromSetCookie();
+    }
+    // 801 未扫，802 已扫待确认。
+    return code == 802 ? '' : null;
+  }
+
+  /// 从 Set-Cookie 里挑出登录态相关的几项，拼成请求能用的 cookie 串。
+  String? _cookieFromSetCookie() {
+    final set = _lastSetCookie;
+    if (set == null || set.isEmpty) return null;
+    final kept = <String>[];
+    for (final line in set) {
+      final pair = line.split(';').first;
+      final eq = pair.indexOf('=');
+      if (eq <= 0) continue;
+      final name = pair.substring(0, eq).trim();
+      if (name == 'MUSIC_U' || name == '__csrf' || name == '__remember_me') {
+        kept.add(pair.trim());
+      }
+    }
+    if (kept.where((c) => c.startsWith('MUSIC_U=')).isEmpty) return null;
+    return kept.join('; ');
   }
 
   /// 歌词：优先逐字（yrc），其次逐行（lrc），都没有就原文。
