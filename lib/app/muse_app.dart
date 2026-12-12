@@ -13,6 +13,7 @@ import '../data/settings/secret_store.dart';
 import '../domain/music_source.dart';
 import '../domain/server.dart';
 import '../features/radio/radio_providers.dart';
+import '../features/server/server_providers.dart' show serverConfigProvider;
 import '../features/settings/server_providers.dart';
 import 'app_dependencies.dart';
 import 'demo.dart';
