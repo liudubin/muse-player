@@ -37,8 +37,8 @@ final downloadManagerProvider = Provider<DownloadManager>((ref) {
   return DownloadManager(
     db: deps.db,
     root: Directory('${deps.documentsDirectory}/Downloads'),
-    sourceFor:
-        (sourceId) => ref.read(serverSourcesProvider.notifier).source(sourceId),
+    sourceFor: (sourceId) =>
+        ref.read(serverSourcesProvider.notifier).source(sourceId),
   );
 });
 

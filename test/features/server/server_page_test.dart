@@ -184,20 +184,23 @@ void main() {
       listen: false,
     );
     final keys = [
-      for (final row
-          in await flush(
-            tester,
-            () => container.read(depsProvider).db.select(
-              container.read(depsProvider).db.downloadedTracks,
-            ).get(),
-          ))
+      for (final row in await flush(
+        tester,
+        () => container
+            .read(depsProvider)
+            .db
+            .select(container.read(depsProvider).db.downloadedTracks)
+            .get(),
+      ))
         row.trackKey,
     ];
     expect(keys, hasLength(2));
     expect(keys.every((key) => key.startsWith('subsonic:')), isTrue);
     // 两首歌各发了一次流请求。
     expect(
-      server.requests.where((view) => view == 'stream.view' || view.contains('stream')),
+      server.requests.where(
+        (view) => view == 'stream.view' || view.contains('stream'),
+      ),
       hasLength(2),
     );
 

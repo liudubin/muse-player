@@ -282,8 +282,7 @@ class _RemoteCollectionPageState extends ConsumerState<RemoteCollectionPage> {
   /// 下载中断的原因；显示在按钮上方。
   String? _downloadError;
 
-  RemoteCollectionKind get _type =>
-      widget.kind == 'playlist'
+  RemoteCollectionKind get _type => widget.kind == 'playlist'
       ? RemoteCollectionKind.playlist
       : RemoteCollectionKind.album;
 
@@ -339,7 +338,11 @@ class _RemoteCollectionPageState extends ConsumerState<RemoteCollectionPage> {
               ? error.message
               : '读取失败：$error',
           onRetry: () => ref.invalidate(
-            remoteCollectionProvider((widget.serverId, widget.collectionId, type)),
+            remoteCollectionProvider((
+              widget.serverId,
+              widget.collectionId,
+              type,
+            )),
           ),
         ),
         data: (collection) {
