@@ -36,6 +36,9 @@ class ServerConnector {
   final MuseDatabase db;
   final SecretStore secrets;
   final http.Client Function() _clientFactory;
+
+  /// 连接用的客户端工厂；下载也用它，保证测试注入的假服务器能被两个流程共用。
+  http.Client Function() get newClient => _clientFactory;
   final Random _random;
   final DateTime Function() _now;
 
