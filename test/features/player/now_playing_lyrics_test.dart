@@ -48,9 +48,8 @@ void main() {
         ),
       ),
     );
-    // 等 resolve 的 microtask 和它触发的重建。
-    await tester.pump();
-    await tester.pump();
+    // 等解析歌词的 microtask 和它触发的重建都落定。
+    await tester.pumpAndSettle();
 
     expect(find.byType(LyricsView), findsOneWidget);
     final size = tester.getSize(find.byType(ListView));

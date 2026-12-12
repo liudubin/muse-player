@@ -10,7 +10,11 @@ import 'lrc.dart';
 /// 现在只认本地同名 `.lrc`（`歌.mp3` → `歌.lrc`，同一个文件夹）；在线来源（LRCLIB、
 /// 各平台接口）接到这里时按同一顺序往后排，先本地再联网。找不到返回 [Lyrics.none]。
 class LyricsResolver {
-  const LyricsResolver({this.encoding = utf8, this.overrides = const {}});
+  const LyricsResolver({
+    this.encoding = utf8,
+    this.overrides = const {},
+    this.overridesByTitle = const {},
+  });
 
   /// 文件编码：LRC 绝大多数是 UTF-8；GBK 的老文件需要额外依赖，遇到了再加。
   final Encoding encoding;
@@ -18,9 +22,14 @@ class LyricsResolver {
   /// 按曲目标识直接给的歌词，优先于文件；演示模式用，真实使用时为空。
   final Map<String, Lyrics> overrides;
 
+  /// 按标题给的歌词：曲目经过数据库往返后标识会变，演示模式按标题对更稳。
+  final Map<String, Lyrics> overridesByTitle;
+
   Future<Lyrics> resolve(Track track) async {
-    final preset = overrides[track.id.key];
-    if (preset != null) return preset;
+    final byKey = overrides[track.id.key];
+    if (byKey != null) return byKey;
+    final byTitle = overridesByTitle[track.title];
+    if (byTitle != null) return byTitle;
     final location = track.location;
     if (location == null || !location.isScheme('file')) {
       return const Lyrics.none();

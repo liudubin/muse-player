@@ -89,11 +89,9 @@ class _MuseAppState extends State<MuseApp> {
         // 演示曲目没有真实文件，歌词由这张表给：按标题对上「夜车窗外」。
         if (widget.demo != null)
           lyricsResolverProvider.overrideWithValue(
-            LyricsResolver(
-              overrides: {
-                for (final track in DemoCatalog.tracks(const {}))
-                  if (track.title == '夜车窗外') track.id.key: demoLyrics(),
-              },
+            // 曲目经过数据库往返后标识会变，按标题对。
+            const LyricsResolver(
+              overridesByTitle: {'夜车窗外': kDemoLyrics},
             ),
           ),
       ],
