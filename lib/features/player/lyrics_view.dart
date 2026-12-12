@@ -1,6 +1,7 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
-import '../../app/theme.dart';
 import '../../audio/player_controller.dart';
 import '../../data/lyrics/lrc.dart';
 import '../../domain/track.dart';
@@ -79,7 +80,11 @@ class _LyricsViewState extends State<LyricsView> {
 
   void _onDragStart(_) => setState(() => _browsing = true);
 
-  Future<void> _onDragEnd() async {
+  void _onDragEnd(_) {
+    unawaited(_returnToCurrent());
+  }
+
+  Future<void> _returnToCurrent() async {
     await Future<void>.delayed(LyricsView.returnDelay);
     if (!mounted) return;
     setState(() => _browsing = false);
