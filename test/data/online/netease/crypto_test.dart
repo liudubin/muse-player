@@ -94,10 +94,7 @@ Uint8List _aesCbcDecrypt(Uint8List cipherText, String key) {
 
 Uint8List _aesEcbDecrypt(Uint8List cipherText, String key) {
   final cipher = PaddedBlockCipherImpl(
-    PaddedBlockCipherParameters(
-      PKCS7Padding(),
-      KeyParameter(utf8.encode(key)),
-    ),
+    PaddedBlockCipherParameters(PKCS7Padding(), KeyParameter(utf8.encode(key))),
   );
   final out = Uint8List(cipher.getOutputSize(cipherText.length));
   var len = cipher.processBlock(cipherText, 0, cipherText.length, out, 0);

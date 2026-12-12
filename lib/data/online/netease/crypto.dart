@@ -45,8 +45,7 @@ class NetEaseCrypto {
   String eapi(Object object) => _aesEcbHex(jsonEncode(object), eapiKey);
 
   /// Linux 客户端的请求体：一个 AES-ECB 的 `eparams`，输出大写十六进制。
-  String linuxapi(Object object) =>
-      _aesEcbHex(jsonEncode(object), linuxapiKey);
+  String linuxapi(Object object) => _aesEcbHex(jsonEncode(object), linuxapiKey);
 
   /// RSA 公钥的模与指数，从 DER 里读出来；公钥固定，解析一次就够。
   static final (BigInt modulus, BigInt exponent) _publicKey = _parsePublicKey();
