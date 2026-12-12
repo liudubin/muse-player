@@ -98,7 +98,9 @@ class _QqLoginPageState extends ConsumerState<QqLoginPage> {
                 '在电脑浏览器里打开 y.qq.com 并登录，然后按 F12 打开开发者工具，'
                 '切到「应用」或「存储」→ Cookie → https://y.qq.com，'
                 '找到下面两项的值贴进来。',
-                style: textTheme.bodyMedium?.copyWith(color: _secondary(context)),
+                style: textTheme.bodyMedium?.copyWith(
+                  color: _secondary(context),
+                ),
               ),
               const SizedBox(height: 20),
               TextFormField(
@@ -120,8 +122,9 @@ class _QqLoginPageState extends ConsumerState<QqLoginPage> {
                   border: OutlineInputBorder(),
                 ),
                 obscureText: true,
-                validator: (value) =>
-                    (value == null || value.trim().isEmpty) ? '要填 qqmusic_key' : null,
+                validator: (value) => (value == null || value.trim().isEmpty)
+                    ? '要填 qqmusic_key'
+                    : null,
               ),
               if (_error != null) ...[
                 const SizedBox(height: 16),
