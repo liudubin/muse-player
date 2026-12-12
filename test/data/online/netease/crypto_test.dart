@@ -78,33 +78,29 @@ String _secretKeyFor(int seed) {
 }
 
 Uint8List _aesCbcDecrypt(Uint8List cipherText, String key) {
-  final cipher = PaddedBlockCipherImpl(
-    PKCS7Padding(),
-    CBCBlockCipher(AESEngine()),
-  )..init(
-    false,
-    PaddedBlockCipherParameters<ParametersWithIV<KeyParameter>, Null>(
-      ParametersWithIV(
-        KeyParameter(utf8.encode(key)),
-        utf8.encode(NetEaseCrypto.iv),
-      ),
-      null,
-    ),
-  );
+  final cipher =
+      PaddedBlockCipherImpl(PKCS7Padding(), CBCBlockCipher(AESEngine()))..init(
+        false,
+        PaddedBlockCipherParameters<ParametersWithIV<KeyParameter>, Null>(
+          ParametersWithIV(
+            KeyParameter(utf8.encode(key)),
+            utf8.encode(NetEaseCrypto.iv),
+          ),
+          null,
+        ),
+      );
   return cipher.process(cipherText);
 }
 
 Uint8List _aesEcbDecrypt(Uint8List cipherText, String key) {
-  final cipher = PaddedBlockCipherImpl(
-    PKCS7Padding(),
-    ECBBlockCipher(AESEngine()),
-  )..init(
-    false,
-    PaddedBlockCipherParameters<KeyParameter, Null>(
-      KeyParameter(utf8.encode(key)),
-      null,
-    ),
-  );
+  final cipher =
+      PaddedBlockCipherImpl(PKCS7Padding(), ECBBlockCipher(AESEngine()))..init(
+        false,
+        PaddedBlockCipherParameters<KeyParameter, Null>(
+          KeyParameter(utf8.encode(key)),
+          null,
+        ),
+      );
   return cipher.process(cipherText);
 }
 
