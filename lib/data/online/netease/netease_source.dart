@@ -78,7 +78,7 @@ class NetEaseSource implements MusicSource, OnlinePlayable {
 
   @override
   Future<ServerAccount> ping() async {
-    return const ServerAccount(username: '网易云音乐', email: null);
+    return const ServerAccount(username: '网易云音乐');
   }
 
   @override

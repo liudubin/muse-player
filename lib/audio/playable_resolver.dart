@@ -54,8 +54,11 @@ class SourcePlayableResolver implements PlayableResolver {
       // 在线平台的地址有时效，每次播之前重新解析；来源自己知道怎么拿。
       final platform = id.value.split(':').first;
       final source = await onlineFor?.call(platform);
-      if (source is! OnlinePlayable) {
+      if (source == null) {
         throw MusicSourceException('没有接入 $platform');
+      }
+      if (source is! OnlinePlayable) {
+        throw MusicSourceException('$platform 不支持在线播放');
       }
       return source.playUrl(track);
     }

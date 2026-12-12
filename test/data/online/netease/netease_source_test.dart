@@ -7,6 +7,7 @@ import 'package:muse_player/audio/playable_resolver.dart';
 import 'package:muse_player/data/online/netease/crypto.dart';
 import 'package:muse_player/data/online/netease/netease_api.dart';
 import 'package:muse_player/data/online/netease/netease_source.dart';
+import 'package:muse_player/domain/library_models.dart';
 import 'package:muse_player/domain/music_source.dart';
 import 'package:muse_player/domain/track.dart';
 
