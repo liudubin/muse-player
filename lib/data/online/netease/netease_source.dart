@@ -82,7 +82,11 @@ class NetEaseSource implements MusicSource, OnlinePlayable {
   }
 
   @override
-  Future<void> savePlayQueue(List<Track> queue, int current, Duration position) {
+  Future<void> savePlayQueue(
+    List<Track> queue,
+    int current,
+    Duration position,
+  ) {
     return Future.value();
   }
 

@@ -73,7 +73,10 @@ void main() {
     });
 
     test('封面地址带 param 缩放', () {
-      final uri = source().coverUri('https://p1.music.126.net/x.jpg', size: 300);
+      final uri = source().coverUri(
+        'https://p1.music.126.net/x.jpg',
+        size: 300,
+      );
       expect(uri.toString(), 'https://p1.music.126.net/x.jpg?param=300y300');
     });
 
