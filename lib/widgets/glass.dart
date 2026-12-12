@@ -24,11 +24,16 @@ class MuseGlass extends StatelessWidget {
   Widget build(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;
     final scheme = Theme.of(context).colorScheme;
-    // 薄雾：浅色偏白、深色偏黑。给的透明度以「模糊后的背景上文字对比度足够」为准。
+    // 薄雾：浅色偏白、深色偏黑。透明度以「模糊后的背景透得出来、文字对比度仍够」为准——
+    // 浅色页面本身就是暖白，薄雾太厚会糊成一块白板，看不出玻璃。
     final mist = (dark ? scheme.surface : Colors.white).withValues(
-      alpha: dark ? 0.60 : 0.66,
+      alpha: dark ? 0.60 : 0.38,
     );
-    final highlight = Colors.white.withValues(alpha: dark ? 0.12 : 0.55);
+    // 高光描边：浅色下白描边叠白雾等于没有，改用正文次级色压一档（与分隔线同源）；
+    // 深色下一圈淡淡的白边就够了。
+    final highlight = (dark ? Colors.white : scheme.onSurface).withValues(
+      alpha: dark ? 0.12 : 0.14,
+    );
     final decorated = DecoratedBox(
       decoration: BoxDecoration(
         color: mist,
