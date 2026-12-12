@@ -17,7 +17,7 @@ jobs:
           import sys, hashlib
           sys.path.insert(0, "tool/crypto")
           import salsabox as sb
-          import nacl.public
+          import nacl.public, nacl.secret
 
           # 固定发送方临时私钥与接收方密钥对，两边各自做 sealed box，逐字节比对
           esk = bytes(range(1, 33))
