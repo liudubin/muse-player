@@ -85,90 +85,90 @@ class _RadioPageState extends ConsumerState<RadioPage> {
           top: MediaQuery.paddingOf(context).top + kToolbarHeight,
         ),
         child: ListView(
-        children: [
-          const _SectionTitle('我的电台'),
-          if (favorites.isEmpty)
-            const _Hint(text: '还没有收藏的电台。浏览下面的标签或搜一个名字，找到后点右边的星标收藏。')
-          else
-            for (final station in favorites)
-              _StationTile(
-                station: station,
-                playing: _isPlaying(snapshot, station),
-                sounding:
-                    _isPlaying(snapshot, station) &&
-                    snapshot.playing &&
-                    !snapshot.isStoppedAtEnd,
-                favorited: true,
-                onPlay: () => _play(station),
-                onPause: () => ref.read(depsProvider).player.pause(),
-                onToggleFavorite: () => _toggleFavorite(station),
-              ),
-          const _SectionTitle('搜索'),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
-            child: TextField(
-              controller: _search,
-              textInputAction: TextInputAction.search,
-              onSubmitted: (value) =>
-                  ref.read(radioCatalogProvider.notifier).search(value),
-              decoration: InputDecoration(
-                // 标签始终在，占位只放补充提示。
-                labelText: '搜索电台',
-                hintText: '输入电台名字',
-                prefixIcon: const Icon(Icons.search),
-                suffixIcon: ListenableBuilder(
-                  listenable: _search,
-                  builder: (context, child) {
-                    if (_search.text.isEmpty) {
-                      return const SizedBox.shrink();
-                    }
-                    return TapIcon(
-                      icon: Icons.clear,
-                      label: '清除搜索词',
-                      onPressed: _search.clear,
-                    );
-                  },
+          children: [
+            const _SectionTitle('我的电台'),
+            if (favorites.isEmpty)
+              const _Hint(text: '还没有收藏的电台。浏览下面的标签或搜一个名字，找到后点右边的星标收藏。')
+            else
+              for (final station in favorites)
+                _StationTile(
+                  station: station,
+                  playing: _isPlaying(snapshot, station),
+                  sounding:
+                      _isPlaying(snapshot, station) &&
+                      snapshot.playing &&
+                      !snapshot.isStoppedAtEnd,
+                  favorited: true,
+                  onPlay: () => _play(station),
+                  onPause: () => ref.read(depsProvider).player.pause(),
+                  onToggleFavorite: () => _toggleFavorite(station),
                 ),
-                border: const OutlineInputBorder(),
+            const _SectionTitle('搜索'),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+              child: TextField(
+                controller: _search,
+                textInputAction: TextInputAction.search,
+                onSubmitted: (value) =>
+                    ref.read(radioCatalogProvider.notifier).search(value),
+                decoration: InputDecoration(
+                  // 标签始终在，占位只放补充提示。
+                  labelText: '搜索电台',
+                  hintText: '输入电台名字',
+                  prefixIcon: const Icon(Icons.search),
+                  suffixIcon: ListenableBuilder(
+                    listenable: _search,
+                    builder: (context, child) {
+                      if (_search.text.isEmpty) {
+                        return const SizedBox.shrink();
+                      }
+                      return TapIcon(
+                        icon: Icons.clear,
+                        label: '清除搜索词',
+                        onPressed: _search.clear,
+                      );
+                    },
+                  ),
+                  border: const OutlineInputBorder(),
+                ),
               ),
             ),
-          ),
-          _SectionTitle(catalog.query == null ? '按标签浏览' : '搜索结果'),
-          if (catalog.query == null) ...[
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Row(
-                children: [
-                  for (final tag in kRadioTags)
-                    Padding(
-                      padding: const EdgeInsets.only(right: 8),
-                      child: ChoiceChip(
-                        label: Text(tag),
-                        // 这些是目录的检索词，按原文显示。
-                        tooltip: '看 $tag 标签下的电台',
-                        selected: tag == catalog.selectedTag,
-                        onSelected: (_) => ref
-                            .read(radioCatalogProvider.notifier)
-                            .browseTag(tag),
+            _SectionTitle(catalog.query == null ? '按标签浏览' : '搜索结果'),
+            if (catalog.query == null) ...[
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Row(
+                  children: [
+                    for (final tag in kRadioTags)
+                      Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: ChoiceChip(
+                          label: Text(tag),
+                          // 这些是目录的检索词，按原文显示。
+                          tooltip: '看 $tag 标签下的电台',
+                          selected: tag == catalog.selectedTag,
+                          onSelected: (_) => ref
+                              .read(radioCatalogProvider.notifier)
+                              .browseTag(tag),
+                        ),
                       ),
-                    ),
-                ],
+                  ],
+                ),
               ),
+              const SizedBox(height: 8),
+            ],
+            _CatalogResults(
+              catalog: catalog,
+              snapshot: snapshot,
+              savedUuids: savedUuids,
+              onPlay: _play,
+              onPause: () => ref.read(depsProvider).player.pause(),
+              onToggleFavorite: _toggleFavorite,
             ),
-            const SizedBox(height: 8),
           ],
-          _CatalogResults(
-            catalog: catalog,
-            snapshot: snapshot,
-            savedUuids: savedUuids,
-            onPlay: _play,
-            onPause: () => ref.read(depsProvider).player.pause(),
-            onToggleFavorite: _toggleFavorite,
-          ),
-        ],
+        ),
       ),
-        )
     );
   }
 
