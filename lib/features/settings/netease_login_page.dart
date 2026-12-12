@@ -7,6 +7,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 import '../../data/online/netease/netease_api.dart';
 import '../../data/settings/secret_store.dart';
 import '../../widgets/glass.dart';
+import 'server_providers.dart';
 
 /// 网易云的登录 cookie 在钥匙串里的键名。
 const netEaseCookieKey = 'netease.cookie';
@@ -197,7 +198,7 @@ class _NetEaseLoginPageState extends ConsumerState<NetEaseLoginPage> {
             : QrImageView(
                 key: ValueKey(_qrUrl),
                 data: _qrUrl!,
-                size: const Size(220, 220),
+                size: 220,
                 backgroundColor: Colors.white,
                 padding: const EdgeInsets.all(12),
               ),

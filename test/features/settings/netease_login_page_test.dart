@@ -6,6 +6,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:muse_player/data/online/netease/netease_api.dart';
 import 'package:muse_player/data/settings/secret_store.dart';
 import 'package:muse_player/features/settings/netease_login_page.dart';
+import 'package:muse_player/features/settings/server_providers.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 
 void main() {
   late _FakeApi api;
