@@ -1,0 +1,46 @@
+name: Crypto verify
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Print libsodium reference values
+        run: |
+          python3 -m pip install pynacl
+          python3 - <<'PY'
+          import nacl.secret, nacl.public, hashlib, binascii
+          bobsk = bytes.fromhex("5dab087e624a8a4b79e17f8b83800ee66f3bb1292618b6fd1c2f8b27ff88e0eb")
+          alicepk = bytes.fromhex("8520f0098930a754748b7ddcb43ef75a0dbf3a0d26381af4eba4a98eaa9b4e6a")
+          nonce = bytes.fromhex("69696ee955b62b73cd62bda875fc73d68219e0036b7a0b37")
+          c = bytes.fromhex(
+              "f3ffc7703f9400e52a7dfb4b3d3305d9"
+              "8e993b9f48681273c29650ba32fc76ce"
+              "48332ea7164d96a4476fb8c531a1186a"
+              "c0dfc17c98dce87b4da7f011ec48c972"
+              "71d2c20f9b928fe2270d6fb863d51738"
+              "b48eeee314a7cc8ab932164548e526ae"
+              "90224368517acfeabd6bb3732bc0e9da"
+              "99832b61ca01b6de56244a9e88d5f9b3"
+              "7973f622a43d14a6599b1f654cb45a74"
+              "e355a5")
+          # 真实现：crypto_box_open（前 16 字节 MAC）→ 明文 147 字节
+          key = nacl.public.Box(bobsk, alicepk)
+          plaintext = key.decrypt(c)
+          print("PLAINTEXT:", plaintext.hex())
+          print("PLAINTEXT_ASCII:", plaintext.decode("utf-8"))
+          # HSalsa20 子钥匙参考：shared = scalarmult(bobsk, alicepk)
+          sk = nacl.public.PrivateKey(bobsk)
+          shared = bytes(nacl.bindings.crypto_scalarmult(bobsk, alicepk))
+          print("SHARED:", shared.hex())
+          # sealed box 参考：固定 keypair（sk 全 32 个 0）
+          sk0 = nacl.public.PrivateKey(bytes(32))
+          rpk = bytes(sk0.public_key)
+          sealed = nacl.public.SealedBox(sk0).encrypt(b"hello muse")
+          print("RPK0:", rpk.hex())
+          print("SEALED0:", sealed.hex())
+          PY
