@@ -179,7 +179,7 @@ void main() {
     await act(tester, () => tester.tap(find.text('下载')));
     // 立即进入下载中；写文件是真实 IO，交替放真实时间与推帧直到两条记录都落库。
     expect(find.textContaining('正在下载'), findsOneWidget);
-    var rows = const <DownloadedTrackRow>[];
+    var rows = const <DownloadRow>[];
     for (var round = 0; round < 12; round++) {
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 400)),
