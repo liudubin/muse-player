@@ -15,5 +15,8 @@ import UIKit
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "MuseNative") {
       MuseNativePlugin.register(with: registrar)
     }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "MuseEngineB") {
+      MuseEngineB.register(with: registrar)
+    }
   }
 }
