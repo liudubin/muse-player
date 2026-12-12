@@ -3,11 +3,14 @@ import 'dart:ui';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// 液态玻璃表面：背景模糊叠半透明薄雾，一圈高光描边。
+/// 液态玻璃表面：背景模糊叠一层带底色色相的薄雾，顶部一道定向高光，边缘亮暗过渡。
 ///
 /// 只用于结构层（底部导航、迷你条、页首），正文卡片不玻璃化。
 /// 背景模糊只在 iOS 上启用；其余平台（含测试环境）退化为纯薄雾——
-/// 视觉断言只看薄雾、描边与文字，不依赖模糊效果。
+/// 视觉断言只看薄雾、高光与文字，不依赖模糊效果。
+///
+/// 薄雾不是纯白：取页面底色的色相再提亮，这样玻璃和页面是同一种"材质"，
+/// 不会像贴了一块冷白的纸。高光只在顶部：光从上方来，底边留一道暗边收住。
 class MuseGlass extends StatelessWidget {
   const MuseGlass({
     super.key,
@@ -24,21 +27,49 @@ class MuseGlass extends StatelessWidget {
   Widget build(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;
     final scheme = Theme.of(context).colorScheme;
-    // 薄雾：浅色偏白、深色偏黑。透明度以「模糊后的背景透得出来、文字对比度仍够」为准——
-    // 浅色页面本身就是暖白，薄雾太厚会糊成一块白板，看不出玻璃。
-    final mist = (dark ? scheme.surface : Colors.white).withValues(
-      alpha: dark ? 0.60 : 0.38,
-    );
-    // 高光描边：浅色下白描边叠白雾等于没有，改用正文次级色压一档（与分隔线同源）；
-    // 深色下一圈淡淡的白边就够了。
-    final highlight = (dark ? Colors.white : scheme.onSurface).withValues(
-      alpha: dark ? 0.12 : 0.14,
-    );
+    final base = scheme.surface;
+    final hsl = HSLColor.fromColor(base);
+
+    // 薄雾：底色提亮到接近白（浅色）或压暗到接近黑（深色），保留色相。
+    final mist = HSLColor.fromAHSL(
+      1,
+      hsl.hue,
+      (hsl.saturation * 0.6).clamp(0.0, 0.25),
+      dark ? 0.10 : 0.97,
+    ).toColor();
+    // 顶部高光：与薄雾同色相，再亮一档；深色下用一点冷白，浅色下几乎纯白。
+    final highlight = HSLColor.fromAHSL(
+      1,
+      hsl.hue,
+      hsl.saturation * 0.3,
+      dark ? 0.55 : 1.0,
+    ).toColor();
+    // 底边收光：比薄雾暗一档，让玻璃有厚度。
+    final shade = HSLColor.fromAHSL(
+      1,
+      hsl.hue,
+      hsl.saturation * 0.5,
+      dark ? 0.04 : 0.88,
+    ).toColor();
+
     final decorated = DecoratedBox(
       decoration: BoxDecoration(
-        color: mist,
         borderRadius: borderRadius,
-        border: Border.all(color: highlight, width: 1),
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          stops: const [0, 0.08, 0.5, 1],
+          colors: [
+            highlight.withValues(alpha: dark ? 0.18 : 0.55),
+            mist.withValues(alpha: dark ? 0.72 : 0.80),
+            mist.withValues(alpha: dark ? 0.68 : 0.74),
+            shade.withValues(alpha: dark ? 0.62 : 0.66),
+          ],
+        ),
+        border: Border.all(
+          color: highlight.withValues(alpha: dark ? 0.16 : 0.35),
+          width: 0.5,
+        ),
       ),
       child: padding == null ? child : Padding(padding: padding!, child: child),
     );
