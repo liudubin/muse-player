@@ -699,7 +699,9 @@ Future<void> runDemoPlan(
   );
   await deps.player.seek(const Duration(seconds: 94));
   await Future<void>.delayed(const Duration(milliseconds: 700));
-  router.push(plan.screen == 'lyrics' ? '/now-playing?face=lyrics' : '/now-playing');
+  router.push(
+    plan.screen == 'lyrics' ? '/now-playing?face=lyrics' : '/now-playing',
+  );
   await Future<void>.delayed(const Duration(milliseconds: 1200));
   if (plan.screen == 'queue') {
     final context = router.routerDelegate.navigatorKey.currentContext;
