@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -8,6 +9,7 @@ import '../audio/media_session.dart';
 import '../audio/playable_resolver.dart';
 import '../audio/queue_sync.dart';
 import '../data/db/database.dart' show ServerRow;
+import '../data/downloads/download_manager.dart';
 import '../data/providers/server_connector.dart';
 import '../data/settings/secret_store.dart';
 import '../domain/music_source.dart';
@@ -138,7 +140,15 @@ class _ResolverInstallerState extends ConsumerState<_ResolverInstaller> {
       return;
     }
     final deps = ref.read(depsProvider);
-    deps.player.resolver = SourcePlayableResolver(sourceFor: _sourceFor);
+    final manager = DownloadManager(
+      db: deps.db,
+      root: Directory('${deps.documentsDirectory}/Downloads'),
+      sourceFor: _sourceFor,
+    );
+    deps.player.resolver = SourcePlayableResolver(
+      sourceFor: _sourceFor,
+      downloads: manager,
+    );
     deps.handler.cover = (track) =>
         remoteCover(ref.read(serverSourcesProvider), track);
     if (!widget.sync) {

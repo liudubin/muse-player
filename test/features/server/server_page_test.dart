@@ -169,6 +169,58 @@ void main() {
     handle.dispose();
   }, timeout: const Timeout(Duration(seconds: 120)));
 
+  testWidgets('点下载：逐首下载整张专辑并落库；出错时原因在按钮上方', (tester) async {
+    final handle = tester.ensureSemantics();
+    await pumpApp(tester);
+    await act(tester, () => tester.tap(find.text('楼上的音乐')));
+    await act(tester, () => tester.tap(find.text('夜航')));
+
+    await act(tester, () => tester.tap(find.text('下载')));
+    expect(find.textContaining('正在下载 1/2'), findsNothing);
+    // 下载完成的提示条；下载表的记录也齐了。
+    expect(find.textContaining('已下载 2 首'), findsOneWidget);
+    final container = ProviderScope.containerOf(
+      tester.element(find.text('播放')),
+      listen: false,
+    );
+    final keys = [
+      for (final row
+          in await flush(
+            tester,
+            () => container.read(depsProvider).db.select(
+              container.read(depsProvider).db.downloadedTracks,
+            ).get(),
+          ))
+        row.trackKey,
+    ];
+    expect(keys, hasLength(2));
+    expect(keys.every((key) => key.startsWith('subsonic:')), isTrue);
+    // 两首歌各发了一次流请求。
+    expect(
+      server.requests.where((view) => view == 'stream.view' || view.contains('stream')),
+      hasLength(2),
+    );
+
+    await closeApp(tester);
+    handle.dispose();
+  }, timeout: const Timeout(Duration(seconds: 120)));
+
+  testWidgets('下载中断：原因出现在按钮上方', (tester) async {
+    final handle = tester.ensureSemantics();
+    await pumpApp(tester);
+    await act(tester, () => tester.tap(find.text('楼上的音乐')));
+    await act(tester, () => tester.tap(find.text('夜航')));
+    server.down = true;
+
+    await act(tester, () => tester.tap(find.text('下载')));
+    expect(find.textContaining('没下载成'), findsOneWidget);
+    expect(find.textContaining('HTTP 503'), findsOneWidget);
+    expect(find.textContaining('正在下载'), findsNothing);
+
+    await closeApp(tester);
+    handle.dispose();
+  }, timeout: const Timeout(Duration(seconds: 120)));
+
   testWidgets('服务器连不上时说明原因；点重试能恢复', (tester) async {
     final handle = tester.ensureSemantics();
     await pumpApp(tester);

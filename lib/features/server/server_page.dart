@@ -255,7 +255,7 @@ class _SearchDialogState extends State<_SearchDialog> {
 }
 
 /// 专辑或歌单的详情：封面、名字、说明，一个「播放」主按钮，下面是曲目。
-class RemoteCollectionPage extends ConsumerWidget {
+class RemoteCollectionPage extends ConsumerStatefulWidget {
   const RemoteCollectionPage({
     super.key,
     required this.serverId,
@@ -270,12 +270,62 @@ class RemoteCollectionPage extends ConsumerWidget {
   final String kind;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final type = kind == 'playlist'
-        ? RemoteCollectionKind.playlist
-        : RemoteCollectionKind.album;
+  ConsumerState<RemoteCollectionPage> createState() =>
+      _RemoteCollectionPageState();
+}
+
+class _RemoteCollectionPageState extends ConsumerState<RemoteCollectionPage> {
+  bool _downloading = false;
+  var _downloaded = 0;
+  int? _downloadTotal;
+
+  /// 下载中断的原因；显示在按钮上方。
+  String? _downloadError;
+
+  RemoteCollectionKind get _type =>
+      widget.kind == 'playlist'
+      ? RemoteCollectionKind.playlist
+      : RemoteCollectionKind.album;
+
+  /// 逐首下载整个列表；出错就停，原因显示在按钮上方。
+  Future<void> _downloadAll(List<Track> tracks) async {
+    final manager = ref.read(downloadManagerProvider);
+    setState(() {
+      _downloading = true;
+      _downloaded = 0;
+      _downloadTotal = tracks.length;
+      _downloadError = null;
+    });
+    var failure = '';
+    for (final track in tracks) {
+      try {
+        await manager.download(track);
+      } on MusicSourceException catch (error) {
+        failure = '「${track.displayTitle}」没下载成：${error.message}';
+        break;
+      }
+      setState(() => _downloaded += 1);
+    }
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _downloading = false;
+      _downloadError = failure.isEmpty ? null : failure;
+    });
+    if (failure.isEmpty) {
+      final messenger = ScaffoldMessenger.of(context);
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text('已下载 ${tracks.length} 首，可离线播放')));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final type = _type;
     final collection = ref.watch(
-      remoteCollectionProvider((serverId, collectionId, type)),
+      remoteCollectionProvider((widget.serverId, widget.collectionId, type)),
     );
     final textTheme = Theme.of(context).textTheme;
     return Scaffold(
@@ -289,7 +339,7 @@ class RemoteCollectionPage extends ConsumerWidget {
               ? error.message
               : '读取失败：$error',
           onRetry: () => ref.invalidate(
-            remoteCollectionProvider((serverId, collectionId, type)),
+            remoteCollectionProvider((widget.serverId, widget.collectionId, type)),
           ),
         ),
         data: (collection) {
@@ -305,7 +355,7 @@ class RemoteCollectionPage extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   _CollectionCover(
-                    serverId: serverId,
+                    serverId: widget.serverId,
                     coverId: collection.coverId,
                     size: 148,
                   ),
@@ -342,14 +392,49 @@ class RemoteCollectionPage extends ConsumerWidget {
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(0, 16, 16, 8),
-                child: FilledButton.icon(
-                  onPressed: tracks.isEmpty
-                      ? null
-                      : () => ref.read(depsProvider).player.setTracks(tracks),
-                  icon: const Icon(Icons.play_arrow),
-                  label: const Text('播放'),
+                child: Row(
+                  children: [
+                    FilledButton.icon(
+                      onPressed: tracks.isEmpty
+                          ? null
+                          : () =>
+                                ref.read(depsProvider).player.setTracks(tracks),
+                      icon: const Icon(Icons.play_arrow),
+                      label: const Text('播放'),
+                    ),
+                    const SizedBox(width: 12),
+                    OutlinedButton.icon(
+                      onPressed:
+                          tracks.isEmpty ||
+                              _downloading ||
+                              _type == RemoteCollectionKind.playlist &&
+                                  collection.tracks!.isEmpty
+                          ? null
+                          : () => _downloadAll(tracks),
+                      icon: const Icon(Icons.download_outlined),
+                      label: Text(
+                        _downloading
+                            ? '正在下载 $_downloaded/$_downloadTotal…'
+                            : '下载',
+                      ),
+                    ),
+                  ],
                 ),
               ),
+              // 下载中断的原因，出现在操作的位置，读屏能播报。
+              if (_downloadError != null)
+                Semantics(
+                  liveRegion: true,
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Text(
+                      _downloadError!,
+                      style: textTheme.bodyMedium?.copyWith(
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                    ),
+                  ),
+                ),
               for (var index = 0; index < tracks.length; index++)
                 _RemoteTrackTile(
                   track: tracks[index],
@@ -387,7 +472,7 @@ class ArtistPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final albums = ref.watch(ArtistPage.albums((serverId, artistId)));
+    final albums = ref.watch(ArtistPage.albums((widget.serverId, artistId)));
     return Scaffold(
       appBar: AppBar(title: Text(name)),
       body: albums.when(
@@ -397,7 +482,7 @@ class ArtistPage extends ConsumerWidget {
               ? error.message
               : '读取失败：$error',
           onRetry: () =>
-              ref.invalidate(ArtistPage.albums((serverId, artistId))),
+              ref.invalidate(ArtistPage.albums((widget.serverId, artistId))),
         ),
         data: (albums) {
           if (albums.isEmpty) {
@@ -410,7 +495,7 @@ class ArtistPage extends ConsumerWidget {
                 Padding(
                   padding: const EdgeInsets.only(bottom: 12),
                   child: _AlbumTile(
-                    serverId: serverId,
+                    serverId: widget.serverId,
                     album: album,
                     wide: true,
                   ),
@@ -441,7 +526,7 @@ class _AlbumTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final cover = _CollectionCover(
-      serverId: serverId,
+      serverId: widget.serverId,
       coverId: album.coverId,
       size: wide ? 72 : 132,
     );

@@ -1,7 +1,10 @@
+import 'dart:io';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
 import '../../data/db/database.dart' show ServerRowMapper;
+import '../../data/downloads/download_manager.dart';
 import '../../data/providers/server_connector.dart';
 import '../../data/settings/secret_store.dart';
 import '../../domain/library_models.dart' show MusicSourceException;
@@ -26,6 +29,17 @@ final serversProvider = StreamProvider<List<ServerConfig>>((ref) {
       .db
       .watchServers()
       .map((rows) => [for (final row in rows) row.toDomain()]);
+});
+
+/// 离线下载的存放处：根目录在应用文档目录下的 Downloads。
+final downloadManagerProvider = Provider<DownloadManager>((ref) {
+  final deps = ref.watch(depsProvider);
+  return DownloadManager(
+    db: deps.db,
+    root: Directory('${deps.documentsDirectory}/Downloads'),
+    sourceFor:
+        (sourceId) => ref.read(serverSourcesProvider.notifier).source(sourceId),
+  );
 });
 
 /// 按服务器标识缓存已经能用的来源；Jellyfin 的令牌过期或换了密码就重新造。
