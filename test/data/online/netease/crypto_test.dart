@@ -91,10 +91,7 @@ Uint8List _aesCbcDecrypt(Uint8List cipherText, String key) {
       null,
     ),
   );
-  final out = Uint8List(cipher.getOutputSize(cipherText.length));
-  var len = cipher.processBlock(cipherText, 0, cipherText.length, out, 0);
-  len += cipher.doFinal(out, len);
-  return out.sublist(0, len);
+  return cipher.process(cipherText);
 }
 
 Uint8List _aesEcbDecrypt(Uint8List cipherText, String key) {
@@ -108,10 +105,7 @@ Uint8List _aesEcbDecrypt(Uint8List cipherText, String key) {
       null,
     ),
   );
-  final out = Uint8List(cipher.getOutputSize(cipherText.length));
-  var len = cipher.processBlock(cipherText, 0, cipherText.length, out, 0);
-  len += cipher.doFinal(out, len);
-  return out.sublist(0, len);
+  return cipher.process(cipherText);
 }
 
 Uint8List _hexToBytes(String hex) => Uint8List.fromList([

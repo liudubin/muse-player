@@ -87,10 +87,7 @@ class NetEaseCrypto {
   }
 
   static Uint8List _run(PaddedBlockCipher cipher, Uint8List input) {
-    final out = Uint8List(cipher.getOutputSize(input.length));
-    var len = cipher.processBlock(input, 0, input.length, out, 0);
-    len += cipher.doFinal(out, len);
-    return out.sublist(0, len);
+    return cipher.process(input);
   }
 
   /// RSA 无填充加密：把明文当大整数做模幂，输出十六进制。
