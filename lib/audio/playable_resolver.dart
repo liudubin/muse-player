@@ -57,10 +57,10 @@ class SourcePlayableResolver implements PlayableResolver {
       if (source == null) {
         throw MusicSourceException('没有接入 $platform');
       }
-      if (source is! OnlinePlayable) {
-        throw MusicSourceException('$platform 不支持在线播放');
+      if (source is OnlinePlayable) {
+        return source.playUrl(track);
       }
-      return source.playUrl(track);
+      throw MusicSourceException('$platform 不支持在线播放');
     }
     if (id.kind == SourceKind.subsonic || id.kind == SourceKind.jellyfin) {
       final sourceId = id.sourceId;
