@@ -9,6 +9,7 @@ import '../domain/library_models.dart';
 import '../domain/track.dart';
 import 'audio_backend.dart';
 import 'play_queue.dart';
+import 'playable_resolver.dart';
 
 /// 给界面与系统媒体控制看的一份播放状态。
 class PlayerSnapshot {
