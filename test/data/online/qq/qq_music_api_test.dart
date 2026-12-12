@@ -62,7 +62,12 @@ void main() {
     });
 
     test('没有结果时返回空', () async {
-      response = {'code': 0, 'data': {'song': {'list': <Object?>[]}}};
+      response = {
+        'code': 0,
+        'data': {
+          'song': {'list': <Object?>[]},
+        },
+      };
       expect(await api().search('x'), isEmpty);
     });
   });
