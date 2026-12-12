@@ -21,7 +21,7 @@
 M0 的构建链路已打通（2026-12-11）：
 
 - [x] Bootstrap：`flutter create` 生成的 iOS 工程已入库（AppDelegate 是隐式引擎模式并带 SceneDelegate；RunnerTests 用 Swift Testing）。
-- [x] Checks：drift 代码生成与自动格式化（回推 main）、`flutter analyze --fatal-infos`、`flutter test`（5 分钟硬超时，用例打印 ▶/✓ 进度）、覆盖率门槛 80%（排除生成代码）。当前 226 个测试全过（含十八个跑完整界面的用例、演示模式的九个画面、四条无障碍验收，以及两类适配器、服务器配置、浏览播放、队列同步、歌单页签与下载的五六十个用例），手写代码覆盖率 86.6%。
+- [x] Checks：drift 代码生成与自动格式化（回推 main）、`flutter analyze --fatal-infos`、`flutter test`（5 分钟硬超时，用例打印 ▶/✓ 进度）、覆盖率门槛 80%（排除生成代码）。当前 230 个测试全过（含十八个跑完整界面的用例、演示模式的九个画面、四条无障碍验收，以及两类适配器、服务器配置、浏览播放、队列同步、歌单页签与下载的五六十个用例），手写代码覆盖率 86.6%。
 - [x] iOS：环境探测、模拟器构建 + XCTest、截图证据（推送到 `evidence` 分支）、未签名归档（`flutter build ios --no-codesign` 加 `tool/make_xcarchive.py` 组装，可在 Xcode Organizer 里重签）。五个作业已全绿，原生桥接、隐私清单与 just_audio 都通过了 release 归档构建。
 - [ ] 走自动签名并上传 TestFlight：API Key、Issuer、Team ID、Secret 都已配齐；用户在 App Store Connect 建的 App 用的 Bundle ID 是 `com.liudubin.melodyhub`，项目写的是 `com.liudubin.museplayer`。等用户决定改项目还是重建 App。
 
@@ -146,7 +146,7 @@ M1 还差的三件事：
 - [x] LRC 解析器 `lib/data/lyrics/lrc.dart`：`[mm:ss]`/`.xx`/`.xxx`/`:xx` 四种时间写法、一行多时间标签、`offset:` 整首偏移、`ti/ar/al/by` 元数据跳过、增强格式的单词时间标签剥掉；纯音乐声明优先于零散的时间标签。`Lyrics.lineAt` 二分查当前行。
 - [x] 歌词展示页：全屏播放页的第二面，点封面翻过去，封面缩成顶部一行；当前行用主文字色，其余淡下去，随播放滚到视口上三分之一；拖动浏览松手三秒回当前行；点任一行跳播。
 - [x] 歌词来源：本地同名 `.lrc`（UTF-8，容忍 BOM）→ LRCLIB（按艺术家、标题、时长查，404 与网络错误都当没有）→ 各平台接口（未接）。远端曲目跳过本地文件直接问在线。
-- [ ] 歌词缓存进 `lyrics_cache` 表（现在每次打开都重新找）。
+- [x] 歌词缓存进 `lyrics_cache` 表（schema 5）：存解析前的 LRC 原文而不是解析后的行，格式改动时不用迁移；纯音乐存空串，没找到不写行（下次再问）。解析器只认一个 `LyricsCacheStore` 接口，`MuseDatabase` 实现它。
 - [ ] 网易云与 QQ 适配器：搜索、播放、扫码登录、LRC/QRC/YRC 三种歌词格式。
 
 ## 需要用户提供
