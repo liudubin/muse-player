@@ -30,6 +30,9 @@ class NativeEngineBackend implements AudioBackend {
   StreamSubscription<Object?>? _spectrumSub;
   Timer? _ticker;
 
+  /// 引擎里的当前下标；还没播过时为空。
+  int? get index => _index;
+
   /// 当前频谱，32 条，每条 0 到 1。
   Stream<List<double>> get spectrum => _spectrum.receiveBroadcastStream().map(
     (event) =>
