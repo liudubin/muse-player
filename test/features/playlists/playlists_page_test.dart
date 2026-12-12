@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart'
-    show Icons, MaterialApp, Scaffold, Size, SizedBox;
+    show Icons, ListTile, MaterialApp, Scaffold, Size, SizedBox;
 import 'package:muse_player/app/app_dependencies.dart';
 import 'package:muse_player/app/demo.dart';
 import 'package:muse_player/app/providers.dart';
