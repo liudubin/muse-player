@@ -72,11 +72,15 @@ class NetEaseApi {
       throw const NetEaseException('网易云音乐返回了看不懂的内容');
     }
     final code = decoded['code'];
-    if (code is num && code != 200) {
+    if (code is num && code != 200 && !_isLoginPollCode(code)) {
       throw NetEaseException(_messageFor(code.toInt()), code: code.toInt());
     }
     return decoded;
   }
+
+  /// 登录轮询的 800/801/802/803 是状态码不是错误，交给 qrCheck 解释。
+  static bool _isLoginPollCode(num code) =>
+      code == 800 || code == 801 || code == 802 || code == 803;
 
   Map<String, String> _headers() {
     final cookies = <String, String>{
