@@ -192,7 +192,8 @@ void main() {
     test('803 成功：从 Set-Cookie 里挑出 MUSIC_U 与 __csrf', () async {
       responseBody = {'code': 803};
       responseHeaders = {
-        'set-cookie': 'MUSIC_U=token123; Path=/; Domain=.music.163.com, '
+        'set-cookie':
+            'MUSIC_U=token123; Path=/; Domain=.music.163.com, '
             '__csrf=csrf456; Path=/, '
             'NMTID=xyz; Path=/',
       };

@@ -177,8 +177,7 @@ class NetEaseApi {
   }
 
   /// 扫码登录二维码的地址。
-  static Uri qrUrl(String key) =>
-      Uri.parse('$domain/login?codekey=$key');
+  static Uri qrUrl(String key) => Uri.parse('$domain/login?codekey=$key');
 
   /// 扫码登录第三步：轮询。成功时返回 cookie（含 `MUSIC_U`），调用方存起来。
   ///
