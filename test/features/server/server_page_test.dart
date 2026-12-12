@@ -178,16 +178,23 @@ void main() {
     // 临时诊断：看页面上到底写了什么。
     for (final element in find.byType(Text).evaluate()) {
       // ignore: avoid_print
-      print('DIAG ${((element.widget as Text).data ?? '').replaceAll('\n', ' ')}');
+      print(
+        'DIAG ${((element.widget as Text).data ?? '').replaceAll('\n', ' ')}',
+      );
     }
     // ignore: avoid_print
     print('DIAG spinner=${find.byType(CircularProgressIndicator).evaluate().length} requests=${server.requests}');
-    final container = ProviderScope.containerOf(tester.element(find.text('楼上的音乐')), listen: false);
-    // ignore: avoid_print
-    print('DIAG home=${container.read(serverHomeProvider('x'))}');
-    for (final server_ in await flush(tester, () => container.read(depsProvider).db.select(container.read(depsProvider).db.servers).get())) {
+    final container = ProviderScope.containerOf(
+      tester.element(find.text('楼上的音乐')),
+      listen: false,
+    );
+    for (final server_
+        in await flush(
+          tester,
+          () => container.read(depsProvider).db.select(container.read(depsProvider).db.servers).get(),
+        )) {
       // ignore: avoid_print
-      print('DIAG home2=${container.read(serverHomeProvider(server_.id))}');
+      print('DIAG home=${container.read(serverHomeProvider(server_.id))}');
     }
     expect(find.textContaining('HTTP 503'), findsOneWidget);
 
