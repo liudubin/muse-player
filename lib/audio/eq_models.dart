@@ -5,11 +5,8 @@ import 'dart:math' as math;
 /// 频率用 [EqualLoudness] 曲线上常的十个中心点：31、62、125、250、500、1k、2k、4k、8k、16k。
 /// 增益限制在 ±12 dB：再大就会削波，且人耳也分辨不出更细的档位。
 class EqBand {
-  const EqBand({
-    required this.frequency,
-    required this.gainDb,
-    this.q = 1.0,
-  }) : assert(gainDb >= EqPreset.minGain && gainDb <= EqPreset.maxGain);
+  const EqBand({required this.frequency, required this.gainDb, this.q = 1.0})
+    : assert(gainDb >= EqPreset.minGain && gainDb <= EqPreset.maxGain);
 
   /// 中心频率，赫兹。
   final double frequency;
@@ -20,8 +17,11 @@ class EqBand {
   /// Q 值：越大越窄。1.0 约为一个八度。
   final double q;
 
-  EqBand copyWith({double? gainDb, double? q}) =>
-      EqBand(frequency: frequency, gainDb: gainDb ?? this.gainDb, q: q ?? this.q);
+  EqBand copyWith({double? gainDb, double? q}) => EqBand(
+    frequency: frequency,
+    gainDb: gainDb ?? this.gainDb,
+    q: q ?? this.q,
+  );
 }
 
 /// 一组 EQ 设置：十个频段，一个总开关。
@@ -33,7 +33,16 @@ class EqPreset {
 
   /// 十个中心频率；顺序固定，与 [bands] 一一对应。
   static const frequencies = <double>[
-    31, 62, 125, 250, 500, 1000, 2000, 4000, 8000, 16000,
+    31,
+    62,
+    125,
+    250,
+    500,
+    1000,
+    2000,
+    4000,
+    8000,
+    16000,
   ];
 
   static const minGain = -12.0;
@@ -45,54 +54,70 @@ class EqPreset {
   /// 内置预设。
   static const builtIn = <EqPreset>[
     flat,
-    EqPreset(id: 'night', name: '夜听', bands: [
-      EqBand(frequency: 31, gainDb: 2),
-      EqBand(frequency: 62, gainDb: 1.5),
-      EqBand(frequency: 125, gainDb: 1),
-      EqBand(frequency: 250, gainDb: 0),
-      EqBand(frequency: 500, gainDb: 0),
-      EqBand(frequency: 1000, gainDb: 0),
-      EqBand(frequency: 2000, gainDb: 1),
-      EqBand(frequency: 4000, gainDb: 2),
-      EqBand(frequency: 8000, gainDb: 1.5),
-      EqBand(frequency: 16000, gainDb: 1),
-    ]),
-    EqPreset(id: 'vocal', name: '人声', bands: [
-      EqBand(frequency: 31, gainDb: -1),
-      EqBand(frequency: 62, gainDb: -1),
-      EqBand(frequency: 125, gainDb: 0),
-      EqBand(frequency: 250, gainDb: 1.5),
-      EqBand(frequency: 500, gainDb: 2.5),
-      EqBand(frequency: 1000, gainDb: 3),
-      EqBand(frequency: 2000, gainDb: 2.5),
-      EqBand(frequency: 4000, gainDb: 1.5),
-      EqBand(frequency: 8000, gainDb: 0),
-      EqBand(frequency: 16000, gainDb: -1),
-    ]),
-    EqPreset(id: 'bass', name: '低音', bands: [
-      EqBand(frequency: 31, gainDb: 5),
-      EqBand(frequency: 62, gainDb: 4),
-      EqBand(frequency: 125, gainDb: 2.5),
-      EqBand(frequency: 250, gainDb: 1),
-      EqBand(frequency: 500, gainDb: 0),
-      EqBand(frequency: 1000, gainDb: 0),
-      EqBand(frequency: 2000, gainDb: 0),
-      EqBand(frequency: 4000, gainDb: 0),
-      EqBand(frequency: 8000, gainDb: 0),
-      EqBand(frequency: 16000, gainDb: 0),
-    ]),
-    EqPreset(id: 'treble', name: '高音', bands: [
-      EqBand(frequency: 31, gainDb: 0),
-      EqBand(frequency: 62, gainDb: 0),
-      EqBand(frequency: 125, gainDb: 0),
-      EqBand(frequency: 250, gainDb: 0),
-      EqBand(frequency: 500, gainDb: 0),
-      EqBand(frequency: 1000, gainDb: 0),
-      EqBand(frequency: 2000, gainDb: 1),
-      EqBand(frequency: 4000, gainDb: 2.5),
-      EqBand(frequency: 8000, gainDb: 4),
-      EqBand(frequency: 16000, gainDb: 5),
-    ]),
+    EqPreset(
+      id: 'night',
+      name: '夜听',
+      bands: [
+        EqBand(frequency: 31, gainDb: 2),
+        EqBand(frequency: 62, gainDb: 1.5),
+        EqBand(frequency: 125, gainDb: 1),
+        EqBand(frequency: 250, gainDb: 0),
+        EqBand(frequency: 500, gainDb: 0),
+        EqBand(frequency: 1000, gainDb: 0),
+        EqBand(frequency: 2000, gainDb: 1),
+        EqBand(frequency: 4000, gainDb: 2),
+        EqBand(frequency: 8000, gainDb: 1.5),
+        EqBand(frequency: 16000, gainDb: 1),
+      ],
+    ),
+    EqPreset(
+      id: 'vocal',
+      name: '人声',
+      bands: [
+        EqBand(frequency: 31, gainDb: -1),
+        EqBand(frequency: 62, gainDb: -1),
+        EqBand(frequency: 125, gainDb: 0),
+        EqBand(frequency: 250, gainDb: 1.5),
+        EqBand(frequency: 500, gainDb: 2.5),
+        EqBand(frequency: 1000, gainDb: 3),
+        EqBand(frequency: 2000, gainDb: 2.5),
+        EqBand(frequency: 4000, gainDb: 1.5),
+        EqBand(frequency: 8000, gainDb: 0),
+        EqBand(frequency: 16000, gainDb: -1),
+      ],
+    ),
+    EqPreset(
+      id: 'bass',
+      name: '低音',
+      bands: [
+        EqBand(frequency: 31, gainDb: 5),
+        EqBand(frequency: 62, gainDb: 4),
+        EqBand(frequency: 125, gainDb: 2.5),
+        EqBand(frequency: 250, gainDb: 1),
+        EqBand(frequency: 500, gainDb: 0),
+        EqBand(frequency: 1000, gainDb: 0),
+        EqBand(frequency: 2000, gainDb: 0),
+        EqBand(frequency: 4000, gainDb: 0),
+        EqBand(frequency: 8000, gainDb: 0),
+        EqBand(frequency: 16000, gainDb: 0),
+      ],
+    ),
+    EqPreset(
+      id: 'treble',
+      name: '高音',
+      bands: [
+        EqBand(frequency: 31, gainDb: 0),
+        EqBand(frequency: 62, gainDb: 0),
+        EqBand(frequency: 125, gainDb: 0),
+        EqBand(frequency: 250, gainDb: 0),
+        EqBand(frequency: 500, gainDb: 0),
+        EqBand(frequency: 1000, gainDb: 0),
+        EqBand(frequency: 2000, gainDb: 1),
+        EqBand(frequency: 4000, gainDb: 2.5),
+        EqBand(frequency: 8000, gainDb: 4),
+        EqBand(frequency: 16000, gainDb: 5),
+      ],
+    ),
   ];
 
   final String id;
@@ -155,7 +180,11 @@ class LoudnessNormalizer {
   /// 这首歌需要的增益，dB。没有数据时为 0。
   ///
   /// 只有衰减没有提升的引擎（引擎 A）传 [allowBoost] 为 false：需要提升的歌就不动。
-  double gainFor({double? trackLufs, double? trackPeak, bool allowBoost = true}) {
+  double gainFor({
+    double? trackLufs,
+    double? trackPeak,
+    bool allowBoost = true,
+  }) {
     if (trackLufs == null) return 0;
     var gain = targetLufs - trackLufs;
     if (!allowBoost && gain > 0) return 0;
