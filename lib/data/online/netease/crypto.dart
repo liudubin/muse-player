@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:math';
+import 'dart:typed_data';
 
 import 'package:pointycastle/export.dart';
 
@@ -11,7 +12,7 @@ import 'package:pointycastle/export.dart';
 ///
 /// 这里只做加密，不管 cookie、签名与设备信息——那些在调用方按接口拼。
 class NetEaseCrypto {
-  const NetEaseCrypto({Random? random}) : _random = random ?? Random.secure();
+  NetEaseCrypto({Random? random}) : _random = random ?? Random.secure();
 
   static const iv = '0102030405060708';
   static const presetKey = '0CoJUm6Qyw8W8jud';
@@ -41,54 +42,62 @@ class NetEaseCrypto {
   }
 
   /// 移动端的请求体：一个 AES-ECB 的 `params`，输出大写十六进制。
-  String eapi(Object object) {
-    return _aesEcbHex(jsonEncode(object), eapiKey);
-  }
+  String eapi(Object object) => _aesEcbHex(jsonEncode(object), eapiKey);
 
   /// Linux 客户端的请求体：一个 AES-ECB 的 `eparams`，输出大写十六进制。
-  String linuxapi(Object object) {
-    return _aesEcbHex(jsonEncode(object), linuxapiKey);
+  String linuxapi(Object object) =>
+      _aesEcbHex(jsonEncode(object), linuxapiKey);
+
+  /// RSA 公钥的模与指数，从 DER 里读出来；公钥固定，解析一次就够。
+  static final (BigInt modulus, BigInt exponent) _publicKey = _parsePublicKey();
+
+  static (BigInt, BigInt) _parsePublicKey() {
+    final parser = ASN1Parser(base64.decode(publicKeyBody));
+    final seq = parser.nextObject() as ASN1Sequence;
+    final modulus = (seq.elements![0] as ASN1Integer).integer!;
+    final exponent = (seq.elements![1] as ASN1Integer).integer!;
+    return (modulus, exponent);
   }
 
-  String _aesCbc(String plain, String key) {
-    final cipher = CBCBlockCipher(AESEngine())
-      ..init(
-        true,
-        PaddedBlockCipherParameters<ParametersWithIV, Null>(
+  static String _aesCbc(String plain, String key) {
+    final cipher = PaddedBlockCipherImpl(
+      ParametersWithIV(
+        PaddedBlockCipherParameters(
           PKCS7Padding(),
-          ParametersWithIV(
-            KeyParameter(utf8.encode(key)),
-            utf8.encode(iv),
-          ),
+          KeyParameter(utf8.encode(key)),
         ),
-      );
-    final input = utf8.encode(plain);
+        utf8.encode(iv),
+      ),
+    );
+    final input = Uint8List.fromList(utf8.encode(plain));
     final out = Uint8List(cipher.getOutputSize(input.length));
     var len = cipher.processBlock(input, 0, input.length, out, 0);
     len += cipher.doFinal(out, len);
     return base64.encode(out.sublist(0, len));
   }
 
-  String _aesEcbHex(String plain, String key) {
-    final cipher = ECBBlockCipher(AESEngine())
-      ..init(true, PaddedBlockCipherParameters<KeyParameter, Null>(
+  static String _aesEcbHex(String plain, String key) {
+    final cipher = PaddedBlockCipherImpl(
+      PaddedBlockCipherParameters(
         PKCS7Padding(),
         KeyParameter(utf8.encode(key)),
-      ));
-    final input = utf8.encode(plain);
+      ),
+    );
+    final input = Uint8List.fromList(utf8.encode(plain));
     final out = Uint8List(cipher.getOutputSize(input.length));
     var len = cipher.processBlock(input, 0, input.length, out, 0);
     len += cipher.doFinal(out, len);
-    return out.sublist(0, len).map((b) => b.toRadixString(16).padLeft(2, '0')).join().toUpperCase();
+    return out
+        .sublist(0, len)
+        .map((b) => b.toRadixString(16).padLeft(2, '0'))
+        .join()
+        .toUpperCase();
   }
 
   /// RSA 无填充加密：把明文当大整数做模幂，输出十六进制。
   /// 公钥是 1024 位，明文不够长时前面补零——与服务端一致。
-  String _rsa(String plain) {
-    final parser = ASN1Parser(base64.decode(publicKeyBody));
-    final seq = parser.nextObject() as ASN1Sequence;
-    final modulus = (seq.elements![0] as ASN1Integer).integer!;
-    final exponent = (seq.elements![1] as ASN1Integer).integer!;
+  static String _rsa(String plain) {
+    final (modulus, exponent) = _publicKey;
     final bytes = utf8.encode(plain);
     // 128 字节的块，明文右对齐（前面补零）。
     final block = Uint8List(128);
@@ -98,7 +107,6 @@ class NetEaseCrypto {
       m = (m << 8) | BigInt.from(b);
     }
     final c = m.modPow(exponent, modulus);
-    final hex = c.toRadixString(16).padLeft(256, '0');
-    return hex;
+    return c.toRadixString(16).padLeft(256, '0');
   }
 }
