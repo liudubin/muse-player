@@ -50,14 +50,12 @@ final playlistServersProvider = StreamProvider.autoDispose<List<ServerConfig>>((
   ref,
 ) {
   final db = ref.watch(depsProvider).db;
-  final query =
-      db.select(db.servers)..orderBy([
-        (row) => OrderingTerm.asc(row.createdAt),
-        (row) => OrderingTerm.asc(row.name),
-      ]);
-  return query.watch().map(
-    (rows) => [for (final row in rows) row.toDomain()],
-  );
+  final query = db.select(db.servers)
+    ..orderBy([
+      (row) => OrderingTerm.asc(row.createdAt),
+      (row) => OrderingTerm.asc(row.name),
+    ]);
+  return query.watch().map((rows) => [for (final row in rows) row.toDomain()]);
 });
 
 /// 本地表里的歌单，按名字排；进入歌单页时它随镜像更新。
