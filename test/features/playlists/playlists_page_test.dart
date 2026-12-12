@@ -138,6 +138,15 @@ void main() {
     );
     // ignore: avoid_print
     print('DIAG stream=${container.read(localPlaylistsProvider)}');
+    // ignore: avoid_print
+    print(
+      'DIAG listTiles=${find.byType(ListTile).evaluate().length} '
+      'titles=${find.byType(ListTile).evaluate().map((element) {
+        final tile = element.widget as ListTile;
+        final title = tile.title;
+        return title is Text ? title.data : title.runtimeType.toString();
+      }).toList()}',
+    );
     expect(find.text('夜跑'), findsOneWidget);
     expect(find.textContaining('楼上的音乐'), findsOneWidget);
 
