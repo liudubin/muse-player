@@ -2,8 +2,9 @@ import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart'
-    show Icons, ListTile, MaterialApp, Scaffold, Size, SizedBox, Text;
+    show MaterialApp, Scaffold, Size, SizedBox, Text;
 import 'package:muse_player/app/app_dependencies.dart';
 import 'package:muse_player/app/demo.dart';
 import 'package:muse_player/app/providers.dart';
@@ -61,6 +62,7 @@ void main() {
     await settle(tester);
   }
 
+  /// 页面点服务器歌单会用 go_router 跳详情：给它一条最小路由，落到一个占位页。
   Future<void> pumpPlaylists(WidgetTester tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1.0;
@@ -82,6 +84,21 @@ void main() {
       secrets: secrets,
       clientFactory: server.newClient,
     );
+    final router = GoRouter(
+      initialLocation: '/playlists',
+      routes: [
+        GoRoute(
+          path: '/playlists',
+          builder: (context, state) => const Scaffold(body: PlaylistsPage()),
+        ),
+        GoRoute(
+          path: '/server/:serverId/playlist/:playlistId',
+          builder: (context, state) => Scaffold(
+            body: Text('详情:${state.pathParameters['playlistId']}'),
+          ),
+        ),
+      ],
+    );
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -89,7 +106,7 @@ void main() {
           serverConnectorProvider.overrideWithValue(connector),
           secretStoreProvider.overrideWithValue(secrets),
         ],
-        child: const MaterialApp(home: Scaffold(body: PlaylistsPage())),
+        child: MaterialApp.router(routerConfig: router),
       ),
     );
     await settle(tester);
@@ -170,9 +187,8 @@ void main() {
     expect(mirror.remoteRef, isNotNull);
 
     await act(tester, () => tester.tap(find.text('夜跑')));
-    expect(find.text('歌单'), findsWidgets);
-    expect(find.textContaining('夜跑'), findsWidgets);
-    expect(find.byIcon(Icons.arrow_back), findsOneWidget);
+    // 落在详情页：占位文本里带着远端歌单的标识。
+    expect(find.text('详情:pl-1'), findsOneWidget);
 
     await closeApp(tester);
     handle.dispose();
