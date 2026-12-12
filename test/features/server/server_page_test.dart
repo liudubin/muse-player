@@ -10,6 +10,7 @@ import 'package:muse_player/app/app_dependencies.dart';
 import 'package:muse_player/app/demo.dart';
 import 'package:muse_player/app/muse_app.dart';
 import 'package:muse_player/app/providers.dart';
+import 'package:muse_player/data/db/database.dart';
 import 'package:muse_player/data/providers/server_connector.dart';
 import 'package:muse_player/data/settings/secret_store.dart';
 import 'package:muse_player/domain/server.dart';
@@ -178,7 +179,7 @@ void main() {
     await act(tester, () => tester.tap(find.text('下载')));
     // 立即进入下载中；写文件是真实 IO，交替放真实时间与推帧直到两条记录都落库。
     expect(find.textContaining('正在下载'), findsOneWidget);
-    var rows = const <DownloadRow>[];
+    var rows = const <DownloadedTrackRow>[];
     for (var round = 0; round < 12; round++) {
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 400)),
