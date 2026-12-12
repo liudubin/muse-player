@@ -151,6 +151,16 @@ void main() {
       }).toList()}',
     );
     expect(find.text('夜跑'), findsOneWidget);
+    // 临时诊断：可达树里的所有 Text。
+    // ignore: avoid_print
+    print(
+      'DIAG allTexts=${[
+        for (final element in find.byType(Text, skipOffstage: false).evaluate())
+          ((element.widget as Text).data ?? '(rich)') + (element.widget as Text).includeSemanticsLabel.toString().substring(0, 0),
+      ]} '
+      'containing=${find.textContaining('楼上的音乐', skipOffstage: true).evaluate().length} '
+      'containingAll=${find.textContaining('楼上的音乐', skipOffstage: false).evaluate().length}',
+    );
     expect(find.textContaining('楼上的音乐'), findsOneWidget);
 
     final rows = await flush(tester, () => deps.db.allPlaylists());
