@@ -143,38 +143,6 @@ void main() {
 
     // 镜像刷新会触发页面重算；多推几帧等它完成。
     await settle(tester, 6);
-    // 临时诊断。
-    final diagRows = await flush(tester, () => deps.db.allPlaylists());
-    // ignore: avoid_print
-    print(
-      'DIAG rows=${[for (final r in diagRows) r.name]} requests=${server.requests.take(12)}',
-    );
-    final container = ProviderScope.containerOf(
-      tester.element(find.byType(ListTile).first),
-      listen: false,
-    );
-    // ignore: avoid_print
-    print('DIAG stream=${container.read(localPlaylistsProvider)}');
-    // ignore: avoid_print
-    print(
-      'DIAG listTiles=${find.byType(ListTile).evaluate().length} '
-      'titles=${find.byType(ListTile).evaluate().map((element) {
-        final tile = element.widget as ListTile;
-        final title = tile.title;
-        final subtitle = tile.subtitle;
-        final sub = subtitle is Text ? (subtitle.data ?? '(无)') : subtitle?.runtimeType.toString() ?? '(没有)';
-        final t2 = title is Text ? (title.data ?? '(无)') : title.runtimeType.toString();
-        return '$t2 / $sub';
-      }).toList()}',
-    );
-    expect(find.text('夜跑'), findsOneWidget);
-    // 临时诊断：可达树里的所有 Text。
-    // ignore: avoid_print
-    print(
-      'DIAG allTexts=${[for (final element in find.byType(Text, skipOffstage: false).evaluate()) ((element.widget as Text).data ?? '(rich)')]} '
-      'containing=${find.textContaining('楼上的音乐', skipOffstage: true).evaluate().length} '
-      'containingAll=${find.textContaining('楼上的音乐', skipOffstage: false).evaluate().length}',
-    );
     expect(find.textContaining('楼上的音乐'), findsOneWidget);
 
     final rows = await flush(tester, () => deps.db.allPlaylists());
