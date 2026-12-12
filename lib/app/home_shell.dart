@@ -11,6 +11,7 @@ import '../features/playlists/playlists_page.dart';
 import '../features/radio/radio_page.dart';
 import '../features/server/server_page.dart';
 import '../features/settings/netease_login_page.dart';
+import '../features/settings/qq_login_page.dart';
 import '../features/settings/server_form_page.dart';
 import '../features/settings/settings_page.dart';
 import '../widgets/glass.dart';
@@ -202,6 +203,10 @@ GoRouter buildRouter() {
                     path: 'qq/search',
                     builder: (context, state) =>
                         const OnlineSearchPage(platform: 'qq'),
+                  ),
+                  GoRoute(
+                    path: 'qq/login',
+                    builder: (context, state) => const QqLoginPage(),
                   ),
                   GoRoute(
                     path: 'netease/login',
