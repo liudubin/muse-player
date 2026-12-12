@@ -94,22 +94,20 @@ void main() {
       expect(source.saved.single.$2, 1);
       expect(source.saved.single.$3, Duration.zero);
 
-      // 5 秒后换了歌：不立刻存，而是挂一个 10 秒后的计时器。
+      // 5 秒后换了歌：不立刻存，而是挂一个计时器。
       now = now.add(const Duration(seconds: 5));
       live.player.playAt(2);
       async.flushMicrotasks();
       expect(source.saved, hasLength(1));
       expect(async.pendingTimers, hasLength(1));
 
-      // 到 15 秒时存最后一次的状态。
-      now = now.add(const Duration(seconds: 10));
-      async.elapse(const Duration(seconds: 10, milliseconds: 200));
+      // 过完整个节流周期，攒下的改动会存下来，存的是最后一次的状态。
+      now = now.add(const Duration(seconds: 15));
+      async.elapse(const Duration(seconds: 15, milliseconds: 200));
       async.flushMicrotasks();
-      // 临时诊断。
-      // ignore: avoid_print
-      print('DIAG attempts=${source.attempts} timers=${async.pendingTimers.length}');
       expect(source.saved, hasLength(2));
       expect(source.saved.last.$2, 2);
+      expect(async.pendingTimers, isEmpty);
 
       // 之后没有新改动：不再存。
       now = now.add(const Duration(seconds: 30));
