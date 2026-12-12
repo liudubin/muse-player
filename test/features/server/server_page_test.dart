@@ -193,9 +193,7 @@ void main() {
     );
     // ignore: avoid_print
     print(
-      'DIAG requests=${server.requests.take(14)} dlRows=${[
-        for (final r in dlRows) r.trackKey,
-      ]} errorText=${find.textContaining('没下载成').evaluate().length} '
+      'DIAG requests=${server.requests.take(14)} dlRows=${[for (final r in dlRows) r.trackKey]} errorText=${find.textContaining('没下载成').evaluate().length} '
       'snack=${find.textContaining('已下载').evaluate().length} '
       'dlButton=${find.textContaining('正在下载').evaluate().length}',
     );
