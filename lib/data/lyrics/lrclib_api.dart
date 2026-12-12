@@ -35,10 +35,7 @@ class LrcLibApi {
       'track_name': title,
       if (duration != null) 'duration': duration.inSeconds.toString(),
     };
-    final uri = _base.replace(
-      path: '${_base.path}get',
-      queryParameters: query,
-    );
+    final uri = _base.replace(path: '${_base.path}get', queryParameters: query);
     final http.Response response;
     try {
       response = await _client.get(

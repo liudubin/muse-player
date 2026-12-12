@@ -63,10 +63,7 @@ void main() {
             ),
         ),
       );
-      expect(
-        (await api.find(artist: 'a', title: 'b')).isInstrumental,
-        isTrue,
-      );
+      expect((await api.find(artist: 'a', title: 'b')).isInstrumental, isTrue);
     });
 
     test('网络错误当没有歌词', () async {
