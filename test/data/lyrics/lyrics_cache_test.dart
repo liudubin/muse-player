@@ -79,7 +79,10 @@ void main() {
       store.values['x'] = (lrc: '[00:05.00]缓存里的', source: 'file');
       final resolver = LyricsResolver(cache: store);
       final lyrics = await resolver.resolve(
-        const Track(id: TrackId(kind: SourceKind.local, value: 'x'), title: 't'),
+        const Track(
+          id: TrackId(kind: SourceKind.local, value: 'x'),
+          title: 't',
+        ),
       );
       expect(lyrics.lines.single.at, const Duration(seconds: 5));
       expect(lyrics.lines.single.text, '缓存里的');

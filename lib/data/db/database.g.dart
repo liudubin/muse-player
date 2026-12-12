@@ -4814,6 +4814,322 @@ class DownloadedTracksCompanion extends UpdateCompanion<DownloadRow> {
   }
 }
 
+class $LyricsCacheTable extends LyricsCache
+    with TableInfo<$LyricsCacheTable, LyricsCacheRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LyricsCacheTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _trackKeyMeta = const VerificationMeta(
+    'trackKey',
+  );
+  @override
+  late final GeneratedColumn<String> trackKey = GeneratedColumn<String>(
+    'track_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _lrcMeta = const VerificationMeta('lrc');
+  @override
+  late final GeneratedColumn<String> lrc = GeneratedColumn<String>(
+    'lrc',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sourceMeta = const VerificationMeta('source');
+  @override
+  late final GeneratedColumn<String> source = GeneratedColumn<String>(
+    'source',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _cachedAtMeta = const VerificationMeta(
+    'cachedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> cachedAt = GeneratedColumn<DateTime>(
+    'cached_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [trackKey, lrc, source, cachedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'lyrics_cache';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LyricsCacheRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('track_key')) {
+      context.handle(
+        _trackKeyMeta,
+        trackKey.isAcceptableOrUnknown(data['track_key']!, _trackKeyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_trackKeyMeta);
+    }
+    if (data.containsKey('lrc')) {
+      context.handle(
+        _lrcMeta,
+        lrc.isAcceptableOrUnknown(data['lrc']!, _lrcMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_lrcMeta);
+    }
+    if (data.containsKey('source')) {
+      context.handle(
+        _sourceMeta,
+        source.isAcceptableOrUnknown(data['source']!, _sourceMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sourceMeta);
+    }
+    if (data.containsKey('cached_at')) {
+      context.handle(
+        _cachedAtMeta,
+        cachedAt.isAcceptableOrUnknown(data['cached_at']!, _cachedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_cachedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {trackKey};
+  @override
+  LyricsCacheRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LyricsCacheRow(
+      trackKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}track_key'],
+      )!,
+      lrc: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}lrc'],
+      )!,
+      source: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source'],
+      )!,
+      cachedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}cached_at'],
+      )!,
+    );
+  }
+
+  @override
+  $LyricsCacheTable createAlias(String alias) {
+    return $LyricsCacheTable(attachedDatabase, alias);
+  }
+}
+
+class LyricsCacheRow extends DataClass implements Insertable<LyricsCacheRow> {
+  /// 曲目标识的字符串形式（TrackId.key）。
+  final String trackKey;
+
+  /// LRC 原文；空串表示纯音乐。
+  final String lrc;
+
+  /// 歌词来自哪里：`file`、`lrclib`、`netease`、`qq`。排查问题时知道该查哪条路。
+  final String source;
+  final DateTime cachedAt;
+  const LyricsCacheRow({
+    required this.trackKey,
+    required this.lrc,
+    required this.source,
+    required this.cachedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['track_key'] = Variable<String>(trackKey);
+    map['lrc'] = Variable<String>(lrc);
+    map['source'] = Variable<String>(source);
+    map['cached_at'] = Variable<DateTime>(cachedAt);
+    return map;
+  }
+
+  LyricsCacheCompanion toCompanion(bool nullToAbsent) {
+    return LyricsCacheCompanion(
+      trackKey: Value(trackKey),
+      lrc: Value(lrc),
+      source: Value(source),
+      cachedAt: Value(cachedAt),
+    );
+  }
+
+  factory LyricsCacheRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LyricsCacheRow(
+      trackKey: serializer.fromJson<String>(json['trackKey']),
+      lrc: serializer.fromJson<String>(json['lrc']),
+      source: serializer.fromJson<String>(json['source']),
+      cachedAt: serializer.fromJson<DateTime>(json['cachedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'trackKey': serializer.toJson<String>(trackKey),
+      'lrc': serializer.toJson<String>(lrc),
+      'source': serializer.toJson<String>(source),
+      'cachedAt': serializer.toJson<DateTime>(cachedAt),
+    };
+  }
+
+  LyricsCacheRow copyWith({
+    String? trackKey,
+    String? lrc,
+    String? source,
+    DateTime? cachedAt,
+  }) => LyricsCacheRow(
+    trackKey: trackKey ?? this.trackKey,
+    lrc: lrc ?? this.lrc,
+    source: source ?? this.source,
+    cachedAt: cachedAt ?? this.cachedAt,
+  );
+  LyricsCacheRow copyWithCompanion(LyricsCacheCompanion data) {
+    return LyricsCacheRow(
+      trackKey: data.trackKey.present ? data.trackKey.value : this.trackKey,
+      lrc: data.lrc.present ? data.lrc.value : this.lrc,
+      source: data.source.present ? data.source.value : this.source,
+      cachedAt: data.cachedAt.present ? data.cachedAt.value : this.cachedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LyricsCacheRow(')
+          ..write('trackKey: $trackKey, ')
+          ..write('lrc: $lrc, ')
+          ..write('source: $source, ')
+          ..write('cachedAt: $cachedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(trackKey, lrc, source, cachedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LyricsCacheRow &&
+          other.trackKey == this.trackKey &&
+          other.lrc == this.lrc &&
+          other.source == this.source &&
+          other.cachedAt == this.cachedAt);
+}
+
+class LyricsCacheCompanion extends UpdateCompanion<LyricsCacheRow> {
+  final Value<String> trackKey;
+  final Value<String> lrc;
+  final Value<String> source;
+  final Value<DateTime> cachedAt;
+  final Value<int> rowid;
+  const LyricsCacheCompanion({
+    this.trackKey = const Value.absent(),
+    this.lrc = const Value.absent(),
+    this.source = const Value.absent(),
+    this.cachedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  LyricsCacheCompanion.insert({
+    required String trackKey,
+    required String lrc,
+    required String source,
+    required DateTime cachedAt,
+    this.rowid = const Value.absent(),
+  }) : trackKey = Value(trackKey),
+       lrc = Value(lrc),
+       source = Value(source),
+       cachedAt = Value(cachedAt);
+  static Insertable<LyricsCacheRow> custom({
+    Expression<String>? trackKey,
+    Expression<String>? lrc,
+    Expression<String>? source,
+    Expression<DateTime>? cachedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (trackKey != null) 'track_key': trackKey,
+      if (lrc != null) 'lrc': lrc,
+      if (source != null) 'source': source,
+      if (cachedAt != null) 'cached_at': cachedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  LyricsCacheCompanion copyWith({
+    Value<String>? trackKey,
+    Value<String>? lrc,
+    Value<String>? source,
+    Value<DateTime>? cachedAt,
+    Value<int>? rowid,
+  }) {
+    return LyricsCacheCompanion(
+      trackKey: trackKey ?? this.trackKey,
+      lrc: lrc ?? this.lrc,
+      source: source ?? this.source,
+      cachedAt: cachedAt ?? this.cachedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (trackKey.present) {
+      map['track_key'] = Variable<String>(trackKey.value);
+    }
+    if (lrc.present) {
+      map['lrc'] = Variable<String>(lrc.value);
+    }
+    if (source.present) {
+      map['source'] = Variable<String>(source.value);
+    }
+    if (cachedAt.present) {
+      map['cached_at'] = Variable<DateTime>(cachedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LyricsCacheCompanion(')
+          ..write('trackKey: $trackKey, ')
+          ..write('lrc: $lrc, ')
+          ..write('source: $source, ')
+          ..write('cachedAt: $cachedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$MuseDatabase extends GeneratedDatabase {
   _$MuseDatabase(QueryExecutor e) : super(e);
   $MuseDatabaseManager get managers => $MuseDatabaseManager(this);
@@ -4828,6 +5144,7 @@ abstract class _$MuseDatabase extends GeneratedDatabase {
   late final $DownloadedTracksTable downloadedTracks = $DownloadedTracksTable(
     this,
   );
+  late final $LyricsCacheTable lyricsCache = $LyricsCacheTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -4842,6 +5159,7 @@ abstract class _$MuseDatabase extends GeneratedDatabase {
     radioStations,
     servers,
     downloadedTracks,
+    lyricsCache,
   ];
 }
 
@@ -8116,6 +8434,196 @@ typedef $$DownloadedTracksTableProcessedTableManager =
       DownloadRow,
       PrefetchHooks Function()
     >;
+typedef $$LyricsCacheTableCreateCompanionBuilder =
+    LyricsCacheCompanion Function({
+      required String trackKey,
+      required String lrc,
+      required String source,
+      required DateTime cachedAt,
+      Value<int> rowid,
+    });
+typedef $$LyricsCacheTableUpdateCompanionBuilder =
+    LyricsCacheCompanion Function({
+      Value<String> trackKey,
+      Value<String> lrc,
+      Value<String> source,
+      Value<DateTime> cachedAt,
+      Value<int> rowid,
+    });
+
+class $$LyricsCacheTableFilterComposer
+    extends Composer<_$MuseDatabase, $LyricsCacheTable> {
+  $$LyricsCacheTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get trackKey => $composableBuilder(
+    column: $table.trackKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get lrc => $composableBuilder(
+    column: $table.lrc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get cachedAt => $composableBuilder(
+    column: $table.cachedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$LyricsCacheTableOrderingComposer
+    extends Composer<_$MuseDatabase, $LyricsCacheTable> {
+  $$LyricsCacheTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get trackKey => $composableBuilder(
+    column: $table.trackKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get lrc => $composableBuilder(
+    column: $table.lrc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get cachedAt => $composableBuilder(
+    column: $table.cachedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$LyricsCacheTableAnnotationComposer
+    extends Composer<_$MuseDatabase, $LyricsCacheTable> {
+  $$LyricsCacheTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get trackKey =>
+      $composableBuilder(column: $table.trackKey, builder: (column) => column);
+
+  GeneratedColumn<String> get lrc =>
+      $composableBuilder(column: $table.lrc, builder: (column) => column);
+
+  GeneratedColumn<String> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get cachedAt =>
+      $composableBuilder(column: $table.cachedAt, builder: (column) => column);
+}
+
+class $$LyricsCacheTableTableManager
+    extends
+        RootTableManager<
+          _$MuseDatabase,
+          $LyricsCacheTable,
+          LyricsCacheRow,
+          $$LyricsCacheTableFilterComposer,
+          $$LyricsCacheTableOrderingComposer,
+          $$LyricsCacheTableAnnotationComposer,
+          $$LyricsCacheTableCreateCompanionBuilder,
+          $$LyricsCacheTableUpdateCompanionBuilder,
+          (
+            LyricsCacheRow,
+            BaseReferences<_$MuseDatabase, $LyricsCacheTable, LyricsCacheRow>,
+          ),
+          LyricsCacheRow,
+          PrefetchHooks Function()
+        > {
+  $$LyricsCacheTableTableManager(_$MuseDatabase db, $LyricsCacheTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LyricsCacheTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LyricsCacheTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LyricsCacheTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> trackKey = const Value.absent(),
+                Value<String> lrc = const Value.absent(),
+                Value<String> source = const Value.absent(),
+                Value<DateTime> cachedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LyricsCacheCompanion(
+                trackKey: trackKey,
+                lrc: lrc,
+                source: source,
+                cachedAt: cachedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String trackKey,
+                required String lrc,
+                required String source,
+                required DateTime cachedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => LyricsCacheCompanion.insert(
+                trackKey: trackKey,
+                lrc: lrc,
+                source: source,
+                cachedAt: cachedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$LyricsCacheTable, LyricsCacheRow>(table),
+                  BaseReferences<
+                    _$MuseDatabase,
+                    $LyricsCacheTable,
+                    LyricsCacheRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$LyricsCacheTableProcessedTableManager =
+    ProcessedTableManager<
+      _$MuseDatabase,
+      $LyricsCacheTable,
+      LyricsCacheRow,
+      $$LyricsCacheTableFilterComposer,
+      $$LyricsCacheTableOrderingComposer,
+      $$LyricsCacheTableAnnotationComposer,
+      $$LyricsCacheTableCreateCompanionBuilder,
+      $$LyricsCacheTableUpdateCompanionBuilder,
+      (
+        LyricsCacheRow,
+        BaseReferences<_$MuseDatabase, $LyricsCacheTable, LyricsCacheRow>,
+      ),
+      LyricsCacheRow,
+      PrefetchHooks Function()
+    >;
 
 class $MuseDatabaseManager {
   final _$MuseDatabase _db;
@@ -8138,4 +8646,6 @@ class $MuseDatabaseManager {
       $$ServersTableTableManager(_db, _db.servers);
   $$DownloadedTracksTableTableManager get downloadedTracks =>
       $$DownloadedTracksTableTableManager(_db, _db.downloadedTracks);
+  $$LyricsCacheTableTableManager get lyricsCache =>
+      $$LyricsCacheTableTableManager(_db, _db.lyricsCache);
 }
