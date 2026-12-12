@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:math';
 import 'dart:typed_data';
 
+import 'package:pointycastle/asn1.dart';
 import 'package:pointycastle/export.dart';
 
 /// 网易云接口的参数加密。
@@ -60,38 +61,37 @@ class NetEaseCrypto {
   }
 
   static String _aesCbc(String plain, String key) {
-    final cipher = PaddedBlockCipherImpl(
-      ParametersWithIV(
-        PaddedBlockCipherParameters(
-          PKCS7Padding(),
-          KeyParameter(utf8.encode(key)),
+    final cipher = PaddedBlockCipherImpl(PKCS7Padding(), CBCBlockCipher(AESEngine()))
+      ..init(
+        true,
+        PaddedBlockCipherParameters<ParametersWithIV<KeyParameter>, Null>(
+          ParametersWithIV(KeyParameter(utf8.encode(key)), utf8.encode(iv)),
+          null,
         ),
-        utf8.encode(iv),
-      ),
-    );
-    final input = Uint8List.fromList(utf8.encode(plain));
-    final out = Uint8List(cipher.getOutputSize(input.length));
-    var len = cipher.processBlock(input, 0, input.length, out, 0);
-    len += cipher.doFinal(out, len);
-    return base64.encode(out.sublist(0, len));
+      );
+    return base64.encode(_run(cipher, utf8.encode(plain)));
   }
 
   static String _aesEcbHex(String plain, String key) {
-    final cipher = PaddedBlockCipherImpl(
-      PaddedBlockCipherParameters(
-        PKCS7Padding(),
-        KeyParameter(utf8.encode(key)),
-      ),
-    );
-    final input = Uint8List.fromList(utf8.encode(plain));
-    final out = Uint8List(cipher.getOutputSize(input.length));
-    var len = cipher.processBlock(input, 0, input.length, out, 0);
-    len += cipher.doFinal(out, len);
-    return out
-        .sublist(0, len)
+    final cipher = PaddedBlockCipherImpl(PKCS7Padding(), ECBBlockCipher(AESEngine()))
+      ..init(
+        true,
+        PaddedBlockCipherParameters<KeyParameter, Null>(
+          KeyParameter(utf8.encode(key)),
+          null,
+        ),
+      );
+    return _run(cipher, utf8.encode(plain))
         .map((b) => b.toRadixString(16).padLeft(2, '0'))
         .join()
         .toUpperCase();
+  }
+
+  static Uint8List _run(PaddedBlockCipher cipher, Uint8List input) {
+    final out = Uint8List(cipher.getOutputSize(input.length));
+    var len = cipher.processBlock(input, 0, input.length, out, 0);
+    len += cipher.doFinal(out, len);
+    return out.sublist(0, len);
   }
 
   /// RSA 无填充加密：把明文当大整数做模幂，输出十六进制。

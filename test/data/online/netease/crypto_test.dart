@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:muse_player/data/online/netease/crypto.dart';
+import 'package:pointycastle/asn1.dart';
 import 'package:pointycastle/export.dart';
 
 void main() {
@@ -78,12 +79,16 @@ String _secretKeyFor(int seed) {
 
 Uint8List _aesCbcDecrypt(Uint8List cipherText, String key) {
   final cipher = PaddedBlockCipherImpl(
-    ParametersWithIV(
-      PaddedBlockCipherParameters(
-        PKCS7Padding(),
+    PKCS7Padding(),
+    CBCBlockCipher(AESEngine()),
+  )..init(
+    false,
+    PaddedBlockCipherParameters<ParametersWithIV<KeyParameter>, Null>(
+      ParametersWithIV(
         KeyParameter(utf8.encode(key)),
+        utf8.encode(NetEaseCrypto.iv),
       ),
-      utf8.encode(NetEaseCrypto.iv),
+      null,
     ),
   );
   final out = Uint8List(cipher.getOutputSize(cipherText.length));
@@ -94,9 +99,13 @@ Uint8List _aesCbcDecrypt(Uint8List cipherText, String key) {
 
 Uint8List _aesEcbDecrypt(Uint8List cipherText, String key) {
   final cipher = PaddedBlockCipherImpl(
-    PaddedBlockCipherParameters(
-      PKCS7Padding(),
+    PKCS7Padding(),
+    ECBBlockCipher(AESEngine()),
+  )..init(
+    false,
+    PaddedBlockCipherParameters<KeyParameter, Null>(
       KeyParameter(utf8.encode(key)),
+      null,
     ),
   );
   final out = Uint8List(cipher.getOutputSize(cipherText.length));
