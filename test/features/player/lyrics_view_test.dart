@@ -1,5 +1,5 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:muse_player/audio/audio_backend.dart';
 import 'package:muse_player/audio/play_queue.dart';
 import 'package:muse_player/audio/player_controller.dart';
