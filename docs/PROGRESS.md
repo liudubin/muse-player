@@ -10,7 +10,7 @@
 | M1 | 本地曲库 + 播放闭环 | 代码与 CI 已完成，待真机验证 | 0.1.0 | 真机后台播放与锁屏控制正常 | 四个页面与无障碍验收已过；版本号等真机验证后升到 0.1.0 |
 | M2 | 电台与直播流 | 代码与 CI 已完成，待真机验证 | 0.2.0 | HLS 与 Icecast 可播可切 | 电台页截图已进证据库（等看图）；真机上 HLS 与 Icecast 的表现未验证 |
 | M3 | Subsonic + Jellyfin | 代码与 CI 已完成；UI 转向液态玻璃结构层（外壳与四个页签已实现） | 0.3.0 | 两类服务器浏览、流播放、歌单与队列同步 | 待真机验证与看图评审；专辑页截图已含下载按钮 |
-| M4 | 歌词 + 网易云 + QQ | 进行中：网易云全通；QQ 接口层完成 | 0.4.0 | 搜索、播放、扫码登录、LRC/QRC/YRC | QQ 适配器与登录未开始 |
+| M4 | 歌词 + 网易云 + QQ | 进行中：网易云全通；QQ 接口与适配器完成，搜索共用 | 0.4.0 | 搜索、播放、扫码登录、LRC/QRC/YRC | QQ 登录页未开始 |
 | M5 | 引擎 B（EQ / 频谱 / 响度） | 未开始 | 0.5.0 | XCTest 校准通过；真机 EQ 可听出差异 | |
 | M6 | Last.fm + 元数据编辑 + 睡眠定时 | 未开始 | 0.6.0 | 写回后重扫一致 | |
 | M7 | 酷狗 + 咪咕 + 酷我 | 未开始 | 0.7.0 | 与 M4 同标准 | 酷我先调研 |
@@ -21,7 +21,7 @@
 M0 的构建链路已打通（2026-12-11）：
 
 - [x] Bootstrap：`flutter create` 生成的 iOS 工程已入库（AppDelegate 是隐式引擎模式并带 SceneDelegate；RunnerTests 用 Swift Testing）。
-- [x] Checks：drift 代码生成与自动格式化（回推 main）、`flutter analyze --fatal-infos`、`flutter test`（5 分钟硬超时，用例打印 ▶/✓ 进度）、覆盖率门槛 80%（排除生成代码）。当前 283 个测试全过（含十八个跑完整界面的用例、演示模式的九个画面、四条无障碍验收，以及两类适配器、服务器配置、浏览播放、队列同步、歌单页签与下载的五六十个用例），手写代码覆盖率 86.6%。
+- [x] Checks：drift 代码生成与自动格式化（回推 main）、`flutter analyze --fatal-infos`、`flutter test`（5 分钟硬超时，用例打印 ▶/✓ 进度）、覆盖率门槛 80%（排除生成代码）。当前 283 个测试全过（搜索页测试改成通用版）（含十八个跑完整界面的用例、演示模式的九个画面、四条无障碍验收，以及两类适配器、服务器配置、浏览播放、队列同步、歌单页签与下载的五六十个用例），手写代码覆盖率 86.6%。
 - [x] iOS：环境探测、模拟器构建 + XCTest、截图证据（推送到 `evidence` 分支）、未签名归档（`flutter build ios --no-codesign` 加 `tool/make_xcarchive.py` 组装，可在 Xcode Organizer 里重签）。五个作业已全绿，原生桥接、隐私清单与 just_audio 都通过了 release 归档构建。
 - [ ] 走自动签名并上传 TestFlight：API Key、Issuer、Team ID、Secret 都已配齐；用户在 App Store Connect 建的 App 用的 Bundle ID 是 `com.liudubin.melodyhub`，项目写的是 `com.liudubin.museplayer`。等用户决定改项目还是重建 App。
 
@@ -154,7 +154,8 @@ M1 还差的三件事：
 - [x] 登录页 `lib/features/settings/netease_login_page.dart`：拿 key → 渲染二维码（`qr_flutter`，白底 220）→ 每两秒轮询 → 成功后 cookie 存进钥匙串（键 `netease.cookie`）。五种状态各有文案：获取中、等扫、已扫等确认、成功、过期；过期给「重新获取」。离开页面停轮询。设置页「在线平台」段有入口。
 - [x] 搜索页 `lib/features/online/netease_search_page.dart`：输入框在页面上，防抖 400 毫秒；结果按曲目列出，点一首把整个结果列表排进队列（`player.setTracks`）。没登录时顶部说明并给去登录的入口。来源与 cookie 都是 provider，登录页存完 cookie 后 `invalidate` 让来源重建。播放链上 `SourcePlayableResolver.onlineFor` 按平台名分发，`OnlinePlayable.playUrl` 异步拿有时效的地址。
 - [x] QQ 音乐接口层 `lib/data/online/qq/qq_music_api.dart`：和网易云不同，QQ 的接口不需要加密——GET 带 query，复杂参数以 JSON 字符串放进 `data`。搜索走 `c.y.qq.com`，播放地址走 `u.y.qq.com` 的 `vkey.GetVkeyServer`（`sip[0] + purl` 拼起来，中间要补斜杠），歌词走 `fcg_query_lyric_new`。登录态从 cookie 的 `uin` 读。
-- [ ] QQ 音乐适配器（`MusicSource` + `OnlinePlayable`）与登录页。
+- [x] QQ 音乐适配器 `lib/data/online/qq/qq_music_source.dart`：实现 `MusicSource` + `OnlinePlayable`，标识 `qq:<songmid>`。搜索页改成通用的 `OnlineSearchPage`，按平台名取来源与 cookie——网易云与 QQ 共用一个页面。`onlineSourceFor` 按平台名分发。
+- [ ] QQ 音乐登录页：QQ 没有简单的扫码接口，先做手动填 cookie（从浏览器拿 `uin` 与 `qqmusic_key`），扫码留到 M7。
 
 ## 需要用户提供
 
