@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,7 +7,6 @@ import 'package:material_ui/material_ui.dart'
 import 'package:muse_player/app/app_dependencies.dart';
 import 'package:muse_player/app/demo.dart';
 import 'package:muse_player/app/providers.dart';
-import 'package:muse_player/data/db/database.dart';
 import 'package:muse_player/data/providers/server_connector.dart';
 import 'package:muse_player/data/settings/secret_store.dart';
 import 'package:muse_player/domain/server.dart';
