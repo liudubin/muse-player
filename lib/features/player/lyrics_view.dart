@@ -69,7 +69,9 @@ class _LyricsViewState extends State<LyricsView> {
     if (viewport == null) return;
     // 当前行落在视口上三分之一处：下面留出即将唱到的行，上面留出刚唱过的。
     final target =
-        _scroll.offset + box.localToGlobal(Offset.zero).dy - viewport.height / 3;
+        _scroll.offset +
+        box.localToGlobal(Offset.zero).dy -
+        viewport.height / 3;
     _scroll.animateTo(
       target.clamp(0.0, _scroll.position.maxScrollExtent),
       duration: const Duration(milliseconds: 420),
@@ -105,14 +107,20 @@ class _LyricsViewState extends State<LyricsView> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _Header(track: track, title: track?.displayTitle ?? '', onBack: widget.onBack),
+        _Header(
+          track: track,
+          title: track?.displayTitle ?? '',
+          onBack: widget.onBack,
+        ),
         const SizedBox(height: 16),
         if (widget.lyrics.isInstrumental)
           Expanded(
             child: Center(
               child: Text(
                 '纯音乐',
-                style: textTheme.bodyLarge?.copyWith(color: _secondary(context)),
+                style: textTheme.bodyLarge?.copyWith(
+                  color: _secondary(context),
+                ),
               ),
             ),
           )
@@ -121,7 +129,9 @@ class _LyricsViewState extends State<LyricsView> {
             child: Center(
               child: Text(
                 '这首歌还没有歌词',
-                style: textTheme.bodyLarge?.copyWith(color: _secondary(context)),
+                style: textTheme.bodyLarge?.copyWith(
+                  color: _secondary(context),
+                ),
               ),
             ),
           )
@@ -132,25 +142,29 @@ class _LyricsViewState extends State<LyricsView> {
               onVerticalDragEnd: _onDragEnd,
               child: ListView.builder(
                 controller: _scroll,
-                padding: const EdgeInsets.symmetric(vertical: 120, horizontal: 28),
+                padding: const EdgeInsets.symmetric(
+                  vertical: 120,
+                  horizontal: 28,
+                ),
                 itemCount: lines.length,
                 itemBuilder: (context, index) {
                   _lineKeys[index] ??= GlobalKey();
                   final line = lines[index];
                   final isCurrent = index == _current;
-                  final style = (isCurrent
-                          ? textTheme.titleLarge?.copyWith(
-                              fontWeight: FontWeight.w600,
-                              height: 1.4,
-                              color: scheme.onSurface,
-                            )
-                          : textTheme.titleMedium?.copyWith(
-                              height: 1.4,
-                              color: _secondary(
-                                context,
-                              ).withValues(alpha: 0.55),
-                            ))
-                      ?.copyWith(height: 1.4);
+                  final style =
+                      (isCurrent
+                              ? textTheme.titleLarge?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                  height: 1.4,
+                                  color: scheme.onSurface,
+                                )
+                              : textTheme.titleMedium?.copyWith(
+                                  height: 1.4,
+                                  color: _secondary(
+                                    context,
+                                  ).withValues(alpha: 0.55),
+                                ))
+                          ?.copyWith(height: 1.4);
                   return GestureDetector(
                     key: _lineKeys[index],
                     onTap: () => _seekTo(index),
@@ -181,7 +195,11 @@ class _LyricsViewState extends State<LyricsView> {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({required this.track, required this.title, required this.onBack});
+  const _Header({
+    required this.track,
+    required this.title,
+    required this.onBack,
+  });
 
   final Track? track;
   final String title;
@@ -194,8 +212,7 @@ class _Header extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(24, 8, 16, 0),
       child: Row(
         children: [
-          if (track != null)
-            CoverArt(track: track!, size: 44, borderRadius: 6),
+          if (track != null) CoverArt(track: track!, size: 44, borderRadius: 6),
           const SizedBox(width: 12),
           Expanded(
             child: Text(
