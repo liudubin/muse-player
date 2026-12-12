@@ -49,7 +49,9 @@ class _NetEaseSearchPageState extends ConsumerState<NetEaseSearchPage> {
   @override
   Widget build(BuildContext context) {
     final source =
-        widget.source ?? ref.watch(neteaseSourceProvider).value ?? widget.source;
+        widget.source ??
+        ref.watch(neteaseSourceProvider).value ??
+        widget.source;
     final cookie = ref.watch(neteaseCookieProvider).value;
     return Scaffold(
       extendBodyBehindAppBar: true,
@@ -97,9 +99,7 @@ class _NetEaseSearchPageState extends ConsumerState<NetEaseSearchPage> {
           final error = snapshot.error;
           return Center(
             child: Text(
-              error is MusicSourceException
-                  ? error.message
-                  : '搜索失败，请稍后再试',
+              error is MusicSourceException ? error.message : '搜索失败，请稍后再试',
             ),
           );
         }

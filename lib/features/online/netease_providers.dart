@@ -18,10 +18,7 @@ final neteaseCookieProvider = FutureProvider<String>((ref) async {
 /// cookie 变了就重建——登录页写完钥匙串后，这里会拿到新值。
 final neteaseSourceProvider = FutureProvider<NetEaseSource>((ref) async {
   final cookie = await ref.watch(neteaseCookieProvider.future);
-  final api = NetEaseApi(
-    cookie: cookie,
-    deviceId: 'muse-${_stableDeviceId()}',
-  );
+  final api = NetEaseApi(cookie: cookie, deviceId: 'muse-${_stableDeviceId()}');
   ref.onDispose(api.close);
   return NetEaseSource(api);
 });
