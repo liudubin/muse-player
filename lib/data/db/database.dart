@@ -339,6 +339,26 @@ class MuseDatabase extends _$MuseDatabase implements LyricsCacheStore {
     final query = update(folders)..where((row) => row.id.equals(folderId));
     await query.write(FoldersCompanion(lastScanAt: Value(at)));
   }
+
+  @override
+  Future<String?> read(String trackKey) async {
+    final row = await (select(
+      lyricsCache,
+    )..where((row) => row.trackKey.equals(trackKey))).getSingleOrNull();
+    return row?.lrc;
+  }
+
+  @override
+  Future<void> write(String trackKey, String lrc, String source) {
+    return into(lyricsCache).insertOnConflictUpdate(
+      LyricsCacheCompanion.insert(
+        trackKey: trackKey,
+        lrc: lrc,
+        source: source,
+        cachedAt: DateTime.now(),
+      ),
+    );
+  }
 }
 
 extension TrackRowMapper on TrackRow {
@@ -496,24 +516,4 @@ ServersCompanion serverRow(ServerConfig config) {
     createdAt: config.createdAt,
     lastUsedAt: Value(config.lastUsedAt),
   );
-
-  @override
-  Future<String?> read(String trackKey) async {
-    final row = await (select(
-      lyricsCache,
-    )..where((row) => row.trackKey.equals(trackKey))).getSingleOrNull();
-    return row?.lrc;
-  }
-
-  @override
-  Future<void> write(String trackKey, String lrc, String source) {
-    return into(lyricsCache).insertOnConflictUpdate(
-      LyricsCacheCompanion.insert(
-        trackKey: trackKey,
-        lrc: lrc,
-        source: source,
-        cachedAt: DateTime.now(),
-      ),
-    );
-  }
 }
