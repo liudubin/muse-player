@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
@@ -7,6 +8,7 @@ import '../../app/theme.dart';
 import '../../audio/play_queue.dart';
 import '../../audio/player_controller.dart';
 import '../../data/lyrics/lrc.dart';
+import '../../data/lyrics/lyrics_resolver.dart';
 import '../../domain/track.dart';
 import '../../widgets/cover_art.dart';
 import '../../widgets/tap_icon.dart';
@@ -37,19 +39,24 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
   Lyrics? _lyrics;
   Track? _lyricsFor;
 
-  /// 换歌时收起歌词面；歌词本身先留空，等来源接上再填。
-  void _ensureLyrics() {
+  /// 换歌时收起歌词面，并去找新歌的歌词；找到之前先显示「还没有」。
+  Future<void> _ensureLyrics() async {
     final track = widget.snapshot.current;
     if (identical(track, _lyricsFor)) return;
     _lyricsFor = track;
     _lyrics = null;
     _showLyrics = false;
+    if (track == null) return;
+    final found = await const LyricsResolver().resolve(track);
+    if (!mounted || !identical(track, widget.snapshot.current)) return;
+    setState(() => _lyrics = found);
   }
 
   @override
   void didUpdateWidget(NowPlayingPage oldWidget) {
     super.didUpdateWidget(oldWidget);
-    _ensureLyrics();
+    // 歌词异步找，找到了再 setState；这里不等它。
+    unawaited(_ensureLyrics());
     _updateAmbient();
   }
 

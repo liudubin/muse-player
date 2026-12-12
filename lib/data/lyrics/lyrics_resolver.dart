@@ -1,0 +1,57 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+
+import '../../domain/track.dart';
+import 'lrc.dart';
+
+/// 找一首歌的歌词。
+///
+/// 现在只认本地同名 `.lrc`（`歌.mp3` → `歌.lrc`，同一个文件夹）；在线来源（LRCLIB、
+/// 各平台接口）接到这里时按同一顺序往后排，先本地再联网。找不到返回 [Lyrics.none]。
+class LyricsResolver {
+  const LyricsResolver({this.encoding = utf8});
+
+  /// 文件编码：LRC 绝大多数是 UTF-8；GBK 的老文件需要额外依赖，遇到了再加。
+  final Encoding encoding;
+
+  Future<Lyrics> resolve(Track track) async {
+    final location = track.location;
+    if (location == null || !location.isScheme('file')) {
+      return const Lyrics.none();
+    }
+    final audio = File.fromUri(location);
+    final lrc = File('${audio.parent.path}${Platform.pathSeparator}'
+        '${_basenameWithoutExtension(audio.path)}.lrc');
+    if (!await lrc.exists()) {
+      return const Lyrics.none();
+    }
+    final bytes = await lrc.readAsBytes();
+    final text = _decode(bytes);
+    final lyrics = parseLrc(text);
+    return lyrics.hasLines || lyrics.isInstrumental
+        ? lyrics
+        : const Lyrics.none();
+  }
+
+  /// 去掉最后一个扩展名；隐藏文件（以点开头、没有其它扩展名）整个保留。
+  static String _basenameWithoutExtension(String path) {
+    final name = path.split(Platform.pathSeparator).last;
+    final dot = name.lastIndexOf('.');
+    return dot <= 0 ? name : name.substring(0, dot);
+  }
+
+  String _decode(Uint8List bytes) {
+    // UTF-8 BOM 去掉；解码失败（不是合法 UTF-8）时换备用编码。
+    var data = bytes;
+    if (data.length >= 3 && data[0] == 0xEF && data[1] == 0xBB && data[2] == 0xBF) {
+      data = data.sublist(3);
+    }
+    try {
+      return encoding.decode(data);
+    } on FormatException {
+      // 不是合法的 UTF-8：当没有歌词，不把乱码显示给用户。
+      return '';
+    }
+  }
+}
