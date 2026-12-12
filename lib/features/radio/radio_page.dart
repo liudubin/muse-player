@@ -6,6 +6,7 @@ import '../../audio/player_controller.dart';
 import '../../data/radio/radio_browser_api.dart';
 import '../../domain/radio_station.dart';
 import '../../domain/track.dart';
+import '../../widgets/glass.dart';
 import '../../widgets/tap_icon.dart';
 import 'radio_providers.dart';
 
@@ -75,8 +76,15 @@ class _RadioPageState extends ConsumerState<RadioPage> {
     final savedUuids = {for (final station in favorites) station.uuid};
 
     return Scaffold(
-      appBar: AppBar(title: const Text('电台')),
-      body: ListView(
+      // 页首是玻璃：正文延伸到页首下方，列表从玻璃下方滚过。
+      extendBodyBehindAppBar: true,
+      appBar: MuseGlassAppBar(title: const Text('电台')),
+      body: Padding(
+        // 玻璃页首下方留出滚动起点。
+        padding: EdgeInsets.only(
+          top: MediaQuery.paddingOf(context).top + kToolbarHeight,
+        ),
+        child: ListView(
         children: [
           const _SectionTitle('我的电台'),
           if (favorites.isEmpty)
@@ -160,6 +168,7 @@ class _RadioPageState extends ConsumerState<RadioPage> {
           ),
         ],
       ),
+        )
     );
   }
 

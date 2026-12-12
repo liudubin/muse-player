@@ -30,8 +30,9 @@ class MiniPlayer extends StatelessWidget {
         : (snapshot.position.inMilliseconds / total).clamp(0.0, 1.0);
     final playing = snapshot.playing && !snapshot.isStoppedAtEnd;
     final scheme = Theme.of(context).colorScheme;
+    // 玻璃底壳提供表面；这里透明，让液态玻璃透出来。
     return Material(
-      color: scheme.surface,
+      color: Colors.transparent,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [

@@ -7,6 +7,7 @@ import '../../app/providers.dart';
 import '../../domain/server.dart';
 import '../../domain/track.dart';
 import '../../widgets/cover_art.dart';
+import '../../widgets/glass.dart';
 import '../../widgets/row_menu.dart';
 import '../../widgets/tap_icon.dart';
 import '../settings/server_providers.dart';
@@ -43,7 +44,9 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
     final tracks = ref.watch(tracksProvider);
 
     return Scaffold(
-      appBar: AppBar(
+      // 页首是玻璃：正文延伸到页首下方，列表从玻璃下方滚过。
+      extendBodyBehindAppBar: true,
+      appBar: MuseGlassAppBar(
         title: const Text('资料库'),
         actions: [
           TapIcon(
@@ -78,7 +81,12 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
           ),
         ],
       ),
-      body: Column(
+      body: Padding(
+        // 玻璃页首下方留出滚动起点。
+        padding: EdgeInsets.only(
+          top: MediaQuery.paddingOf(context).top + kToolbarHeight,
+        ),
+        child: Column(
         children: [
           if (action.busy) const LinearProgressIndicator(minHeight: 3),
           // 添加了服务器才有这一排；点一台就进去浏览。
@@ -119,6 +127,7 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
           ),
         ],
       ),
+        )
     );
   }
 

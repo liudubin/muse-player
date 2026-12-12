@@ -85,7 +85,7 @@ class _ServerHome extends ConsumerWidget {
         onRetry: () => ref.invalidate(serverHomeProvider(serverId)),
       ),
       data: (home) => ListView(
-        padding: const EdgeInsets.only(bottom: 24),
+        padding: const EdgeInsets.only(bottom: 150),
         children: [
           _SectionTitle('最近添加'),
           if (home.recent.isEmpty)
@@ -174,7 +174,7 @@ class _ServerSearchPage extends ConsumerWidget {
             return const Center(child: Text('没有找到'));
           }
           return ListView(
-            padding: const EdgeInsets.only(bottom: 24),
+            padding: const EdgeInsets.only(bottom: 150),
             children: [
               if (results.albums.isNotEmpty) ...[
                 const _SectionTitle('专辑'),

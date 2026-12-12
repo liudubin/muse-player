@@ -11,6 +11,7 @@ import '../features/radio/radio_page.dart';
 import '../features/server/server_page.dart';
 import '../features/settings/server_form_page.dart';
 import '../features/settings/settings_page.dart';
+import '../widgets/glass.dart';
 import 'providers.dart';
 
 /// 资料库、电台、歌单、设置四个页签共用一个外壳，底部导航上面挂着迷你播放条。
@@ -22,41 +23,53 @@ class HomeShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Column(
-        children: [
-          Expanded(child: navigationShell),
-          const _MiniPlayerHost(),
-        ],
-      ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: navigationShell.currentIndex,
-        onDestinationSelected: (index) => navigationShell.goBranch(
-          index,
-          // 再点一次当前页签回到这一页的起点。
-          initialLocation: index == navigationShell.currentIndex,
+      // 内容延伸到底部玻璃后面：导航胶囊与迷你条是液态玻璃，列表从其下方滚过。
+      extendBody: true,
+      body: navigationShell,
+      bottomNavigationBar: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 4, 12, 10),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const _MiniPlayerHost(),
+            const SizedBox(height: 8),
+            MuseGlass(
+              borderRadius: BorderRadius.circular(24),
+              child: NavigationBar(
+                backgroundColor: Colors.transparent,
+                selectedIndex: navigationShell.currentIndex,
+                onDestinationSelected:
+                    (index) => navigationShell.goBranch(
+                      index,
+                      // 再点一次当前页签回到这一页的起点。
+                      initialLocation: index == navigationShell.currentIndex,
+                    ),
+                destinations: const [
+                  NavigationDestination(
+                    icon: Icon(Icons.library_music_outlined),
+                    selectedIcon: Icon(Icons.library_music),
+                    label: '资料库',
+                  ),
+                  NavigationDestination(
+                    icon: Icon(Icons.radio_outlined),
+                    selectedIcon: Icon(Icons.radio),
+                    label: '电台',
+                  ),
+                  NavigationDestination(
+                    icon: Icon(Icons.queue_music_outlined),
+                    selectedIcon: Icon(Icons.queue_music),
+                    label: '歌单',
+                  ),
+                  NavigationDestination(
+                    icon: Icon(Icons.settings_outlined),
+                    selectedIcon: Icon(Icons.settings),
+                    label: '设置',
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.library_music_outlined),
-            selectedIcon: Icon(Icons.library_music),
-            label: '资料库',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.radio_outlined),
-            selectedIcon: Icon(Icons.radio),
-            label: '电台',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.queue_music_outlined),
-            selectedIcon: Icon(Icons.queue_music),
-            label: '歌单',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.settings_outlined),
-            selectedIcon: Icon(Icons.settings),
-            label: '设置',
-          ),
-        ],
       ),
     );
   }

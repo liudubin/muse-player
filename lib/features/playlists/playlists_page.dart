@@ -7,6 +7,7 @@ import '../../app/providers.dart';
 import '../../data/db/database.dart';
 import '../../domain/server.dart';
 import '../../domain/track.dart';
+import '../../widgets/glass.dart';
 import '../server/server_providers.dart';
 import '../settings/server_providers.dart';
 
@@ -97,8 +98,15 @@ class PlaylistsPage extends ConsumerWidget {
     final playlists = ref.watch(localPlaylistsProvider);
     final servers = ref.watch(playlistServersProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('歌单')),
-      body: playlists.when(
+      // 页首是玻璃：正文延伸到页首下方，列表从玻璃下方滚过。
+      extendBodyBehindAppBar: true,
+      appBar: MuseGlassAppBar(title: const Text('歌单')),
+      body: Padding(
+        // 玻璃页首下方留出滚动起点。
+        padding: EdgeInsets.only(
+          top: MediaQuery.paddingOf(context).top + kToolbarHeight,
+        ),
+        child: playlists.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, stackTrace) => Center(
           child: Padding(
@@ -115,7 +123,7 @@ class PlaylistsPage extends ConsumerWidget {
             return const _EmptyPlaylists();
           }
           return ListView(
-            padding: const EdgeInsets.only(bottom: 24),
+            padding: const EdgeInsets.only(bottom: 150),
             children: [
               for (final playlist in playlists)
                 ListTile(
@@ -133,6 +141,7 @@ class PlaylistsPage extends ConsumerWidget {
           );
         },
       ),
+        )
     );
   }
 
