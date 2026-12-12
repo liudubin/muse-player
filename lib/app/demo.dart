@@ -177,7 +177,9 @@ class DemoLibraryServer extends http.BaseClient {
     final body = switch (view) {
       'ping.view' => {'serverVersion': '0.53.3'},
       'getAlbumList2.view' => {
-        'albumList2': {'album': [for (final album in _albums.values) album]},
+        'albumList2': {
+          'album': [for (final album in _albums.values) album],
+        },
       },
       'getArtists.view' => {
         'artists': {
@@ -185,15 +187,35 @@ class DemoLibraryServer extends http.BaseClient {
             {
               'name': 'L',
               'artist': [
-                {'id': 'ar-1', 'name': '远灯', 'coverArt': 'ar-1', 'albumCount': 2},
-                {'id': 'ar-2', 'name': '林之洋', 'coverArt': 'ar-2', 'albumCount': 1},
+                {
+                  'id': 'ar-1',
+                  'name': '远灯',
+                  'coverArt': 'ar-1',
+                  'albumCount': 2,
+                },
+                {
+                  'id': 'ar-2',
+                  'name': '林之洋',
+                  'coverArt': 'ar-2',
+                  'albumCount': 1,
+                },
               ],
             },
             {
               'name': 'S',
               'artist': [
-                {'id': 'ar-3', 'name': '苏晚', 'coverArt': 'ar-3', 'albumCount': 2},
-                {'id': 'ar-4', 'name': '无名乐队', 'coverArt': 'ar-4', 'albumCount': 1},
+                {
+                  'id': 'ar-3',
+                  'name': '苏晚',
+                  'coverArt': 'ar-3',
+                  'albumCount': 2,
+                },
+                {
+                  'id': 'ar-4',
+                  'name': '无名乐队',
+                  'coverArt': 'ar-4',
+                  'albumCount': 1,
+                },
               ],
             },
           ],
@@ -202,17 +224,42 @@ class DemoLibraryServer extends http.BaseClient {
       'getPlaylists.view' => {
         'playlists': {
           'playlist': [
-            {'id': 'pl-1', 'name': '夜跑', 'songCount': 12, 'duration': 2540, 'coverArt': 'pl-1'},
-            {'id': 'pl-2', 'name': '开车', 'songCount': 8, 'duration': 1712, 'coverArt': 'pl-2'},
-            {'id': 'pl-3', 'name': '雨天', 'songCount': 15, 'duration': 3390, 'coverArt': 'pl-3'},
+            {
+              'id': 'pl-1',
+              'name': '夜跑',
+              'songCount': 12,
+              'duration': 2540,
+              'coverArt': 'pl-1',
+            },
+            {
+              'id': 'pl-2',
+              'name': '开车',
+              'songCount': 8,
+              'duration': 1712,
+              'coverArt': 'pl-2',
+            },
+            {
+              'id': 'pl-3',
+              'name': '雨天',
+              'songCount': 15,
+              'duration': 3390,
+              'coverArt': 'pl-3',
+            },
           ],
         },
       },
       'getAlbum.view' => {
-        'album': {..._albums[request.url.queryParameters['id']] ?? _albums.values.first, 'song': _songsOf(request.url.queryParameters['id'] ?? '')},
+        'album': {
+          ..._albums[request.url.queryParameters['id']] ?? _albums.values.first,
+          'song': _songsOf(request.url.queryParameters['id'] ?? ''),
+        },
       },
       'getArtist.view' => {
-        'artist': {'id': request.url.queryParameters['id'], 'name': '远灯', 'album': _albums.values.toList()},
+        'artist': {
+          'id': request.url.queryParameters['id'],
+          'name': '远灯',
+          'album': _albums.values.toList(),
+        },
       },
       'search3.view' => {
         'searchResult3': {
@@ -220,28 +267,96 @@ class DemoLibraryServer extends http.BaseClient {
           'artist': [
             {'id': 'ar-1', 'name': '远灯', 'coverArt': 'ar-1', 'albumCount': 2},
           ],
-          'song': [
-            ..._songsOf('al-1').take(3),
-            ..._songsOf('al-6').take(2),
-          ],
+          'song': [..._songsOf('al-1').take(3), ..._songsOf('al-6').take(2)],
         },
       },
       _ => const <String, Object?>{},
     };
     return http.StreamedResponse(
-      Stream.value(utf8.encode(jsonEncode({'subsonic-response': {'status': 'ok', 'version': '1.16.1', 'type': 'navidrome', ...body}}))),
+      Stream.value(
+        utf8.encode(
+          jsonEncode({
+            'subsonic-response': {
+              'status': 'ok',
+              'version': '1.16.1',
+              'type': 'navidrome',
+              ...body,
+            },
+          }),
+        ),
+      ),
       200,
       headers: {'content-type': 'application/json; charset=utf-8'},
     );
   }
 
   static final Map<String, Map<String, Object?>> _albums = {
-    'al-1': {'id': 'al-1', 'name': '夜航', 'artist': '远灯', 'artistId': 'ar-1', 'coverArt': 'al-1', 'songCount': 6, 'duration': 1284, 'year': 2026, 'created': '2026-05-01T09:30:00.000Z'},
-    'al-2': {'id': 'al-2', 'name': '慢船', 'artist': '苏晚', 'artistId': 'ar-3', 'coverArt': 'al-2', 'songCount': 9, 'duration': 2417, 'year': 2025, 'created': '2026-04-12T08:00:00.000Z'},
-    'al-3': {'id': 'al-3', 'name': '雾中列车', 'artist': '远灯', 'artistId': 'ar-1', 'coverArt': 'al-3', 'songCount': 8, 'duration': 2033, 'year': 2024, 'created': '2026-03-02T10:00:00.000Z'},
-    'al-4': {'id': 'al-4', 'name': '南方的夏天', 'artist': '林之洋', 'artistId': 'ar-2', 'coverArt': 'al-4', 'songCount': 10, 'duration': 2688, 'year': 2025, 'created': '2026-02-18T12:00:00.000Z'},
-    'al-5': {'id': 'al-5', 'name': '雨停之后', 'artist': '苏晚', 'artistId': 'ar-3', 'coverArt': 'al-5', 'songCount': 7, 'duration': 1902, 'year': 2023, 'created': '2026-01-25T09:00:00.000Z'},
-    'al-6': {'id': 'al-6', 'name': '深夜电台', 'artist': '无名乐队', 'artistId': 'ar-4', 'coverArt': 'al-6', 'songCount': 11, 'duration': 2960, 'year': 2026, 'created': '2025-12-30T23:00:00.000Z'},
+    'al-1': {
+      'id': 'al-1',
+      'name': '夜航',
+      'artist': '远灯',
+      'artistId': 'ar-1',
+      'coverArt': 'al-1',
+      'songCount': 6,
+      'duration': 1284,
+      'year': 2026,
+      'created': '2026-05-01T09:30:00.000Z',
+    },
+    'al-2': {
+      'id': 'al-2',
+      'name': '慢船',
+      'artist': '苏晚',
+      'artistId': 'ar-3',
+      'coverArt': 'al-2',
+      'songCount': 9,
+      'duration': 2417,
+      'year': 2025,
+      'created': '2026-04-12T08:00:00.000Z',
+    },
+    'al-3': {
+      'id': 'al-3',
+      'name': '雾中列车',
+      'artist': '远灯',
+      'artistId': 'ar-1',
+      'coverArt': 'al-3',
+      'songCount': 8,
+      'duration': 2033,
+      'year': 2024,
+      'created': '2026-03-02T10:00:00.000Z',
+    },
+    'al-4': {
+      'id': 'al-4',
+      'name': '南方的夏天',
+      'artist': '林之洋',
+      'artistId': 'ar-2',
+      'coverArt': 'al-4',
+      'songCount': 10,
+      'duration': 2688,
+      'year': 2025,
+      'created': '2026-02-18T12:00:00.000Z',
+    },
+    'al-5': {
+      'id': 'al-5',
+      'name': '雨停之后',
+      'artist': '苏晚',
+      'artistId': 'ar-3',
+      'coverArt': 'al-5',
+      'songCount': 7,
+      'duration': 1902,
+      'year': 2023,
+      'created': '2026-01-25T09:00:00.000Z',
+    },
+    'al-6': {
+      'id': 'al-6',
+      'name': '深夜电台',
+      'artist': '无名乐队',
+      'artistId': 'ar-4',
+      'coverArt': 'al-6',
+      'songCount': 11,
+      'duration': 2960,
+      'year': 2026,
+      'created': '2025-12-30T23:00:00.000Z',
+    },
   };
 
   static const _titles = {
@@ -250,7 +365,19 @@ class DemoLibraryServer extends http.BaseClient {
     'al-3': ['雾中列车', '第一节车厢', '窗外有雾', '过桥', '终点站', '信号灯', '夜行', '到站'],
     'al-4': ['南方的夏天', '蝉鸣', '冰镇汽水', '午后的雨', '树荫', '晚风', '夜市', '凉茶', '竹席', '蒲扇'],
     'al-5': ['雨停之后', '水洼', '屋檐', '湿漉漉的街', '云缝里', '彩虹之前', '放晴'],
-    'al-6': ['深夜电台', '失眠者', '点歌', '热线', '电波', '午夜新闻', '最后一通电话', '片尾曲', '杂音', '收听', '晚安'],
+    'al-6': [
+      '深夜电台',
+      '失眠者',
+      '点歌',
+      '热线',
+      '电波',
+      '午夜新闻',
+      '最后一通电话',
+      '片尾曲',
+      '杂音',
+      '收听',
+      '晚安',
+    ],
   };
 
   static List<Map<String, Object?>> _songsOf(String albumId) {
@@ -493,10 +620,9 @@ Future<void> runDemoPlan(
     await deps.db.upsertServer(kDemoServer);
     final container = router.routerDelegate.navigatorKey.currentContext;
     if (container != null && container.mounted) {
-      await ProviderScope.containerOf(
-        container,
-        listen: false,
-      ).read(secretStoreProvider).write(ServerConnector.passwordKey(kDemoServer.id), 'demo');
+      await ProviderScope.containerOf(container, listen: false)
+          .read(secretStoreProvider)
+          .write(ServerConnector.passwordKey(kDemoServer.id), 'demo');
     }
     router.push('/server/${kDemoServer.id}');
     await Future<void>.delayed(const Duration(milliseconds: 1200));

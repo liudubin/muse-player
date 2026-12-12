@@ -214,7 +214,11 @@ void main() {
 
   testWidgets('画面 server：服务器首页有最近添加、歌单与艺人，内容是固定的', (tester) async {
     final handle = tester.ensureSemantics();
-    await pumpDemo(tester, 'server', settleFor: const Duration(milliseconds: 3200));
+    await pumpDemo(
+      tester,
+      'server',
+      settleFor: const Duration(milliseconds: 3200),
+    );
 
     expect(find.text('最近添加'), findsOneWidget);
     expect(find.text('夜航'), findsOneWidget);
@@ -231,7 +235,11 @@ void main() {
 
   testWidgets('画面 server-album：专辑页有封面、说明、播放和曲目', (tester) async {
     final handle = tester.ensureSemantics();
-    await pumpDemo(tester, 'server-album', settleFor: const Duration(milliseconds: 3600));
+    await pumpDemo(
+      tester,
+      'server-album',
+      settleFor: const Duration(milliseconds: 3600),
+    );
 
     expect(find.text('夜航'), findsOneWidget);
     expect(find.text('远灯 · 2026'), findsOneWidget);
