@@ -24,8 +24,8 @@ dependencies:
   material_ui: ^1.13.0
   package_info_plus: ^10.2.2
   palette_generator: ^0.3.3+7
-  pointycastle: ^4.0.0
   path_provider: ^2.1.6
+  pointycastle: ^4.0.0
   rxdart: ^0.28.0
 
 dev_dependencies:
