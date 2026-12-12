@@ -45,12 +45,15 @@ void main() {
     expect(find.text('第三句'), findsOneWidget);
     // 94 秒落在第二句（90 秒）上：当前行用主文字色，其余行是次级色。
     final scheme = Theme.of(tester.element(find.text('第二句'))).colorScheme;
+    // 取最近的那一层：歌词行外还可能套着别的默认文字样式。
     Color? colorOf(String text) => tester
         .widget<AnimatedDefaultTextStyle>(
-          find.ancestor(
-            of: find.text(text),
-            matching: find.byType(AnimatedDefaultTextStyle),
-          ),
+          find
+              .ancestor(
+                of: find.text(text),
+                matching: find.byType(AnimatedDefaultTextStyle),
+              )
+              .first,
         )
         .style
         .color;
