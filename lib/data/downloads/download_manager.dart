@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
+
 import 'package:http/http.dart' as http;
 
 import '../../audio/playable_resolver.dart';
@@ -37,11 +39,13 @@ class DownloadManager implements DownloadLookup {
       throw const MusicSourceException('这首曲子不知道属于哪台服务器');
     }
     final existing = await db.downloadedTrack(track.id.key);
+    debugPrint('DL start ${track.id.key} existing=${existing != null}');
     if (existing != null && File(existing.filePath).existsSync()) {
       return File(existing.filePath);
     }
     final source = await sourceFor(serverId);
     final playable = source.resolvePlayable(track);
+    debugPrint('DL resolved ${playable.uri}');
     final uri = playable.uri;
     if (uri == null) {
       throw const MusicSourceException('这首曲子没有可下载的地址');
@@ -57,6 +61,7 @@ class DownloadManager implements DownloadLookup {
     } finally {
       client.close();
     }
+    debugPrint('DL status ${response.statusCode} len=${response.bodyBytes.length}');
     if (response.statusCode != 200) {
       throw MusicSourceException(
         '下载失败：服务器返回了 HTTP ${response.statusCode}',
@@ -66,6 +71,7 @@ class DownloadManager implements DownloadLookup {
     final file = await _fileFor(track);
     await file.parent.create(recursive: true);
     await file.writeAsBytes(response.bodyBytes, flush: true);
+    debugPrint('DL wrote ${file.path}');
     await db.recordDownload(
       trackKey: track.id.key,
       serverId: serverId,
@@ -74,6 +80,7 @@ class DownloadManager implements DownloadLookup {
       sizeBytes: response.bodyBytes.length,
       at: _now(),
     );
+    debugPrint('DL recorded');
     return file;
   }
 

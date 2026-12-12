@@ -176,11 +176,13 @@ void main() {
     await act(tester, () => tester.tap(find.text('夜航')));
 
     await act(tester, () => tester.tap(find.text('下载')));
-    // 写文件是真实 IO，要在真实时间里放它跑完；再推帧让界面跟上。
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 800)),
-    );
-    await settle(tester);
+    // 写文件是真实 IO：交替放真实时间与推帧，让下载跑完、界面跟上。
+    for (var round = 0; round < 6; round++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 500)),
+      );
+      await settle(tester, 2);
+    }
     // 临时诊断。
     final dlScope = ProviderScope.containerOf(
       tester.element(find.text('播放')),
