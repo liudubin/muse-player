@@ -4,9 +4,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../audio/media_session.dart';
 import '../audio/playable_resolver.dart';
+import '../audio/queue_sync.dart';
+import '../data/db/database.dart' show ServerRow;
 import '../data/providers/server_connector.dart';
 import '../data/settings/secret_store.dart';
+import '../domain/music_source.dart';
+import '../domain/server.dart';
 import '../features/radio/radio_providers.dart';
 import '../features/settings/server_providers.dart';
 import 'app_dependencies.dart';
@@ -78,8 +83,10 @@ class _MuseAppState extends State<MuseApp> {
             ),
           ),
       ],
-      // 播放器在状态管理建好之后才会知道该向哪台服务器要播放地址。
+      // 播放器与锁屏在状态管理建好之后才会知道该向哪台服务器要地址；演示模式不做队列同步。
       child: _ResolverInstaller(
+        router: _router,
+        sync: widget.demo == null,
         child: MaterialApp.router(
           title: 'Muse',
           debugShowCheckedModeBanner: false,
@@ -94,27 +101,112 @@ class _MuseAppState extends State<MuseApp> {
 
 /// 不画任何东西：建好之后给播放器装上「会问服务器的」地址解析器。
 class _ResolverInstaller extends ConsumerStatefulWidget {
-  const _ResolverInstaller({required this.child});
+  const _ResolverInstaller({required this.child, required this.router, required this.sync});
 
   final Widget child;
+  final GoRouter router;
+
+  /// 是否启动队列同步（进后台存、回前台问）。演示模式关着。
+  final bool sync;
 
   @override
   ConsumerState<_ResolverInstaller> createState() => _ResolverInstallerState();
 }
 
 class _ResolverInstallerState extends ConsumerState<_ResolverInstaller> {
+  QueueSync? _queueSync;
+  AppLifecycleListener? _lifecycle;
+
+  MusicSource _sourceFor(String sourceId) =>
+      ref.read(serverSourcesProvider.notifier).source(serverId) as MusicSource;
+
   @override
   void initState() {
     super.initState();
-    Future<void>.microtask(() {
-      if (!mounted) {
-        return;
-      }
-      ref.read(depsProvider).player.resolver = SourcePlayableResolver(
-        sourceFor: (sourceId) =>
-            ref.read(serverSourcesProvider.notifier).source(sourceId),
-      );
+    Future<void>.microtask(_wire);
+  }
+
+  /// 状态管理建好之后才做的事：给播放器装上会问服务器的地址解析器，给锁屏装上封面定位，
+  /// 启动队列同步（进后台立刻存，回到前台先问再接着听）。
+  Future<void> _wire() async {
+    if (!mounted) {
+      return;
+    }
+    final deps = ref.read(depsProvider);
+    deps.player.resolver = SourcePlayableResolver(sourceFor: _sourceFor);
+    deps.handler.cover = (track) => remoteCover(ref.read(serverSourcesProvider), track);
+    // 来源加载好之后，把当前这首的封面重新发给系统。
+    ref.listen(serverSourcesProvider, (previous, next) {
+      deps.handler.cover = deps.handler.coverLocator;
     });
+    if (!widget.sync) {
+      return;
+    }
+    final sync = QueueSync(player: deps.player, sourceFor: _sourceFor, ask: _ask);
+    _queueSync = sync..attach();
+    _lifecycle = AppLifecycleListener(
+      onPause: () => unawaited(sync.flush()),
+      onResume: () => unawaited(_restore(sync)),
+    );
+    await _restore(sync);
+  }
+
+  Future<void> _restore(QueueSync sync) async {
+    final List<ServerRow> rows;
+    try {
+      final db = ref.read(depsProvider).db;
+      rows = await db.select(db.servers).get();
+    } on Exception {
+      // 应用正在关闭、数据库已经关了：不问了。
+      return;
+    }
+    if (!mounted) {
+      return;
+    }
+    await sync.restore(rows.map((row) => row.id));
+  }
+
+  /// 问用户要不要接着别的设备听。按钮写动作，不写「是/否」。
+  Future<bool> _ask(QueueOffer offer) async {
+    ServerConfig? server;
+    try {
+      server = await ref.read(serverConfigProvider(offer.serverId).future);
+    } on Exception {
+      server = null;
+    }
+    if (!mounted) {
+      return false;
+    }
+    final context = widget.router.routerDelegate.navigatorKey.currentContext;
+    if (context == null || !context.mounted) {
+      return false;
+    }
+    final who = offer.username == null ? '' : '（${offer.username}）';
+    final answer = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('在其它设备继续？'),
+        content: Text('「${server?.name ?? '服务器'}」上正在播放「${offer.title}」$who。要在这里接着听吗？'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('不了'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('接着听'),
+          ),
+        ],
+      ),
+    );
+    return answer ?? false;
+  }
+
+  @override
+  void dispose() {
+    _lifecycle?.dispose();
+    _queueSync?.detach();
+    super.dispose();
   }
 
   @override
