@@ -31,7 +31,8 @@ class NativeEngineBackend implements AudioBackend {
 
   /// 当前频谱，32 条，每条 0 到 1。
   Stream<List<double>> get spectrum => _spectrum.receiveBroadcastStream().map(
-    (event) => (event as List<Object?>).cast<num>().map((v) => v.toDouble()).toList(),
+    (event) =>
+        (event as List<Object?>).cast<num>().map((v) => v.toDouble()).toList(),
   );
 
   @override
