@@ -17,6 +17,10 @@ void main() {
   late _MemorySecrets secrets;
   late AppDependencies deps;
 
+  setUp(() {
+    secrets = _MemorySecrets();
+  });
+
   Future<T> flush<T>(WidgetTester tester, Future<T> Function() action) async {
     Object? failure;
     var done = false;
