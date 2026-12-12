@@ -18,7 +18,7 @@ class TrackId {
     required this.kind,
     required String sourceId,
     required String remoteId,
-  }) : this(kind: kind, value: '$sourceId/$remoteId');
+  }) : value = '$sourceId/$remoteId';
 
   final SourceKind kind;
   final String value;
