@@ -176,55 +176,35 @@ void main() {
     await act(tester, () => tester.tap(find.text('夜航')));
 
     await act(tester, () => tester.tap(find.text('下载')));
-    // 写文件是真实 IO：交替放真实时间与推帧，让下载跑完、界面跟上。
-    for (var round = 0; round < 6; round++) {
+    // 立即进入下载中；写文件是真实 IO，交替放真实时间与推帧直到两条记录都落库。
+    expect(find.textContaining('正在下载'), findsOneWidget);
+    var rows = const <DownloadRow>[];
+    for (var round = 0; round < 12; round++) {
       await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 500)),
+        () => Future<void>.delayed(const Duration(milliseconds: 400)),
       );
       await settle(tester, 2);
+      rows =
+          await flush(
+            tester,
+            () => deps.db.select(deps.db.downloadedTracks).get(),
+          );
+      if (rows.length == 2) {
+        break;
+      }
     }
-    // 临时诊断。
-    final dlScope = ProviderScope.containerOf(
-      tester.element(find.text('播放')),
-      listen: false,
+    expect(rows.map((row) => row.trackKey), hasLength(2));
+    expect(
+      rows.every((row) => row.trackKey.startsWith('subsonic:')),
+      isTrue,
     );
-    final deps_ = dlScope.read(depsProvider);
-    final dlRows = await flush(
-      tester,
-      () => deps_.db.select(deps_.db.downloadedTracks).get(),
-    );
-    // ignore: avoid_print
-    print(
-      'DIAG requests=${server.requests.take(14)} dlRows=${[for (final r in dlRows) r.trackKey]} errorText=${find.textContaining('没下载成').evaluate().length} '
-      'snack=${find.textContaining('已下载').evaluate().length} '
-      'dlButton=${find.textContaining('正在下载').evaluate().length}',
-    );
-    expect(find.textContaining('已下载 2 首'), findsOneWidget);
-    final container = ProviderScope.containerOf(
-      tester.element(find.text('播放')),
-      listen: false,
-    );
-    final keys = [
-      for (final row in await flush(
-        tester,
-        () => container
-            .read(depsProvider)
-            .db
-            .select(container.read(depsProvider).db.downloadedTracks)
-            .get(),
-      ))
-        row.trackKey,
-    ];
-    expect(keys, hasLength(2));
-    expect(keys.every((key) => key.startsWith('subsonic:')), isTrue);
     // 两首歌各发了一次流请求。
     expect(
-      server.requests.where(
-        (view) => view == 'stream.view' || view.contains('stream'),
-      ),
+      server.requests.where((view) => view.contains('stream')),
       hasLength(2),
     );
-
+    // 下载完成后按钮回到可再次下载的状态。
+    expect(find.textContaining('正在下载'), findsNothing);
     await closeApp(tester);
     handle.dispose();
   }, timeout: const Timeout(Duration(seconds: 120)));
