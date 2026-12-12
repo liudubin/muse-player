@@ -227,7 +227,10 @@ jobs:
           echo "key body length: ${#BODY}"
           printf '%s' "$BODY" | wc -c | sed 's/^/body chars: /'
           printf '%s' "$BODY" | base64 -d 2>/dev/null | wc -c | sed 's/^/decoded bytes: /' || echo "base64 decode failed"
-          head -c 30 "$KEY_PATH" | head -1 | sed 's/^/pem first line: /'
+          head -1 "$KEY_PATH" | sed 's/^/pem line1: /'
+          wc -l < "$KEY_PATH" | sed 's/^/pem lines: /'
+          sed -n '2p' "$KEY_PATH" | awk '{print "pem line2 len:", length($0)}'
+          openssl pkey -in "$KEY_PATH" -noout 2>&1 | head -2 | sed 's/^/openssl: /' || true
           # PEM 需要以换行结尾
           if [ "$(tail -c 1 "$KEY_PATH" | wc -l)" -eq 0 ]; then echo >> "$KEY_PATH"; fi
           chmod 600 "$KEY_PATH"
