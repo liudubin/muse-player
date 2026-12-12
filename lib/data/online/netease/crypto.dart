@@ -49,13 +49,17 @@ class NetEaseCrypto {
   String linuxapi(Object object) => _aesEcbHex(jsonEncode(object), linuxapiKey);
 
   /// RSA 公钥的模与指数，从 DER 里读出来；公钥固定，解析一次就够。
-  static final (BigInt modulus, BigInt exponent) _publicKey = _parsePublicKey();
+  static final (BigInt modulus, BigInt exponent) publicKey = _parsePublicKey();
 
   static (BigInt, BigInt) _parsePublicKey() {
+    // SubjectPublicKeyInfo：外层 SEQUENCE { 算法标识, BIT STRING{ 内层 SEQUENCE{ 模, 指数 } } }。
+    // 要剥两层才到 RSA 的模与指数。
     final parser = ASN1Parser(base64.decode(publicKeyBody));
-    final seq = parser.nextObject() as ASN1Sequence;
-    final modulus = (seq.elements![0] as ASN1Integer).integer!;
-    final exponent = (seq.elements![1] as ASN1Integer).integer!;
+    final outer = parser.nextObject() as ASN1Sequence;
+    final bitString = outer.elements![1] as ASN1BitString;
+    final inner = ASN1Parser(bitString.valueBytes!).nextObject() as ASN1Sequence;
+    final modulus = (inner.elements![0] as ASN1Integer).integer!;
+    final exponent = (inner.elements![1] as ASN1Integer).integer!;
     return (modulus, exponent);
   }
 
@@ -95,7 +99,7 @@ class NetEaseCrypto {
   /// RSA 无填充加密：把明文当大整数做模幂，输出十六进制。
   /// 公钥是 1024 位，明文不够长时前面补零——与服务端一致。
   static String _rsa(String plain) {
-    final (modulus, exponent) = _publicKey;
+    final (modulus, exponent) = publicKey;
     final bytes = utf8.encode(plain);
     // 128 字节的块，明文右对齐（前面补零）。
     final block = Uint8List(128);

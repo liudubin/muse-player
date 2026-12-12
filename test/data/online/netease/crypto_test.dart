@@ -4,7 +4,6 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:muse_player/data/online/netease/crypto.dart';
-import 'package:pointycastle/asn1.dart';
 import 'package:pointycastle/export.dart';
 
 void main() {
@@ -41,9 +40,7 @@ void main() {
     test('encSecKey 落在 RSA 模范围内', () {
       final body = NetEaseCrypto(random: Random(7)).weapi({'x': 1});
       final c = BigInt.parse(body['encSecKey']!, radix: 16);
-      final parser = ASN1Parser(base64.decode(NetEaseCrypto.publicKeyBody));
-      final seq = parser.nextObject() as ASN1Sequence;
-      final n = (seq.elements![0] as ASN1Integer).integer!;
+      final n = NetEaseCrypto.publicKey.$1;
       expect(c, greaterThan(BigInt.zero));
       expect(c, lessThan(n));
     });
