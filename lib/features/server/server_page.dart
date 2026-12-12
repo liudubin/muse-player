@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/providers.dart';
+import '../../app/retry.dart';
 import '../../audio/player_controller.dart';
 import '../../domain/library_models.dart';
 import '../../domain/track.dart';
@@ -382,7 +383,7 @@ class ArtistPage extends ConsumerWidget {
             .watch(serverSourcesProvider.notifier)
             .source(key.$1);
         return source.artistAlbums(key.$2);
-      });
+      }, retry: serverRetry);
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

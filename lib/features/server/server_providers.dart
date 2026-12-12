@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
+import '../../app/retry.dart';
 import '../../data/db/database.dart' show ServerRowMapper;
 import '../../domain/library_models.dart';
 import '../../domain/server.dart';
@@ -40,7 +41,7 @@ final serverHomeProvider = FutureProvider.autoDispose
         playlists: results[1] as List<Playlist>,
         artists: results[2] as List<Artist>,
       );
-    });
+    }, retry: serverRetry);
 
 /// 服务器配置；找不到时说清楚。
 final serverConfigProvider = FutureProvider.autoDispose
@@ -85,7 +86,7 @@ final remoteCollectionProvider = FutureProvider.autoDispose
             tracks: playlist.tracks ?? const [],
           );
       }
-    });
+    }, retry: serverRetry);
 
 enum RemoteCollectionKind { album, playlist }
 
@@ -113,4 +114,4 @@ final serverSearchProvider = FutureProvider.autoDispose
           .watch(serverSourcesProvider.notifier)
           .source(key.$1);
       return source.search(key.$2);
-    });
+    }, retry: serverRetry);

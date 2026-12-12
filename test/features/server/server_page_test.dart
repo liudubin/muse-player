@@ -5,8 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:material_ui/material_ui.dart'
-    show CircularProgressIndicator, Icons, Size, SizedBox, Text;
+import 'package:material_ui/material_ui.dart' show Icons, Size, SizedBox;
 import 'package:muse_player/app/app_dependencies.dart';
 import 'package:muse_player/app/demo.dart';
 import 'package:muse_player/app/muse_app.dart';
@@ -15,7 +14,6 @@ import 'package:muse_player/data/providers/server_connector.dart';
 import 'package:muse_player/data/settings/secret_store.dart';
 import 'package:muse_player/domain/server.dart';
 import 'package:muse_player/domain/track.dart';
-import 'package:muse_player/features/server/server_providers.dart';
 import 'package:muse_player/features/settings/server_providers.dart';
 
 import '../../support/fake_bridge.dart';
@@ -176,31 +174,14 @@ void main() {
     await pumpApp(tester);
     server.down = true;
     await act(tester, () => tester.tap(find.text('楼上的音乐')));
-    // 临时诊断：看页面上到底写了什么。
-    for (final element in find.byType(Text).evaluate()) {
-      // ignore: avoid_print
-      print(
-        'DIAG ${((element.widget as Text).data ?? '').replaceAll('\n', ' ')}',
-      );
-    }
-    // ignore: avoid_print
-    final spinning = find.byType(CircularProgressIndicator).evaluate().length;
-    // ignore: avoid_print
-    print('DIAG spinner=$spinning requests=${server.requests}');
-    final container = ProviderScope.containerOf(
-      tester.element(find.text('楼上的音乐')),
-      listen: false,
-    );
-    final deps_ = container.read(depsProvider);
-    final rows = await flush(
-      tester,
-      () => deps_.db.select(deps_.db.servers).get(),
-    );
-    for (final row in rows) {
-      // ignore: avoid_print
-      print('DIAG home=${container.read(serverHomeProvider(row.id))}');
-    }
+    // 失败后会先自动重试两次（各等 0.4 秒和 0.8 秒），这段时间里是转圈，不是报错。
+    expect(find.textContaining('HTTP 503'), findsNothing);
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump(const Duration(milliseconds: 900));
+    await settle(tester);
     expect(find.textContaining('HTTP 503'), findsOneWidget);
+    // 首轮加两次重试：首页的三个请求各发了三遍。
+    expect(server.requests.where((view) => view == 'getAlbumList2.view'), hasLength(3));
 
     server.down = false;
     await act(tester, () => tester.tap(find.text('重试')));
