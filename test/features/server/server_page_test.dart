@@ -178,10 +178,14 @@ void main() {
     // 临时诊断：看页面上到底写了什么。
     for (final element in find.byType(Text).evaluate()) {
       // ignore: avoid_print
-      print('DIAG ${((element.widget as Text).data ?? '').replaceAll('\n', ' ')}');
+      print(
+        'DIAG ${((element.widget as Text).data ?? '').replaceAll('\n', ' ')}',
+      );
     }
     // ignore: avoid_print
-    print('DIAG spinner=${find.byType(CircularProgressIndicator).evaluate().length} requests=${server.requests}');
+    print(
+      'DIAG spinner=${find.byType(CircularProgressIndicator).evaluate().length} requests=${server.requests}',
+    );
     expect(find.textContaining('HTTP 503'), findsOneWidget);
 
     server.down = false;
