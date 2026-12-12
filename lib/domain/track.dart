@@ -14,8 +14,11 @@ enum PlaylistKind { local, subsonic, jellyfin, online }
 class TrackId {
   const TrackId({required this.kind, required this.value});
 
-  const TrackId.remote({required this.kind, required String sourceId, required String remoteId})
-    : this(kind: kind, value: '$sourceId/$remoteId');
+  const TrackId.remote({
+    required this.kind,
+    required String sourceId,
+    required String remoteId,
+  }) : this(kind: kind, value: '$sourceId/$remoteId');
 
   final SourceKind kind;
   final String value;

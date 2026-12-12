@@ -27,7 +27,10 @@ class LocalPlayableResolver implements PlayableResolver {
 
 /// 按曲目的来源分发：远端曲目交给它所属服务器的来源，其余交给 [fallback]。
 class SourcePlayableResolver implements PlayableResolver {
-  SourcePlayableResolver({required this.sourceFor, this.fallback = const LocalPlayableResolver()});
+  SourcePlayableResolver({
+    required this.sourceFor,
+    this.fallback = const LocalPlayableResolver(),
+  });
 
   /// 按服务器标识取一个可用的来源；取不到时抛出说得清的原因。
   final Future<MusicSource> Function(String sourceId) sourceFor;

@@ -313,7 +313,14 @@ void main() {
       final album = await source.album('al-1');
       expect(album.tracks, hasLength(2));
       final first = album.tracks!.first;
-      expect(first.id, const TrackId.remote(kind: SourceKind.subsonic, sourceId: 'server-1', remoteId: 's-2'));
+      expect(
+        first.id,
+        const TrackId.remote(
+          kind: SourceKind.subsonic,
+          sourceId: 'server-1',
+          remoteId: 's-2',
+        ),
+      );
       expect(first.id.key, 'subsonic:s-2');
       expect(first.title, '末班车站');
       expect(first.artist, '远灯');
@@ -592,7 +599,11 @@ void main() {
 }
 
 Track _track(String id) => Track(
-  id: TrackId.remote(kind: SourceKind.subsonic, sourceId: 'server-1', remoteId: id),
+  id: TrackId.remote(
+    kind: SourceKind.subsonic,
+    sourceId: 'server-1',
+    remoteId: id,
+  ),
   title: '歌 $id',
 );
 

@@ -365,7 +365,9 @@ class SubsonicSource implements MusicSource {
   Future<RemotePlayQueue?> getPlayQueue() async {
     final body = await _call('getPlayQueue.view', const {});
     final raw = _map(body['playQueue']);
-    final entries = [for (final entry in _list(raw['entry'])) ?_track(entry, id)];
+    final entries = [
+      for (final entry in _list(raw['entry'])) ?_track(entry, id),
+    ];
     if (entries.isEmpty) {
       return null;
     }
@@ -423,7 +425,11 @@ Track? _track(Object? value, String sourceId) {
     return null;
   }
   return Track(
-    id: TrackId.remote(kind: SourceKind.subsonic, sourceId: sourceId, remoteId: remoteId),
+    id: TrackId.remote(
+      kind: SourceKind.subsonic,
+      sourceId: sourceId,
+      remoteId: remoteId,
+    ),
     title: _text(raw['title']) ?? '',
     artist: _text(raw['artist']),
     album: _text(raw['album']),

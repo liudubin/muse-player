@@ -653,7 +653,11 @@ Track? _track(Object? value, String sourceId) {
   final userData = _map(raw['UserData']);
   final bitrate = _toInt(media['Bitrate']);
   return Track(
-    id: TrackId.remote(kind: SourceKind.jellyfin, sourceId: sourceId, remoteId: remoteId),
+    id: TrackId.remote(
+      kind: SourceKind.jellyfin,
+      sourceId: sourceId,
+      remoteId: remoteId,
+    ),
     title: _text(raw['Name']) ?? '',
     artist: _names(raw['Artists']) ?? _text(raw['AlbumArtist']),
     albumArtist: _text(raw['AlbumArtist']) ?? _names(raw['AlbumArtists']),

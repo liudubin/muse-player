@@ -84,7 +84,6 @@ class PlayerController {
   /// 播放前把曲目变成可播放的地址。应用可以在状态管理建好之后再换成会问服务器的那个。
   PlayableResolver resolver;
 
-
   PlayQueue _queue = const PlayQueue();
   List<String> _engineOrder = const [];
   bool _playing = false;

@@ -11,7 +11,11 @@ import '../support/tracks.dart';
 
 /// 播放前把曲目变成可播放的地址：本地的用文件，远端的问它所属的服务器。
 void main() {
-  const remote = TrackId.remote(kind: SourceKind.subsonic, sourceId: 'srv-1', remoteId: 's-1');
+  const remote = TrackId.remote(
+    kind: SourceKind.subsonic,
+    sourceId: 'srv-1',
+    remoteId: 's-1',
+  );
   final remoteTrack = Track(
     id: remote,
     title: '夜车窗外',
@@ -26,7 +30,11 @@ void main() {
     expect(remote.remoteId, 's-1');
     expect(remote.key, 'subsonic:srv-1/s-1');
     expect(TrackId.parse(remote.key), remote);
-    const pathLike = TrackId.remote(kind: SourceKind.subsonic, sourceId: 'srv-1', remoteId: 'a/b/c.mp3');
+    const pathLike = TrackId.remote(
+      kind: SourceKind.subsonic,
+      sourceId: 'srv-1',
+      remoteId: 'a/b/c.mp3',
+    );
     expect(pathLike.remoteId, 'a/b/c.mp3');
     expect(orphan.sourceId, isNull);
     expect(orphan.remoteId, 's-9');
@@ -58,7 +66,10 @@ void main() {
     );
     final playable = (await resolver.resolve(remoteTrack))!;
     expect(asked, ['srv-1']);
-    expect(playable.uri.toString(), 'https://music.example.com/rest/stream?id=s-1');
+    expect(
+      playable.uri.toString(),
+      'https://music.example.com/rest/stream?id=s-1',
+    );
     expect(source.resolved.single.id, remote);
 
     final localTrack = local('b.mp3');
@@ -68,15 +79,28 @@ void main() {
 
   test('不知道属于哪台服务器的远端曲目说清楚；服务器取不到时把原因带出来', () async {
     final resolver = SourcePlayableResolver(
-      sourceFor: (sourceId) async => throw const MusicSourceException('这台服务器已经被移除了'),
+      sourceFor: (sourceId) async =>
+          throw const MusicSourceException('这台服务器已经被移除了'),
     );
     await expectLater(
       resolver.resolve(const Track(id: orphan, title: '旧歌')),
-      throwsA(isA<MusicSourceException>().having((error) => error.message, 'message', contains('不知道属于哪台服务器'))),
+      throwsA(
+        isA<MusicSourceException>().having(
+          (error) => error.message,
+          'message',
+          contains('不知道属于哪台服务器'),
+        ),
+      ),
     );
     await expectLater(
       resolver.resolve(remoteTrack),
-      throwsA(isA<MusicSourceException>().having((error) => error.message, 'message', contains('已经被移除'))),
+      throwsA(
+        isA<MusicSourceException>().having(
+          (error) => error.message,
+          'message',
+          contains('已经被移除'),
+        ),
+      ),
     );
   });
 
@@ -84,7 +108,9 @@ void main() {
     final registry = ResolverRegistry();
     expect(await registry.resolve(remoteTrack), isNull);
     registry.install(
-      SourcePlayableResolver(sourceFor: (sourceId) async => _FakeSource(id: sourceId)),
+      SourcePlayableResolver(
+        sourceFor: (sourceId) async => _FakeSource(id: sourceId),
+      ),
     );
     expect(await registry.resolve(remoteTrack), isNotNull);
   });
@@ -114,7 +140,11 @@ void main() {
       final a = local('a.mp3');
       final c = local('c.mp3');
       final gone = Track(
-        id: const TrackId.remote(kind: SourceKind.subsonic, sourceId: 'srv-gone', remoteId: 's-2'),
+        id: const TrackId.remote(
+          kind: SourceKind.subsonic,
+          sourceId: 'srv-gone',
+          remoteId: 's-2',
+        ),
         title: '失联的歌',
       );
 
@@ -151,7 +181,9 @@ class _FakeSource implements MusicSource {
     resolved.add(track);
     return Playable(
       track: track,
-      uri: Uri.parse('https://music.example.com/rest/stream?id=${track.id.remoteId}'),
+      uri: Uri.parse(
+        'https://music.example.com/rest/stream?id=${track.id.remoteId}',
+      ),
     );
   }
 
