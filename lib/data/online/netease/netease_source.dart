@@ -38,6 +38,7 @@ class NetEaseSource implements MusicSource, OnlinePlayable {
       TrackId(kind: SourceKind.online, value: 'netease:$songId');
 
   /// 播放前解析地址；在线平台走这条异步路径。
+  @override
   Future<Playable?> playUrl(Track track) async {
     final id = songIdOf(track);
     if (id == null) return null;
