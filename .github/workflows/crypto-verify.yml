@@ -24,7 +24,8 @@ jobs:
           key = bytes(range(1, 33))      # XSalsa20 钥匙（beforenm 之后的 subkey）
           nonce = bytes(range(33, 57))   # 24 字节 nonce
           msg = b"hello muse"
-          ref_box = bytes(nacl.secret.SecretBox(key).encrypt(msg, nonce))
+          # nacl 的 encrypt 返回 nonce(24) + mac(16) + cipher，比对我的 mac+cipher 要去掉前 24 字节
+          ref_box = bytes(nacl.secret.SecretBox(key).encrypt(msg, nonce))[24:]
           mine_box = sb.secretbox(msg, nonce, key)
           print("box match:", mine_box == ref_box)
           if mine_box != ref_box:
