@@ -183,25 +183,19 @@ void main() {
       );
     }
     // ignore: avoid_print
-<<<<<<< HEAD
-    print('DIAG spinner=${find.byType(CircularProgressIndicator).evaluate().length} requests=${server.requests}');
+    final spinning = find.byType(CircularProgressIndicator).evaluate().length;
+    // ignore: avoid_print
+    print('DIAG spinner=$spinning requests=${server.requests}');
     final container = ProviderScope.containerOf(
       tester.element(find.text('楼上的音乐')),
       listen: false,
     );
-    for (final server_
-        in await flush(
-          tester,
-          () => container.read(depsProvider).db.select(container.read(depsProvider).db.servers).get(),
-        )) {
+    final deps_ = container.read(depsProvider);
+    final rows = await flush(tester, () => deps_.db.select(deps_.db.servers).get());
+    for (final row in rows) {
       // ignore: avoid_print
-      print('DIAG home=${container.read(serverHomeProvider(server_.id))}');
+      print('DIAG home=${container.read(serverHomeProvider(row.id))}');
     }
-=======
-    print(
-      'DIAG spinner=${find.byType(CircularProgressIndicator).evaluate().length} requests=${server.requests}',
-    );
->>>>>>> main
     expect(find.textContaining('HTTP 503'), findsOneWidget);
 
     server.down = false;
