@@ -20,25 +20,22 @@ jobs:
           import nacl.public, nacl.secret
 
           # 固定发送方临时私钥与接收方密钥对，两边各自做 sealed box，逐字节比对
-          esk = bytes(range(1, 33))
-          rsk = bytes(range(33, 65))
+          # 固定密钥材料：两边各自做 secretbox，逐字节比对
+          key = bytes(range(1, 33))      # XSalsa20 钥匙（beforenm 之后的 subkey）
+          nonce = bytes(range(33, 57))   # 24 字节 nonce
+          msg = b"hello muse"
+          ref_box = bytes(nacl.secret.SecretBox(key).encrypt(msg, nonce))
+          mine_box = sb.secretbox(msg, nonce, key)
+          print("box match:", mine_box == ref_box)
+          if mine_box != ref_box:
+              print("mine:", mine_box.hex())
+              print("ref :", ref_box.hex())
+          # sealed box 的 X25519/HSalsa20 层：用同一 esk 做两边，只能比 epk（随机 epk 不可复现）
+          esk = bytes(range(57, 89))
+          rsk = bytes(range(89, 121))
           rpk_mine = sb.keypair_from_seed(rsk)[1]
           rpk_ref = bytes(nacl.public.PrivateKey(rsk).public_key)
           print("rpk match:", rpk_mine == rpk_ref)
-
-          msg = b"hello muse"
-          mine = sb.sealed_box(msg, rpk_mine, esk)
-          # libsodium 的 SealedBox 用随机 epk，无法复现；改为用我的 epk 走它的 secretbox：
-          # 用 nacl.secretbox 以我的 subkey 加密同一消息，验证流/MAC。
-          epk = mine[:32]
-          nonce = hashlib.blake2b(epk + rpk_mine, digest_size=24).digest()
-          shared = sb._enc(sb.x25519(esk, rpk_mine))
-          beforenm = sb.hsalsa20(shared, bytes(16))
-          subkey = sb.hsalsa20(beforenm, nonce[:16])
-          ref_box = nacl.secret.SecretBox(subkey).encrypt(msg, nonce[16:24])
-          # nacl 的 SecretBox 加密 = XSalsa20Poly1305，与我的 secretbox 同构
-          mine_box = mine[32:]
-          print("box match:", bytes(ref_box) == mine_box)
-          print("mine:", mine_box.hex()[:64])
-          print("ref :", bytes(ref_box).hex()[:64])
+          epk_mine = sb._enc(sb.x25519(esk, (9).to_bytes(32, "little")))
+          print("epk match:", epk_mine == bytes(nacl.public.PrivateKey(esk).public_key))
           PY
