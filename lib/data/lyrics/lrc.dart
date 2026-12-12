@@ -121,7 +121,9 @@ Lyrics parseLrc(String source) {
     }
 
     // 增强格式的单词时间标签剥掉。
-    final text = rest.replaceAll(RegExp(r'<\d{1,3}:\d{1,2}(?:[.:]\d{1,3})?>'), '').trim();
+    final text = rest
+        .replaceAll(RegExp(r'<\d{1,3}:\d{1,2}(?:[.:]\d{1,3})?>'), '')
+        .trim();
 
     if (times.isEmpty) {
       // 没有时间标签的行：只在整首都没出现过时间标签时才算「有歌词但没时间」。
@@ -130,13 +132,21 @@ Lyrics parseLrc(String source) {
     }
     sawTimestamp = true;
     for (final time in times) {
-      lines.add(LyricLine(at: time - Duration(milliseconds: offsetMs), text: text));
+      lines.add(
+        LyricLine(
+          at: time - Duration(milliseconds: offsetMs),
+          text: text,
+        ),
+      );
     }
   }
 
   if (!sawTimestamp) {
     // 一行时间标签都没有：看文件头是不是声明了纯音乐。
-    if (RegExp(r'\[(?:纯音乐|instrumental)\]', caseSensitive: false).hasMatch(source)) {
+    if (RegExp(
+      r'\[(?:纯音乐|instrumental)\]',
+      caseSensitive: false,
+    ).hasMatch(source)) {
       return const Lyrics.instrumental();
     }
     return const Lyrics.none();
@@ -148,7 +158,9 @@ Lyrics parseLrc(String source) {
 
 Duration? _parseTimestamp(String tag) {
   // mm:ss、mm:ss.xx、mm:ss.xxx、mm:ss:xx
-  final match = RegExp(r'^(\d{1,3}):(\d{1,2})(?:[.:](\d{1,3}))?$').firstMatch(tag);
+  final match = RegExp(
+    r'^(\d{1,3}):(\d{1,2})(?:[.:](\d{1,3}))?$',
+  ).firstMatch(tag);
   if (match == null) return null;
   final minutes = int.parse(match.group(1)!);
   final seconds = int.parse(match.group(2)!);
