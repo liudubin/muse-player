@@ -319,7 +319,7 @@ class JellyfinSource implements MusicSource {
       'sortBy': 'ParentIndexNumber,IndexNumber',
       'includeItemTypes': 'Audio',
     }, inMusicLibrary: false);
-    return album.withTracks([for (final song in songs) ?_track(song)]);
+    return album.withTracks([for (final song in songs) ?_track(song, id)]);
   }
 
   @override
@@ -345,7 +345,7 @@ class JellyfinSource implements MusicSource {
       ],
       tracks: [
         for (final item in items)
-          if (item['Type'] == 'Audio') ?_track(item),
+          if (item['Type'] == 'Audio') ?_track(item, id),
       ],
     );
   }
@@ -372,7 +372,7 @@ class JellyfinSource implements MusicSource {
       await _get('/Playlists/$playlistId/Items', {'userId': session.userId}),
     );
     final tracks = [
-      for (final entry in _list(entries['Items'])) ?_track(_map(entry)),
+      for (final entry in _list(entries['Items'])) ?_track(_map(entry), id),
     ];
     return playlist.withTracks(tracks);
   }
@@ -382,7 +382,7 @@ class JellyfinSource implements MusicSource {
     // 没有曲目就不带 ids 这个参数。
     final ids = items.isEmpty
         ? null
-        : [for (final track in items) track.id.value].join(',');
+        : [for (final track in items) track.id.remoteId].join(',');
     final body = _map(
       await _json('/Playlists', 'POST', {
         'userId': session.userId,
@@ -404,7 +404,7 @@ class JellyfinSource implements MusicSource {
     }
     await _send('POST', '/Playlists/$playlistId/Items', {
       'userId': session.userId,
-      'ids': [for (final track in items) track.id.value].join(','),
+      'ids': [for (final track in items) track.id.remoteId].join(','),
     });
   }
 
@@ -445,7 +445,7 @@ class JellyfinSource implements MusicSource {
     return Playable(
       track: track,
       // 原文件直出，不转码；令牌放在请求头里，不进地址。
-      uri: _uri('/Videos/${track.id.value}/stream', {
+      uri: _uri('/Videos/${track.id.remoteId}/stream', {
         'static': 'true',
         'userId': session.userId,
         'deviceId': credentials.deviceId,
@@ -479,7 +479,7 @@ class JellyfinSource implements MusicSource {
     final track = queue[current.clamp(0, queue.length - 1)];
     await _send(
       'POST',
-      '/UserItems/${track.id.value}/UserData',
+      '/UserItems/${track.id.remoteId}/UserData',
       {'userId': session.userId},
       body: {
         'PlaybackPositionTicks': position.inMicroseconds * ticksPerMicrosecond,
@@ -500,7 +500,7 @@ class JellyfinSource implements MusicSource {
     for (final raw in sessions) {
       final sessionJson = _map(raw);
       final nowPlaying = _map(sessionJson['NowPlayingItem']);
-      final track = _track(nowPlaying);
+      final track = _track(nowPlaying, id);
       if (track == null) {
         continue;
       }
@@ -509,7 +509,7 @@ class JellyfinSource implements MusicSource {
       );
       return RemotePlayQueue(
         entries: [track],
-        current: track.id.value,
+        current: track.id.remoteId,
         position: Duration(
           microseconds: (positionTicks ?? 0) ~/ ticksPerMicrosecond,
         ),
@@ -643,17 +643,17 @@ String? _names(Object? value) {
   return names.isEmpty ? null : names.join('、');
 }
 
-Track? _track(Object? value) {
+Track? _track(Object? value, String sourceId) {
   final raw = _map(value);
-  final id = _text(raw['Id']);
-  if (id == null) {
+  final remoteId = _text(raw['Id']);
+  if (remoteId == null) {
     return null;
   }
   final media = _map(_list(raw['MediaSources']).firstOrNull);
   final userData = _map(raw['UserData']);
   final bitrate = _toInt(media['Bitrate']);
   return Track(
-    id: TrackId(kind: SourceKind.jellyfin, value: id),
+    id: TrackId.remote(kind: SourceKind.jellyfin, sourceId: sourceId, remoteId: remoteId),
     title: _text(raw['Name']) ?? '',
     artist: _names(raw['Artists']) ?? _text(raw['AlbumArtist']),
     albumArtist: _text(raw['AlbumArtist']) ?? _names(raw['AlbumArtists']),
@@ -667,7 +667,7 @@ Track? _track(Object? value) {
     bitrate: bitrate == null ? null : bitrate ~/ 1000,
     sizeBytes: _toInt(media['Size']),
     // 歌曲自己的封面引用指向它的专辑。
-    coverPath: _text(raw['AlbumId']) ?? id,
+    coverPath: _text(raw['AlbumId']) ?? remoteId,
     addedAt: _toDate(raw['DateCreated']),
     lastPlayedAt: _toDate(userData['LastPlayedDate']),
     playCount: _toInt(userData['PlayCount']) ?? 0,

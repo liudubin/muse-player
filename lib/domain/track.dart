@@ -8,12 +8,37 @@ enum PlaylistKind { local, subsonic, jellyfin, online }
 
 /// 曲目的稳定标识：来源类型加该来源内的唯一值。
 ///
-/// 本地曲目的值是相对所属文件夹的路径，远端曲目是服务器上的 id，在线平台是「平台:歌曲 id」。
+/// 本地曲目的值是相对所属文件夹的路径；远端曲目是「服务器标识/服务器上的 id」，这样同一首
+/// 歌换一台同类服务器也不会认错，写进队列快照后重启还能找回该问谁要播放地址；在线平台是
+/// 「平台:歌曲 id」；电台是目录里的 uuid。
 class TrackId {
   const TrackId({required this.kind, required this.value});
 
+  const TrackId.remote({required this.kind, required String sourceId, required String remoteId})
+    : this(kind: kind, value: '$sourceId/$remoteId');
+
   final SourceKind kind;
   final String value;
+
+  /// 远端曲目所属的服务器标识；本地曲目或标识里没有斜杠时为空。
+  String? get sourceId {
+    if (!(kind == SourceKind.subsonic || kind == SourceKind.jellyfin)) {
+      return null;
+    }
+    final slash = value.indexOf('/');
+    return slash > 0 ? value.substring(0, slash) : null;
+  }
+
+  /// 远端曲目标识去掉服务器前缀之后的部分；没有前缀时就是整个值。
+  ///
+  /// 服务器标识本身不含斜杠，所以只按第一个斜杠切：服务器上的 id 可能是文件路径。
+  String get remoteId {
+    final sourceId = this.sourceId;
+    if (sourceId == null) {
+      return value;
+    }
+    return value.substring(sourceId.length + 1);
+  }
 
   /// 写进数据库与播放队列的字符串形式。
   String get key => '${kind.name}:$value';

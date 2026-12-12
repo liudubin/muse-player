@@ -313,7 +313,7 @@ void main() {
       final album = await source.album('al-1');
       expect(album.tracks, hasLength(2));
       final first = album.tracks!.first;
-      expect(first.id, const TrackId(kind: SourceKind.subsonic, value: 's-2'));
+      expect(first.id, const TrackId.remote(kind: SourceKind.subsonic, sourceId: 'server-1', remoteId: 's-2'));
       expect(first.id.key, 'subsonic:s-2');
       expect(first.title, '末班车站');
       expect(first.artist, '远灯');
@@ -453,7 +453,7 @@ void main() {
         ),
       );
       final playlist = await source.playlist('pl-1');
-      expect(playlist.tracks!.single.id.value, 's-1');
+      expect(playlist.tracks!.single.id.remoteId, 's-1');
       source.close();
     });
 
@@ -522,7 +522,7 @@ void main() {
     test('播放地址与封面地址带认证，不带密码', () {
       source = make((request) async => ok(envelope(const {})));
       final playable = source.resolvePlayable(_track('s-42'));
-      expect(playable.track.id.value, 's-42');
+      expect(playable.track.id.remoteId, 's-42');
       final stream = playable.uri!;
       expect(stream.path, endsWith('/rest/stream.view'));
       expect(stream.queryParameters['id'], 's-42');
@@ -592,7 +592,7 @@ void main() {
 }
 
 Track _track(String id) => Track(
-  id: TrackId(kind: SourceKind.subsonic, value: id),
+  id: TrackId.remote(kind: SourceKind.subsonic, sourceId: 'server-1', remoteId: id),
   title: '歌 $id',
 );
 

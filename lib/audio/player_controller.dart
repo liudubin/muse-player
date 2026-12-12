@@ -5,6 +5,7 @@ import 'dart:math';
 import 'package:collection/collection.dart';
 import 'package:rxdart/rxdart.dart';
 
+import '../domain/library_models.dart';
 import '../domain/track.dart';
 import 'audio_backend.dart';
 import 'play_queue.dart';
@@ -50,9 +51,11 @@ class PlayerSnapshot {
 class PlayerController {
   PlayerController({
     required AudioBackend backend,
+    PlayableResolver? resolver,
     Random? random,
     void Function(PlayQueue queue, Duration position, bool playing)? onSnapshot,
   }) : _backend = backend,
+       resolver = resolver ?? const LocalPlayableResolver(),
        _random = random ?? Random(),
        _onSnapshot = onSnapshot {
     _subscriptions.addAll([
@@ -77,6 +80,10 @@ class PlayerController {
   late final BehaviorSubject<PlayerSnapshot> _snapshots =
       BehaviorSubject<PlayerSnapshot>.seeded(snapshot);
   final StreamController<Object> _errors = StreamController<Object>.broadcast();
+
+  /// 播放前把曲目变成可播放的地址。应用可以在状态管理建好之后再换成会问服务器的那个。
+  PlayableResolver resolver;
+
 
   PlayQueue _queue = const PlayQueue();
   List<String> _engineOrder = const [];
@@ -286,10 +293,21 @@ class PlayerController {
       final order = <String>[];
       for (final key in ordered) {
         final track = _tracks[key];
-        if (track == null || track.location == null) {
+        if (track == null) {
           continue;
         }
-        playable.add(Playable(track: track, uri: track.location));
+        // 远端曲目在这里才换到带凭据的地址；换不到就跳过，并把原因告诉用户。
+        final Playable? item;
+        try {
+          item = await resolver.resolve(track);
+        } on MusicSourceException catch (error) {
+          _errors.add('「${track.displayTitle}」没法播放：${error.message}');
+          continue;
+        }
+        if (item == null) {
+          continue;
+        }
+        playable.add(item);
         order.add(key);
       }
       _engineOrder = order;

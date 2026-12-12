@@ -375,7 +375,10 @@ void main() {
       expect(album.coverId, 'al-1');
       expect(album.tracks, hasLength(2));
       final first = album.tracks!.first;
-      expect(first.id, const TrackId(kind: SourceKind.jellyfin, value: 's-1'));
+      expect(first.id, const TrackId.remote(kind: SourceKind.jellyfin, sourceId: 'server-j', remoteId: 's-1'));
+      expect(first.id.key, 'jellyfin:server-j/s-1');
+      expect(first.id.sourceId, 'server-j');
+      expect(first.id.remoteId, 's-1');
       expect(first.title, '夜车窗外');
       expect(first.artist, '远灯');
       expect(first.albumArtist, '远灯');
@@ -574,6 +577,6 @@ void main() {
 }
 
 Track _track(String id) => Track(
-  id: TrackId(kind: SourceKind.jellyfin, value: id),
+  id: TrackId.remote(kind: SourceKind.jellyfin, sourceId: 'server-j', remoteId: id),
   title: '歌 $id',
 );

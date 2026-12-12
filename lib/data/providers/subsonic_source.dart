@@ -232,7 +232,7 @@ class SubsonicSource implements MusicSource {
       throw const MusicSourceException('服务器上找不到这张专辑');
     }
     return album.withTracks([
-      for (final song in _list(raw['song'])) ?_track(song),
+      for (final song in _list(raw['song'])) ?_track(song, id),
     ]);
   }
 
@@ -252,7 +252,7 @@ class SubsonicSource implements MusicSource {
     return SearchResults(
       albums: [for (final raw in _list(result['album'])) ?_album(raw)],
       artists: [for (final raw in _list(result['artist'])) ?_artist(raw)],
-      tracks: [for (final raw in _list(result['song'])) ?_track(raw)],
+      tracks: [for (final raw in _list(result['song'])) ?_track(raw, id)],
     );
   }
 
@@ -276,7 +276,7 @@ class SubsonicSource implements MusicSource {
       throw const MusicSourceException('服务器上找不到这份歌单');
     }
     return playlist.withTracks([
-      for (final entry in _list(raw['entry'])) ?_track(entry),
+      for (final entry in _list(raw['entry'])) ?_track(entry, id),
     ]);
   }
 
@@ -286,7 +286,7 @@ class SubsonicSource implements MusicSource {
     final before = (await playlists()).map((playlist) => playlist.id).toSet();
     await _call('createPlaylist.view', {
       'name': [name],
-      'songId': [for (final track in items) track.id.value],
+      'songId': [for (final track in items) track.id.remoteId],
     });
     final created = (await playlists()).where(
       (playlist) => !before.contains(playlist.id) && playlist.name == name,
@@ -304,7 +304,7 @@ class SubsonicSource implements MusicSource {
     }
     await _call('updatePlaylist.view', {
       'playlistId': [playlistId],
-      'songIdToAdd': [for (final track in items) track.id.value],
+      'songIdToAdd': [for (final track in items) track.id.remoteId],
     });
   }
 
@@ -327,7 +327,7 @@ class SubsonicSource implements MusicSource {
     return Playable(
       track: track,
       uri: _uri('stream.view', {
-        'id': [track.id.value],
+        'id': [track.id.remoteId],
       }),
     );
   }
@@ -355,8 +355,8 @@ class SubsonicSource implements MusicSource {
     }
     final index = current.clamp(0, queue.length - 1);
     await _call('savePlayQueue.view', {
-      'id': [for (final track in queue) track.id.value],
-      'current': [queue[index].id.value],
+      'id': [for (final track in queue) track.id.remoteId],
+      'current': [queue[index].id.remoteId],
       'positionMs': ['${position.inMilliseconds}'],
     });
   }
@@ -365,7 +365,7 @@ class SubsonicSource implements MusicSource {
   Future<RemotePlayQueue?> getPlayQueue() async {
     final body = await _call('getPlayQueue.view', const {});
     final raw = _map(body['playQueue']);
-    final entries = [for (final entry in _list(raw['entry'])) ?_track(entry)];
+    final entries = [for (final entry in _list(raw['entry'])) ?_track(entry, id)];
     if (entries.isEmpty) {
       return null;
     }
@@ -416,14 +416,14 @@ Duration? _seconds(Object? value) {
   return seconds == null ? null : Duration(seconds: seconds);
 }
 
-Track? _track(Object? value) {
+Track? _track(Object? value, String sourceId) {
   final raw = _map(value);
-  final id = _text(raw['id']);
-  if (id == null) {
+  final remoteId = _text(raw['id']);
+  if (remoteId == null) {
     return null;
   }
   return Track(
-    id: TrackId(kind: SourceKind.subsonic, value: id),
+    id: TrackId.remote(kind: SourceKind.subsonic, sourceId: sourceId, remoteId: remoteId),
     title: _text(raw['title']) ?? '',
     artist: _text(raw['artist']),
     album: _text(raw['album']),
