@@ -36,10 +36,8 @@ void main() {
     test('只有纯歌词时全部放在零秒', () async {
       final api = LrcLibApi(
         client: MockClient(
-          (_) async => http.Response(
-            jsonEncode({'plainLyrics': '第一句\n\n第二句\n'}),
-            200,
-          ),
+          (_) async =>
+              http.Response(jsonEncode({'plainLyrics': '第一句\n\n第二句\n'}), 200),
         ),
       );
       final lyrics = await api.find(artist: 'a', title: 'b');
@@ -60,10 +58,7 @@ void main() {
           (_) async => http.Response(jsonEncode({'instrumental': true}), 200),
         ),
       );
-      expect(
-        (await api.find(artist: 'a', title: 'b')).isInstrumental,
-        isTrue,
-      );
+      expect((await api.find(artist: 'a', title: 'b')).isInstrumental, isTrue);
     });
 
     test('网络错误当没有歌词', () async {
