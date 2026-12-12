@@ -4,7 +4,8 @@
 /// 瞬时的抖动两次重试足够救回来，救不回来就该让用户看到原因并自己决定要不要重试。
 ///
 /// 返回值是「等多久再试」，返回空表示不再重试。
-const Duration? Function(int retryCount, Object error) serverRetry = _serverRetry;
+const Duration? Function(int retryCount, Object error) serverRetry =
+    _serverRetry;
 
 Duration? _serverRetry(int retryCount, Object error) {
   if (retryCount >= 2) {
