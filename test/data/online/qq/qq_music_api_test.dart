@@ -92,7 +92,7 @@ void main() {
       final uri = await api().songUrl('003rJSwm3TechU');
       expect(
         uri.toString(),
-        'https://ws.stream.qq.comC400003rJSwm3TechU.m4a?x=1',
+        'https://ws.stream.qq.com/C400003rJSwm3TechU.m4a?x=1',
       );
     });
 
