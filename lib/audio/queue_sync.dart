@@ -146,27 +146,16 @@ class QueueSync {
         continue;
       }
       final index = entries.indexWhere(
-<<<<<<< HEAD
         (track) => track.id.remoteId == current,
-=======
-        (track) => track.id.remoteId == remote.current,
->>>>>>> main
       );
       if (index < 0) {
         continue;
       }
       // 和这里正在听的同一首就不必问。
-<<<<<<< HEAD
       final local = _planFor(player.snapshot);
       if (local != null &&
           local.serverId == serverId &&
           local.tracks[local.index].id.remoteId == current) {
-=======
-      final local = planFor(player.snapshot);
-      if (local != null &&
-          local.serverId == serverId &&
-          local.tracks[local.index].id.remoteId == remote.current) {
->>>>>>> main
         continue;
       }
       final accepted = await ask(
