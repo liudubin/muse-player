@@ -9,6 +9,7 @@ import '../../data/providers/server_connector.dart';
 import '../../domain/library_models.dart';
 import '../../domain/server.dart';
 import '../../domain/track.dart';
+import '../../widgets/glass.dart';
 import 'server_providers.dart';
 
 /// 添加或编辑一台自托管服务器。新建时 [serverId] 为空。
@@ -205,8 +206,15 @@ class _ServerFormPageState extends ConsumerState<ServerFormPage> {
     final scheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     return Scaffold(
-      appBar: AppBar(title: Text(_isNew ? '添加服务器' : '编辑服务器')),
-      body: FutureBuilder(
+      extendBodyBehindAppBar: true,
+      appBar: MuseGlassAppBar(
+        title: Text(_isNew ? '添加服务器' : '编辑服务器'),
+      ),
+      body: Padding(
+        padding: EdgeInsets.only(
+          top: MediaQuery.paddingOf(context).top + kToolbarHeight,
+        ),
+        child: FutureBuilder(
         // 已有的服务器先读出来填进表单。
         future: _loading,
         builder: (context, snapshot) {
@@ -219,7 +227,7 @@ class _ServerFormPageState extends ConsumerState<ServerFormPage> {
           return Form(
             key: _formKey,
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+              padding: const EdgeInsets.fromLTRB(16, 8, 16,  150),
               children: [
                 if (_isNew) ...[
                   Text('服务器类型', style: textTheme.titleSmall),
@@ -356,6 +364,7 @@ class _ServerFormPageState extends ConsumerState<ServerFormPage> {
           );
         },
       ),
+        )
     );
   }
 
