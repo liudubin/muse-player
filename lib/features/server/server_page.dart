@@ -407,8 +407,7 @@ class _RemoteCollectionPageState extends ConsumerState<RemoteCollectionPage> {
                       onPressed:
                           tracks.isEmpty ||
                               _downloading ||
-                              _type == RemoteCollectionKind.playlist &&
-                                  collection.tracks!.isEmpty
+                              _type == RemoteCollectionKind.playlist && collection.tracks.isEmpty
                           ? null
                           : () => _downloadAll(tracks),
                       icon: const Icon(Icons.download_outlined),
@@ -472,7 +471,7 @@ class ArtistPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final albums = ref.watch(ArtistPage.albums((widget.serverId, artistId)));
+    final albums = ref.watch(ArtistPage.albums((serverId, artistId)));
     return Scaffold(
       appBar: AppBar(title: Text(name)),
       body: albums.when(
@@ -482,7 +481,7 @@ class ArtistPage extends ConsumerWidget {
               ? error.message
               : '读取失败：$error',
           onRetry: () =>
-              ref.invalidate(ArtistPage.albums((widget.serverId, artistId))),
+              ref.invalidate(ArtistPage.albums((serverId, artistId))),
         ),
         data: (albums) {
           if (albums.isEmpty) {
@@ -495,7 +494,7 @@ class ArtistPage extends ConsumerWidget {
                 Padding(
                   padding: const EdgeInsets.only(bottom: 12),
                   child: _AlbumTile(
-                    serverId: widget.serverId,
+                    serverId: serverId,
                     album: album,
                     wide: true,
                   ),
@@ -526,7 +525,7 @@ class _AlbumTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final cover = _CollectionCover(
-      serverId: widget.serverId,
+      serverId: serverId,
       coverId: album.coverId,
       size: wide ? 72 : 132,
     );
