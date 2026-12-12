@@ -91,6 +91,7 @@ class NowPlayingHost extends ConsumerWidget {
     );
   }
 }
+
 /// 根导航的钥匙：全屏页和「添加服务器」要盖在页签外壳上面。
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
 

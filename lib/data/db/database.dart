@@ -159,8 +159,8 @@ class MuseDatabase extends _$MuseDatabase {
 
   /// 全部歌单，按名字排。
   Future<List<PlaylistRow>> allPlaylists() {
-    final query =
-        select(playlists)..orderBy([(row) => OrderingTerm.asc(row.name)]);
+    final query = select(playlists)
+      ..orderBy([(row) => OrderingTerm.asc(row.name)]);
     return query.get();
   }
 
