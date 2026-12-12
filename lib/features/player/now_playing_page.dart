@@ -6,9 +6,11 @@ import 'package:palette_generator/palette_generator.dart';
 import '../../app/theme.dart';
 import '../../audio/play_queue.dart';
 import '../../audio/player_controller.dart';
+import '../../data/lyrics/lrc.dart';
 import '../../domain/track.dart';
 import '../../widgets/cover_art.dart';
 import '../../widgets/tap_icon.dart';
+import 'lyrics_view.dart';
 import 'queue_page.dart';
 
 String coverHeroTag(Track track) => 'cover:${track.id.key}';
@@ -31,10 +33,23 @@ class NowPlayingPage extends StatefulWidget {
 class _NowPlayingPageState extends State<NowPlayingPage> {
   Color? _ambient;
   Track? _ambientFor;
+  bool _showLyrics = false;
+  Lyrics? _lyrics;
+  Track? _lyricsFor;
+
+  /// 换歌时收起歌词面；歌词本身先留空，等来源接上再填。
+  void _ensureLyrics() {
+    final track = widget.snapshot.current;
+    if (identical(track, _lyricsFor)) return;
+    _lyricsFor = track;
+    _lyrics = null;
+    _showLyrics = false;
+  }
 
   @override
   void didUpdateWidget(NowPlayingPage oldWidget) {
     super.didUpdateWidget(oldWidget);
+    _ensureLyrics();
     _updateAmbient();
   }
 
@@ -122,7 +137,14 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
                     ),
                   ),
                   Expanded(
-                    child: SingleChildScrollView(
+                    child: _showLyrics && track != null
+                        ? LyricsView(
+                            controller: widget.controller,
+                            snapshot: snapshot,
+                            lyrics: _lyrics ?? const Lyrics.none(),
+                            onBack: () => setState(() => _showLyrics = false),
+                          )
+                        : SingleChildScrollView(
                       padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
                       child: Center(
                         child: SizedBox(
@@ -134,12 +156,21 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
                               Center(
                                 child: track == null
                                     ? const SizedBox.shrink()
-                                    : CoverArt(
-                                        track: track,
-                                        size: coverSize,
-                                        borderRadius: 12,
-                                        elevation: 6,
-                                        heroTag: coverHeroTag(track),
+                                    : GestureDetector(
+                                        onTap: () => setState(
+                                          () => _showLyrics = true,
+                                        ),
+                                        child: Semantics(
+                                          button: true,
+                                          label: '查看歌词',
+                                          child: CoverArt(
+                                            track: track,
+                                            size: coverSize,
+                                            borderRadius: 12,
+                                            elevation: 6,
+                                            heroTag: coverHeroTag(track),
+                                          ),
+                                        ),
                                       ),
                               ),
                               const SizedBox(height: 32),
