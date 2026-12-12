@@ -11,7 +11,7 @@
 | M2 | 电台与直播流 | 代码与 CI 已完成，待真机验证 | 0.2.0 | HLS 与 Icecast 可播可切 | 电台页截图已进证据库（等看图）；真机上 HLS 与 Icecast 的表现未验证 |
 | M3 | Subsonic + Jellyfin | 代码与 CI 已完成；UI 转向液态玻璃结构层（外壳与四个页签已实现） | 0.3.0 | 两类服务器浏览、流播放、歌单与队列同步 | 待真机验证与看图评审；专辑页截图已含下载按钮 |
 | M4 | 歌词 + 网易云 + QQ | 代码与 CI 已完成，待真机验证 | 0.4.0 | 搜索、播放、扫码登录、LRC/QRC/YRC | 网易云扫码、QQ 填 cookie 都已做；真机上未验证 |
-| M5 | 引擎 B（EQ / 频谱 / 响度） | 未开始 | 0.5.0 | XCTest 校准通过；真机 EQ 可听出差异 | |
+| M5 | 引擎 B（EQ / 频谱 / 响度） | 进行中：参数模型完成 | 0.5.0 | XCTest 校准通过；真机 EQ 可听出差异 | 原生引擎未开始 |
 | M6 | Last.fm + 元数据编辑 + 睡眠定时 | 未开始 | 0.6.0 | 写回后重扫一致 | |
 | M7 | 酷狗 + 咪咕 + 酷我 | 未开始 | 0.7.0 | 与 M4 同标准 | 酷我先调研 |
 | M8 | 打磨与上架材料 | 未开始 | 1.0.0 | 完成标准全满足 | |
@@ -21,7 +21,7 @@
 M0 的构建链路已打通（2026-12-11）：
 
 - [x] Bootstrap：`flutter create` 生成的 iOS 工程已入库（AppDelegate 是隐式引擎模式并带 SceneDelegate；RunnerTests 用 Swift Testing）。
-- [x] Checks：drift 代码生成与自动格式化（回推 main）、`flutter analyze --fatal-infos`、`flutter test`（5 分钟硬超时，用例打印 ▶/✓ 进度）、覆盖率门槛 80%（排除生成代码）。当前 286 个测试全过（含十八个跑完整界面的用例、演示模式的九个画面、四条无障碍验收，以及两类适配器、服务器配置、浏览播放、队列同步、歌单页签与下载的五六十个用例），手写代码覆盖率 86.6%。
+- [x] Checks：drift 代码生成与自动格式化（回推 main）、`flutter analyze --fatal-infos`、`flutter test`（5 分钟硬超时，用例打印 ▶/✓ 进度）、覆盖率门槛 80%（排除生成代码）。当前 299 个测试全过（含十八个跑完整界面的用例、演示模式的九个画面、四条无障碍验收，以及两类适配器、服务器配置、浏览播放、队列同步、歌单页签与下载的五六十个用例），手写代码覆盖率 86.6%。
 - [x] iOS：环境探测、模拟器构建 + XCTest、截图证据（推送到 `evidence` 分支）、未签名归档（`flutter build ios --no-codesign` 加 `tool/make_xcarchive.py` 组装，可在 Xcode Organizer 里重签）。五个作业已全绿，原生桥接、隐私清单与 just_audio 都通过了 release 归档构建。
 - [ ] 走自动签名并上传 TestFlight：API Key、Issuer、Team ID、Secret 都已配齐；用户在 App Store Connect 建的 App 用的 Bundle ID 是 `com.liudubin.melodyhub`，项目写的是 `com.liudubin.museplayer`。等用户决定改项目还是重建 App。
 
@@ -156,6 +156,14 @@ M1 还差的三件事：
 - [x] QQ 音乐接口层 `lib/data/online/qq/qq_music_api.dart`：和网易云不同，QQ 的接口不需要加密——GET 带 query，复杂参数以 JSON 字符串放进 `data`。搜索走 `c.y.qq.com`，播放地址走 `u.y.qq.com` 的 `vkey.GetVkeyServer`（`sip[0] + purl` 拼起来，中间要补斜杠），歌词走 `fcg_query_lyric_new`。登录态从 cookie 的 `uin` 读。
 - [x] QQ 音乐适配器 `lib/data/online/qq/qq_music_source.dart`：实现 `MusicSource` + `OnlinePlayable`，标识 `qq:<songmid>`。搜索页改成通用的 `OnlineSearchPage`，按平台名取来源与 cookie——网易云与 QQ 共用一个页面。`onlineSourceFor` 按平台名分发。
 - [x] QQ 音乐登录页 `lib/features/settings/qq_login_page.dart`：手动填 `uin` 与 `qqmusic_key`，页面上写了从浏览器哪里拿。验证方式是搜一首歌并拿一次播放地址——能拿到才算 cookie 有效。扫码留到 M7。
+
+## M5 引擎 B
+
+- [x] 参数模型 `lib/audio/eq_models.dart`：十个频段的 EQ（31 Hz 到 16 kHz，±12 dB），五个内置预设按听感场景起名（关闭、夜听、人声、低音、高音），不按流派；响度均衡目标 −14 LUFS、最大提升 8 dB、true-peak 不超过 −1 dBTP、只衰减的引擎不提升；频谱按对数分条（人耳听 100→200 和 1k→2k 是一样的距离）。
+- [ ] 原生引擎：Swift 侧 `AVAudioEngine`（`AVAudioPlayerNode` + `AVAudioUnitEQ` + `AVAudioUnitTimePitch` + mixer tap），走方法通道。
+- [ ] 引擎选择：`load` 时决定——iOS 且（EQ 或响度或频谱开启）且曲目为本地或已缓存文件 → B，否则 A。
+- [ ] 设置页的 EQ 入口与频谱可视化。
+- [ ] XCTest 校准：EQ 曲线与预设一致，响度增益与模型一致。
 
 ## M4 验收
 
