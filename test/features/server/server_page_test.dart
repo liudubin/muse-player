@@ -181,7 +181,10 @@ void main() {
     await settle(tester);
     expect(find.textContaining('HTTP 503'), findsOneWidget);
     // 首轮加两次重试：首页的三个请求各发了三遍。
-    expect(server.requests.where((view) => view == 'getAlbumList2.view'), hasLength(3));
+    expect(
+      server.requests.where((view) => view == 'getAlbumList2.view'),
+      hasLength(3),
+    );
 
     server.down = false;
     await act(tester, () => tester.tap(find.text('重试')));
