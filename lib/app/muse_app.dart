@@ -101,7 +101,11 @@ class _MuseAppState extends State<MuseApp> {
 
 /// 不画任何东西：建好之后给播放器装上「会问服务器的」地址解析器。
 class _ResolverInstaller extends ConsumerStatefulWidget {
-  const _ResolverInstaller({required this.child, required this.router, required this.sync});
+  const _ResolverInstaller({
+    required this.child,
+    required this.router,
+    required this.sync,
+  });
 
   final Widget child;
   final GoRouter router;
@@ -134,7 +138,8 @@ class _ResolverInstallerState extends ConsumerState<_ResolverInstaller> {
     }
     final deps = ref.read(depsProvider);
     deps.player.resolver = SourcePlayableResolver(sourceFor: _sourceFor);
-    deps.handler.cover = (track) => remoteCover(ref.read(serverSourcesProvider), track);
+    deps.handler.cover = (track) =>
+        remoteCover(ref.read(serverSourcesProvider), track);
     // 来源加载好之后，把当前这首的封面重新发给系统。
     ref.listen(serverSourcesProvider, (previous, next) {
       deps.handler.cover = deps.handler.coverLocator;
@@ -142,7 +147,11 @@ class _ResolverInstallerState extends ConsumerState<_ResolverInstaller> {
     if (!widget.sync) {
       return;
     }
-    final sync = QueueSync(player: deps.player, sourceFor: _sourceFor, ask: _ask);
+    final sync = QueueSync(
+      player: deps.player,
+      sourceFor: _sourceFor,
+      ask: _ask,
+    );
     _queueSync = sync..attach();
     _lifecycle = AppLifecycleListener(
       onPause: () => unawaited(sync.flush()),
@@ -186,7 +195,9 @@ class _ResolverInstallerState extends ConsumerState<_ResolverInstaller> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('在其它设备继续？'),
-        content: Text('「${server?.name ?? '服务器'}」上正在播放「${offer.title}」$who。要在这里接着听吗？'),
+        content: Text(
+          '「${server?.name ?? '服务器'}」上正在播放「${offer.title}」$who。要在这里接着听吗？',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
