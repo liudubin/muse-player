@@ -25,9 +25,9 @@ void main() {
 
   group('LyricsResolver', () {
     test('同名 .lrc 被找到并解析', () async {
-      File('${dir.path}${Platform.pathSeparator}song.lrc').writeAsString(
-        '[00:01.00]第一句\n[00:05.00]第二句\n',
-      );
+      File(
+        '${dir.path}${Platform.pathSeparator}song.lrc',
+      ).writeAsString('[00:01.00]第一句\n[00:05.00]第二句\n');
       final lyrics = await const LyricsResolver().resolve(track);
       expect(lyrics.lines.map((l) => l.text), ['第一句', '第二句']);
     });
@@ -39,26 +39,26 @@ void main() {
     });
 
     test('UTF-8 BOM 不进第一行文字', () async {
-      File('${dir.path}${Platform.pathSeparator}song.lrc').writeAsBytesSync([
-        0xEF, 0xBB, 0xBF, ...'[00:01.00]开头'.codeUnits,
-      ]);
+      File(
+        '${dir.path}${Platform.pathSeparator}song.lrc',
+      ).writeAsBytesSync([0xEF, 0xBB, 0xBF, ...'[00:01.00]开头'.codeUnits]);
       final lyrics = await const LyricsResolver().resolve(track);
       expect(lyrics.lines.single.text, '开头');
     });
 
     test('不是 UTF-8 的文件当没有歌词', () async {
-      File('${dir.path}${Platform.pathSeparator}song.lrc').writeAsBytesSync([
-        0xFF, 0xFE, 0x00, 0x5B,
-      ]);
+      File(
+        '${dir.path}${Platform.pathSeparator}song.lrc',
+      ).writeAsBytesSync([0xFF, 0xFE, 0x00, 0x5B]);
       final lyrics = await const LyricsResolver().resolve(track);
       expect(lyrics.hasLines, isFalse);
     });
 
     test('文件名里有点的只去最后一个扩展名', () async {
       final dotted = trackAt('a.b.mp3');
-      File('${dir.path}${Platform.pathSeparator}a.b.lrc').writeAsStringSync(
-        '[00:01.00]x',
-      );
+      File(
+        '${dir.path}${Platform.pathSeparator}a.b.lrc',
+      ).writeAsStringSync('[00:01.00]x');
       final lyrics = await const LyricsResolver().resolve(dotted);
       expect(lyrics.lines.single.text, 'x');
     });

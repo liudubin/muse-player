@@ -152,77 +152,78 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
                             onBack: () => setState(() => _showLyrics = false),
                           )
                         : SingleChildScrollView(
-                      padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
-                      child: Center(
-                        child: SizedBox(
-                          width: contentWidth,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Center(
-                                child: track == null
-                                    ? const SizedBox.shrink()
-                                    : GestureDetector(
-                                        onTap: () => setState(
-                                          () => _showLyrics = true,
-                                        ),
-                                        child: Semantics(
-                                          button: true,
-                                          label: '查看歌词',
-                                          child: CoverArt(
-                                            track: track,
-                                            size: coverSize,
-                                            borderRadius: 12,
-                                            elevation: 6,
-                                            heroTag: coverHeroTag(track),
-                                          ),
+                            padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+                            child: Center(
+                              child: SizedBox(
+                                width: contentWidth,
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Center(
+                                      child: track == null
+                                          ? const SizedBox.shrink()
+                                          : GestureDetector(
+                                              onTap: () => setState(
+                                                () => _showLyrics = true,
+                                              ),
+                                              child: Semantics(
+                                                button: true,
+                                                label: '查看歌词',
+                                                child: CoverArt(
+                                                  track: track,
+                                                  size: coverSize,
+                                                  borderRadius: 12,
+                                                  elevation: 6,
+                                                  heroTag: coverHeroTag(track),
+                                                ),
+                                              ),
+                                            ),
+                                    ),
+                                    const SizedBox(height: 32),
+                                    _FadeIn(
+                                      reduceMotion: reduceMotion,
+                                      delay: const Duration(milliseconds: 120),
+                                      child: Text(
+                                        track?.displayTitle ?? '还没有在播的歌',
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: textTheme.headlineSmall
+                                            ?.copyWith(
+                                              fontWeight: FontWeight.w600,
+                                              height: 1.25,
+                                              color: scheme.onSurface,
+                                            ),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 6),
+                                    _FadeIn(
+                                      reduceMotion: reduceMotion,
+                                      delay: const Duration(milliseconds: 160),
+                                      child: Text(
+                                        track?.displayArtist ?? '去资料库挑一首',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: textTheme.bodyLarge?.copyWith(
+                                          color: _secondary(context),
                                         ),
                                       ),
-                              ),
-                              const SizedBox(height: 32),
-                              _FadeIn(
-                                reduceMotion: reduceMotion,
-                                delay: const Duration(milliseconds: 120),
-                                child: Text(
-                                  track?.displayTitle ?? '还没有在播的歌',
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: textTheme.headlineSmall?.copyWith(
-                                    fontWeight: FontWeight.w600,
-                                    height: 1.25,
-                                    color: scheme.onSurface,
-                                  ),
+                                    ),
+                                    const SizedBox(height: 28),
+                                    _Progress(
+                                      controller: widget.controller,
+                                      snapshot: snapshot,
+                                    ),
+                                    const SizedBox(height: 8),
+                                    _TransportRow(
+                                      controller: widget.controller,
+                                      snapshot: snapshot,
+                                    ),
+                                  ],
                                 ),
                               ),
-                              const SizedBox(height: 6),
-                              _FadeIn(
-                                reduceMotion: reduceMotion,
-                                delay: const Duration(milliseconds: 160),
-                                child: Text(
-                                  track?.displayArtist ?? '去资料库挑一首',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: textTheme.bodyLarge?.copyWith(
-                                    color: _secondary(context),
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(height: 28),
-                              _Progress(
-                                controller: widget.controller,
-                                snapshot: snapshot,
-                              ),
-                              const SizedBox(height: 8),
-                              _TransportRow(
-                                controller: widget.controller,
-                                snapshot: snapshot,
-                              ),
-                            ],
+                            ),
                           ),
-                        ),
-                      ),
-                    ),
                   ),
                 ],
               ),

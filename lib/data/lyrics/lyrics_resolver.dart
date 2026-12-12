@@ -21,8 +21,10 @@ class LyricsResolver {
       return const Lyrics.none();
     }
     final audio = File.fromUri(location);
-    final lrc = File('${audio.parent.path}${Platform.pathSeparator}'
-        '${_basenameWithoutExtension(audio.path)}.lrc');
+    final lrc = File(
+      '${audio.parent.path}${Platform.pathSeparator}'
+      '${_basenameWithoutExtension(audio.path)}.lrc',
+    );
     if (!await lrc.exists()) {
       return const Lyrics.none();
     }
@@ -44,7 +46,10 @@ class LyricsResolver {
   String _decode(Uint8List bytes) {
     // UTF-8 BOM 去掉；解码失败（不是合法 UTF-8）时换备用编码。
     var data = bytes;
-    if (data.length >= 3 && data[0] == 0xEF && data[1] == 0xBB && data[2] == 0xBF) {
+    if (data.length >= 3 &&
+        data[0] == 0xEF &&
+        data[1] == 0xBB &&
+        data[2] == 0xBF) {
       data = data.sublist(3);
     }
     try {
