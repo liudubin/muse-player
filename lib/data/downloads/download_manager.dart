@@ -3,8 +3,8 @@ import 'dart:io';
 import 'package:http/http.dart' as http;
 
 import '../../audio/playable_resolver.dart';
-import '../../domain/music_source.dart';
 import '../../domain/library_models.dart' show MusicSourceException;
+import '../../domain/music_source.dart';
 import '../../domain/track.dart';
 import '../db/database.dart';
 
