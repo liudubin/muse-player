@@ -27,7 +27,10 @@ void main() {
 
   group('NetEaseApi 请求构造', () {
     test('走 weapi 路径，带浏览器 UA、Referer 和 cookie', () async {
-      responseBody = {'code': 200, 'result': {'songs': <Object?>[]}};
+      responseBody = {
+        'code': 200,
+        'result': {'songs': <Object?>[]},
+      };
       await api().search('夜车窗外');
       final request = sent.single;
       expect(request.url.host, 'music.163.com');
@@ -45,7 +48,10 @@ void main() {
     });
 
     test('params 是合法 base64，encSecKey 是 256 位十六进制', () async {
-      responseBody = {'code': 200, 'result': {'songs': <Object?>[]}};
+      responseBody = {
+        'code': 200,
+        'result': {'songs': <Object?>[]},
+      };
       await api().search('夜车窗外', limit: 10);
       final params = sent.single.bodyFields['params']!;
       expect(() => base64.decode(params), returnsNormally);
