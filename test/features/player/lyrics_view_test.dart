@@ -60,6 +60,9 @@ void main() {
     expect(colorOf('第二句'), scheme.onSurface);
     expect(colorOf('第一句'), isNot(scheme.onSurface));
     expect(colorOf('第三句'), isNot(scheme.onSurface));
+    // 列表要真的占住中部：高度为零时一行都看不见（截图里就是这个问题）。
+    final listSize = tester.getSize(find.byType(ListView));
+    expect(listSize.height, greaterThan(300));
   });
 
   testWidgets('没有歌词时说明原因', (tester) async {
