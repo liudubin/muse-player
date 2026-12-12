@@ -30,7 +30,8 @@ jobs:
               "7973f622a43d14a6599b1f654cb45a74"
               "e355a5")
           # 真实现：crypto_box_open（前 16 字节 MAC）→ 明文 147 字节
-          key = nacl.public.Box(bobsk, alicepk)
+          key = nacl.public.Box(
+              nacl.public.PrivateKey(bobsk), nacl.public.PublicKey(alicepk))
           plaintext = key.decrypt(c)
           print("PLAINTEXT:", plaintext.hex())
           print("PLAINTEXT_ASCII:", plaintext.decode("utf-8"))
