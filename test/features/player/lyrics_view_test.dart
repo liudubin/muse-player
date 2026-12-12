@@ -1,10 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:muse_player/audio/audio_backend.dart';
 import 'package:muse_player/audio/play_queue.dart';
 import 'package:muse_player/audio/player_controller.dart';
 import 'package:muse_player/data/lyrics/lrc.dart';
-import 'package:muse_player/data/lyrics/lyrics_resolver.dart';
 import 'package:muse_player/domain/track.dart';
 import 'package:muse_player/features/player/lyrics_view.dart';
 
@@ -20,7 +19,7 @@ void main() {
     final snapshot = PlayerSnapshot(
       queue: const PlayQueue(items: ['a.mp3'], index: 0),
       tracks: {'a.mp3': track},
-      status: PlayerStatus.playing,
+      status: PlayerStatus.ready,
       playing: true,
       position: const Duration(seconds: 94),
       repeat: LoopMode.off,
