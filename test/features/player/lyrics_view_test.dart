@@ -1,0 +1,85 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:muse_player/audio/audio_backend.dart';
+import 'package:muse_player/audio/play_queue.dart';
+import 'package:muse_player/audio/player_controller.dart';
+import 'package:muse_player/data/lyrics/lrc.dart';
+import 'package:muse_player/data/lyrics/lyrics_resolver.dart';
+import 'package:muse_player/domain/track.dart';
+import 'package:muse_player/features/player/lyrics_view.dart';
+
+void main() {
+  testWidgets('歌词面渲染出每一行，当前行高亮', (tester) async {
+    final track = Track(
+      id: const TrackId(kind: SourceKind.local, value: 'a.mp3'),
+      title: '夜车窗外',
+      artist: '远灯',
+      duration: const Duration(seconds: 200),
+    );
+    final lyrics = parseLrc('[00:00.00]第一句\n[01:30.00]第二句\n[03:00.00]第三句');
+    final snapshot = PlayerSnapshot(
+      queue: const PlayQueue(items: ['a.mp3'], index: 0),
+      tracks: {'a.mp3': track},
+      status: PlayerStatus.playing,
+      playing: true,
+      position: const Duration(seconds: 94),
+      repeat: LoopMode.off,
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: LyricsView(
+            controller: _FakeController(),
+            snapshot: snapshot,
+            lyrics: lyrics,
+            onBack: () {},
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(find.text('第一句'), findsOneWidget);
+    expect(find.text('第二句'), findsOneWidget);
+    expect(find.text('第三句'), findsOneWidget);
+    // 94 秒落在第二句（90 秒）上
+    expect(find.bySemanticsLabel('当前歌词：第二句'), findsOneWidget);
+  });
+
+  testWidgets('没有歌词时说明原因', (tester) async {
+    final snapshot = PlayerSnapshot.empty;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: LyricsView(
+            controller: _FakeController(),
+            snapshot: snapshot,
+            lyrics: const Lyrics.none(),
+            onBack: () {},
+          ),
+        ),
+      ),
+    );
+    expect(find.text('这首歌还没有歌词'), findsOneWidget);
+  });
+
+  testWidgets('纯音乐显示纯音乐', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: LyricsView(
+            controller: _FakeController(),
+            snapshot: PlayerSnapshot.empty,
+            lyrics: const Lyrics.instrumental(),
+            onBack: () {},
+          ),
+        ),
+      ),
+    );
+    expect(find.text('纯音乐'), findsOneWidget);
+  });
+}
+
+class _FakeController implements PlayerController {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
+}
