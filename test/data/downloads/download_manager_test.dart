@@ -154,11 +154,13 @@ void main() {
     // 本地文件，没向服务器要播放地址。
     expect(playable.uri!.isScheme('file'), isTrue);
     expect(playable.uri!.path, local.path);
-    expect(asked, ['srv-1']); // 查下载记录不需要来源，但这里没有问服务器要地址。
+    // 有本地文件就不问来源。
+    expect(asked, isEmpty);
 
     // 没下载过的：照旧给服务器地址。
     final streamed = (await resolver.resolve(remote('z')))!;
     expect(streamed.uri!.isScheme('https'), isTrue);
+    expect(asked, ['srv-1']);
   });
 
   test('数据库从第 3 版升级：服务器在，下载表是空的', () async {
@@ -204,7 +206,7 @@ class _RecordingSource implements MusicSource {
     return Playable(
       track: track,
       uri: Uri.parse(
-        'https://music.example.com/rest/stream?id=${track.id.remoteId}',
+        'https://music.example.com/rest/stream.view?id=${track.id.remoteId}',
       ),
       headers: const {'Accept': '*/*'},
     );
