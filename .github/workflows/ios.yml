@@ -216,11 +216,17 @@ jobs:
           mkdir -p "$RUNNER_TEMP/private_keys"
           KEY_PATH="$RUNNER_TEMP/private_keys/AuthKey_${APPSTORE_API_KEY_ID}.p8"
           # 从 Secret 重构 PEM：去全部空白，按 64 字符一行重拆，加 BEGIN/END 头尾
+          # Secret 里可能带 BEGIN/END 头：先把头尾标签剥掉，只留 base64 本体再重构。
+          BODY="$(printf '%s' "$APPSTORE_API_PRIVATE_KEY" | sed -e 's/-----BEGIN [A-Z ]*-----//' -e 's/-----END [A-Z ]*-----//' | tr -d ' \t\n\r')"
           {
             echo "-----BEGIN PRIVATE KEY-----"
-            printf '%s' "$APPSTORE_API_PRIVATE_KEY" | tr -d ' \t\n\r' | fold -w 64
+            printf '%s' "$BODY" | fold -w 64
             echo "-----END PRIVATE KEY-----"
           } > "$KEY_PATH"
+          # 诊断形状，不打印内容：本体长度、是否 4 的倍数、解码后字节数。
+          echo "key body length: ${#BODY}; mod4=$(( ${#BODY} % 4 ))"
+          printf '%s' "$BODY" | base64 -d 2>/dev/null | wc -c | sed 's/^/decoded bytes: /' || echo "base64 decode failed"
+          head -c 30 "$KEY_PATH" | head -1 | sed 's/^/pem first line: /'
           # PEM 需要以换行结尾
           if [ "$(tail -c 1 "$KEY_PATH" | wc -l)" -eq 0 ]; then echo >> "$KEY_PATH"; fi
           chmod 600 "$KEY_PATH"
