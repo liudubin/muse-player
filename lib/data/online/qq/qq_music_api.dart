@@ -130,8 +130,9 @@ class QqMusicApi {
       (s) => s.startsWith('https://'),
       orElse: () => sip.first as String,
     );
-    // Uri.tryParse 会把路径里的字母小写；播放地址区分大小写，手拼各部分。
-    return Uri.parse('$domain$purl');
+    // sip 是主机（没有结尾斜杠），purl 是路径；中间补斜杠，不然会被当成主机名的一部分。
+    final base = domain.endsWith('/') ? domain : '$domain/';
+    return Uri.parse('$base$purl');
   }
 
   /// 歌词：QQ 返回的是 LRC 原文（Base64 或明文，看接口版本）。
