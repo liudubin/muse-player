@@ -49,7 +49,8 @@ class DownloadManager implements DownloadLookup {
     final client = _clientFactory();
     final http.Response response;
     try {
-      final request = http.Request('GET', uri)..headers.addAll(playable.headers ?? const {});
+      final request = http.Request('GET', uri)
+        ..headers.addAll(playable.headers ?? const {});
       response = await client.send(request).then(http.Response.fromStream);
     } on ClientException {
       throw const MusicSourceException('连不上服务器，请检查地址和网络');

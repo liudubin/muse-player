@@ -165,7 +165,8 @@ class MuseDatabase extends _$MuseDatabase {
 
   /// 一首曲目的下载记录；没下载过返回空。
   Future<DownloadRow?> downloadedTrack(String trackKey) {
-    final query = select(downloadedTracks)..where((row) => row.trackKey.equals(trackKey));
+    final query = select(downloadedTracks)
+      ..where((row) => row.trackKey.equals(trackKey));
     return query.getSingleOrNull();
   }
 
@@ -192,7 +193,8 @@ class MuseDatabase extends _$MuseDatabase {
 
   /// 删除下载记录；文件由调用方删除。
   Future<int> removeDownload(String trackKey) {
-    final query = delete(downloadedTracks)..where((row) => row.trackKey.equals(trackKey));
+    final query = delete(downloadedTracks)
+      ..where((row) => row.trackKey.equals(trackKey));
     return query.go();
   }
 

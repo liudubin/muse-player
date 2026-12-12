@@ -4386,6 +4386,434 @@ class ServersCompanion extends UpdateCompanion<ServerRow> {
   }
 }
 
+class $DownloadedTracksTable extends DownloadedTracks
+    with TableInfo<$DownloadedTracksTable, DownloadRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $DownloadedTracksTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _trackKeyMeta = const VerificationMeta(
+    'trackKey',
+  );
+  @override
+  late final GeneratedColumn<String> trackKey = GeneratedColumn<String>(
+    'track_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _serverIdMeta = const VerificationMeta(
+    'serverId',
+  );
+  @override
+  late final GeneratedColumn<String> serverId = GeneratedColumn<String>(
+    'server_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _remoteIdMeta = const VerificationMeta(
+    'remoteId',
+  );
+  @override
+  late final GeneratedColumn<String> remoteId = GeneratedColumn<String>(
+    'remote_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _filePathMeta = const VerificationMeta(
+    'filePath',
+  );
+  @override
+  late final GeneratedColumn<String> filePath = GeneratedColumn<String>(
+    'file_path',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sizeBytesMeta = const VerificationMeta(
+    'sizeBytes',
+  );
+  @override
+  late final GeneratedColumn<int> sizeBytes = GeneratedColumn<int>(
+    'size_bytes',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _downloadedAtMeta = const VerificationMeta(
+    'downloadedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> downloadedAt = GeneratedColumn<DateTime>(
+    'downloaded_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    trackKey,
+    serverId,
+    remoteId,
+    filePath,
+    sizeBytes,
+    downloadedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'downloaded_tracks';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<DownloadRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('track_key')) {
+      context.handle(
+        _trackKeyMeta,
+        trackKey.isAcceptableOrUnknown(data['track_key']!, _trackKeyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_trackKeyMeta);
+    }
+    if (data.containsKey('server_id')) {
+      context.handle(
+        _serverIdMeta,
+        serverId.isAcceptableOrUnknown(data['server_id']!, _serverIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_serverIdMeta);
+    }
+    if (data.containsKey('remote_id')) {
+      context.handle(
+        _remoteIdMeta,
+        remoteId.isAcceptableOrUnknown(data['remote_id']!, _remoteIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_remoteIdMeta);
+    }
+    if (data.containsKey('file_path')) {
+      context.handle(
+        _filePathMeta,
+        filePath.isAcceptableOrUnknown(data['file_path']!, _filePathMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_filePathMeta);
+    }
+    if (data.containsKey('size_bytes')) {
+      context.handle(
+        _sizeBytesMeta,
+        sizeBytes.isAcceptableOrUnknown(data['size_bytes']!, _sizeBytesMeta),
+      );
+    }
+    if (data.containsKey('downloaded_at')) {
+      context.handle(
+        _downloadedAtMeta,
+        downloadedAt.isAcceptableOrUnknown(
+          data['downloaded_at']!,
+          _downloadedAtMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_downloadedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {trackKey};
+  @override
+  DownloadRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return DownloadRow(
+      trackKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}track_key'],
+      )!,
+      serverId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}server_id'],
+      )!,
+      remoteId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}remote_id'],
+      )!,
+      filePath: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}file_path'],
+      )!,
+      sizeBytes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}size_bytes'],
+      ),
+      downloadedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}downloaded_at'],
+      )!,
+    );
+  }
+
+  @override
+  $DownloadedTracksTable createAlias(String alias) {
+    return $DownloadedTracksTable(attachedDatabase, alias);
+  }
+}
+
+class DownloadRow extends DataClass implements Insertable<DownloadRow> {
+  /// 曲目标识的字符串形式（TrackId.key），例如 subsonic:<serverId>:<remoteId>。
+  final String trackKey;
+  final String serverId;
+  final String remoteId;
+  final String filePath;
+  final int? sizeBytes;
+  final DateTime downloadedAt;
+  const DownloadRow({
+    required this.trackKey,
+    required this.serverId,
+    required this.remoteId,
+    required this.filePath,
+    this.sizeBytes,
+    required this.downloadedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['track_key'] = Variable<String>(trackKey);
+    map['server_id'] = Variable<String>(serverId);
+    map['remote_id'] = Variable<String>(remoteId);
+    map['file_path'] = Variable<String>(filePath);
+    if (!nullToAbsent || sizeBytes != null) {
+      map['size_bytes'] = Variable<int>(sizeBytes);
+    }
+    map['downloaded_at'] = Variable<DateTime>(downloadedAt);
+    return map;
+  }
+
+  DownloadedTracksCompanion toCompanion(bool nullToAbsent) {
+    return DownloadedTracksCompanion(
+      trackKey: Value(trackKey),
+      serverId: Value(serverId),
+      remoteId: Value(remoteId),
+      filePath: Value(filePath),
+      sizeBytes: sizeBytes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sizeBytes),
+      downloadedAt: Value(downloadedAt),
+    );
+  }
+
+  factory DownloadRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return DownloadRow(
+      trackKey: serializer.fromJson<String>(json['trackKey']),
+      serverId: serializer.fromJson<String>(json['serverId']),
+      remoteId: serializer.fromJson<String>(json['remoteId']),
+      filePath: serializer.fromJson<String>(json['filePath']),
+      sizeBytes: serializer.fromJson<int?>(json['sizeBytes']),
+      downloadedAt: serializer.fromJson<DateTime>(json['downloadedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'trackKey': serializer.toJson<String>(trackKey),
+      'serverId': serializer.toJson<String>(serverId),
+      'remoteId': serializer.toJson<String>(remoteId),
+      'filePath': serializer.toJson<String>(filePath),
+      'sizeBytes': serializer.toJson<int?>(sizeBytes),
+      'downloadedAt': serializer.toJson<DateTime>(downloadedAt),
+    };
+  }
+
+  DownloadRow copyWith({
+    String? trackKey,
+    String? serverId,
+    String? remoteId,
+    String? filePath,
+    Value<int?> sizeBytes = const Value.absent(),
+    DateTime? downloadedAt,
+  }) => DownloadRow(
+    trackKey: trackKey ?? this.trackKey,
+    serverId: serverId ?? this.serverId,
+    remoteId: remoteId ?? this.remoteId,
+    filePath: filePath ?? this.filePath,
+    sizeBytes: sizeBytes.present ? sizeBytes.value : this.sizeBytes,
+    downloadedAt: downloadedAt ?? this.downloadedAt,
+  );
+  DownloadRow copyWithCompanion(DownloadedTracksCompanion data) {
+    return DownloadRow(
+      trackKey: data.trackKey.present ? data.trackKey.value : this.trackKey,
+      serverId: data.serverId.present ? data.serverId.value : this.serverId,
+      remoteId: data.remoteId.present ? data.remoteId.value : this.remoteId,
+      filePath: data.filePath.present ? data.filePath.value : this.filePath,
+      sizeBytes: data.sizeBytes.present ? data.sizeBytes.value : this.sizeBytes,
+      downloadedAt: data.downloadedAt.present
+          ? data.downloadedAt.value
+          : this.downloadedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DownloadRow(')
+          ..write('trackKey: $trackKey, ')
+          ..write('serverId: $serverId, ')
+          ..write('remoteId: $remoteId, ')
+          ..write('filePath: $filePath, ')
+          ..write('sizeBytes: $sizeBytes, ')
+          ..write('downloadedAt: $downloadedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    trackKey,
+    serverId,
+    remoteId,
+    filePath,
+    sizeBytes,
+    downloadedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is DownloadRow &&
+          other.trackKey == this.trackKey &&
+          other.serverId == this.serverId &&
+          other.remoteId == this.remoteId &&
+          other.filePath == this.filePath &&
+          other.sizeBytes == this.sizeBytes &&
+          other.downloadedAt == this.downloadedAt);
+}
+
+class DownloadedTracksCompanion extends UpdateCompanion<DownloadRow> {
+  final Value<String> trackKey;
+  final Value<String> serverId;
+  final Value<String> remoteId;
+  final Value<String> filePath;
+  final Value<int?> sizeBytes;
+  final Value<DateTime> downloadedAt;
+  final Value<int> rowid;
+  const DownloadedTracksCompanion({
+    this.trackKey = const Value.absent(),
+    this.serverId = const Value.absent(),
+    this.remoteId = const Value.absent(),
+    this.filePath = const Value.absent(),
+    this.sizeBytes = const Value.absent(),
+    this.downloadedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  DownloadedTracksCompanion.insert({
+    required String trackKey,
+    required String serverId,
+    required String remoteId,
+    required String filePath,
+    this.sizeBytes = const Value.absent(),
+    required DateTime downloadedAt,
+    this.rowid = const Value.absent(),
+  }) : trackKey = Value(trackKey),
+       serverId = Value(serverId),
+       remoteId = Value(remoteId),
+       filePath = Value(filePath),
+       downloadedAt = Value(downloadedAt);
+  static Insertable<DownloadRow> custom({
+    Expression<String>? trackKey,
+    Expression<String>? serverId,
+    Expression<String>? remoteId,
+    Expression<String>? filePath,
+    Expression<int>? sizeBytes,
+    Expression<DateTime>? downloadedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (trackKey != null) 'track_key': trackKey,
+      if (serverId != null) 'server_id': serverId,
+      if (remoteId != null) 'remote_id': remoteId,
+      if (filePath != null) 'file_path': filePath,
+      if (sizeBytes != null) 'size_bytes': sizeBytes,
+      if (downloadedAt != null) 'downloaded_at': downloadedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  DownloadedTracksCompanion copyWith({
+    Value<String>? trackKey,
+    Value<String>? serverId,
+    Value<String>? remoteId,
+    Value<String>? filePath,
+    Value<int?>? sizeBytes,
+    Value<DateTime>? downloadedAt,
+    Value<int>? rowid,
+  }) {
+    return DownloadedTracksCompanion(
+      trackKey: trackKey ?? this.trackKey,
+      serverId: serverId ?? this.serverId,
+      remoteId: remoteId ?? this.remoteId,
+      filePath: filePath ?? this.filePath,
+      sizeBytes: sizeBytes ?? this.sizeBytes,
+      downloadedAt: downloadedAt ?? this.downloadedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (trackKey.present) {
+      map['track_key'] = Variable<String>(trackKey.value);
+    }
+    if (serverId.present) {
+      map['server_id'] = Variable<String>(serverId.value);
+    }
+    if (remoteId.present) {
+      map['remote_id'] = Variable<String>(remoteId.value);
+    }
+    if (filePath.present) {
+      map['file_path'] = Variable<String>(filePath.value);
+    }
+    if (sizeBytes.present) {
+      map['size_bytes'] = Variable<int>(sizeBytes.value);
+    }
+    if (downloadedAt.present) {
+      map['downloaded_at'] = Variable<DateTime>(downloadedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DownloadedTracksCompanion(')
+          ..write('trackKey: $trackKey, ')
+          ..write('serverId: $serverId, ')
+          ..write('remoteId: $remoteId, ')
+          ..write('filePath: $filePath, ')
+          ..write('sizeBytes: $sizeBytes, ')
+          ..write('downloadedAt: $downloadedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$MuseDatabase extends GeneratedDatabase {
   _$MuseDatabase(QueryExecutor e) : super(e);
   $MuseDatabaseManager get managers => $MuseDatabaseManager(this);
@@ -4397,6 +4825,9 @@ abstract class _$MuseDatabase extends GeneratedDatabase {
   late final $QueueSnapshotsTable queueSnapshots = $QueueSnapshotsTable(this);
   late final $RadioStationsTable radioStations = $RadioStationsTable(this);
   late final $ServersTable servers = $ServersTable(this);
+  late final $DownloadedTracksTable downloadedTracks = $DownloadedTracksTable(
+    this,
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -4410,6 +4841,7 @@ abstract class _$MuseDatabase extends GeneratedDatabase {
     queueSnapshots,
     radioStations,
     servers,
+    downloadedTracks,
   ];
 }
 
@@ -7452,6 +7884,238 @@ typedef $$ServersTableProcessedTableManager =
       ServerRow,
       PrefetchHooks Function()
     >;
+typedef $$DownloadedTracksTableCreateCompanionBuilder =
+    DownloadedTracksCompanion Function({
+      required String trackKey,
+      required String serverId,
+      required String remoteId,
+      required String filePath,
+      Value<int?> sizeBytes,
+      required DateTime downloadedAt,
+      Value<int> rowid,
+    });
+typedef $$DownloadedTracksTableUpdateCompanionBuilder =
+    DownloadedTracksCompanion Function({
+      Value<String> trackKey,
+      Value<String> serverId,
+      Value<String> remoteId,
+      Value<String> filePath,
+      Value<int?> sizeBytes,
+      Value<DateTime> downloadedAt,
+      Value<int> rowid,
+    });
+
+class $$DownloadedTracksTableFilterComposer
+    extends Composer<_$MuseDatabase, $DownloadedTracksTable> {
+  $$DownloadedTracksTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get trackKey => $composableBuilder(
+    column: $table.trackKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get serverId => $composableBuilder(
+    column: $table.serverId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get remoteId => $composableBuilder(
+    column: $table.remoteId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get filePath => $composableBuilder(
+    column: $table.filePath,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sizeBytes => $composableBuilder(
+    column: $table.sizeBytes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get downloadedAt => $composableBuilder(
+    column: $table.downloadedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$DownloadedTracksTableOrderingComposer
+    extends Composer<_$MuseDatabase, $DownloadedTracksTable> {
+  $$DownloadedTracksTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get trackKey => $composableBuilder(
+    column: $table.trackKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get serverId => $composableBuilder(
+    column: $table.serverId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get remoteId => $composableBuilder(
+    column: $table.remoteId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get filePath => $composableBuilder(
+    column: $table.filePath,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sizeBytes => $composableBuilder(
+    column: $table.sizeBytes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get downloadedAt => $composableBuilder(
+    column: $table.downloadedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$DownloadedTracksTableAnnotationComposer
+    extends Composer<_$MuseDatabase, $DownloadedTracksTable> {
+  $$DownloadedTracksTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get trackKey =>
+      $composableBuilder(column: $table.trackKey, builder: (column) => column);
+
+  GeneratedColumn<String> get serverId =>
+      $composableBuilder(column: $table.serverId, builder: (column) => column);
+
+  GeneratedColumn<String> get remoteId =>
+      $composableBuilder(column: $table.remoteId, builder: (column) => column);
+
+  GeneratedColumn<String> get filePath =>
+      $composableBuilder(column: $table.filePath, builder: (column) => column);
+
+  GeneratedColumn<int> get sizeBytes =>
+      $composableBuilder(column: $table.sizeBytes, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get downloadedAt => $composableBuilder(
+    column: $table.downloadedAt,
+    builder: (column) => column,
+  );
+}
+
+class $$DownloadedTracksTableTableManager
+    extends
+        RootTableManager<
+          _$MuseDatabase,
+          $DownloadedTracksTable,
+          DownloadRow,
+          $$DownloadedTracksTableFilterComposer,
+          $$DownloadedTracksTableOrderingComposer,
+          $$DownloadedTracksTableAnnotationComposer,
+          $$DownloadedTracksTableCreateCompanionBuilder,
+          $$DownloadedTracksTableUpdateCompanionBuilder,
+          (
+            DownloadRow,
+            BaseReferences<_$MuseDatabase, $DownloadedTracksTable, DownloadRow>,
+          ),
+          DownloadRow,
+          PrefetchHooks Function()
+        > {
+  $$DownloadedTracksTableTableManager(
+    _$MuseDatabase db,
+    $DownloadedTracksTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$DownloadedTracksTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$DownloadedTracksTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$DownloadedTracksTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> trackKey = const Value.absent(),
+                Value<String> serverId = const Value.absent(),
+                Value<String> remoteId = const Value.absent(),
+                Value<String> filePath = const Value.absent(),
+                Value<int?> sizeBytes = const Value.absent(),
+                Value<DateTime> downloadedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => DownloadedTracksCompanion(
+                trackKey: trackKey,
+                serverId: serverId,
+                remoteId: remoteId,
+                filePath: filePath,
+                sizeBytes: sizeBytes,
+                downloadedAt: downloadedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String trackKey,
+                required String serverId,
+                required String remoteId,
+                required String filePath,
+                Value<int?> sizeBytes = const Value.absent(),
+                required DateTime downloadedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => DownloadedTracksCompanion.insert(
+                trackKey: trackKey,
+                serverId: serverId,
+                remoteId: remoteId,
+                filePath: filePath,
+                sizeBytes: sizeBytes,
+                downloadedAt: downloadedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$DownloadedTracksTable, DownloadRow>(table),
+                  BaseReferences<
+                    _$MuseDatabase,
+                    $DownloadedTracksTable,
+                    DownloadRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$DownloadedTracksTableProcessedTableManager =
+    ProcessedTableManager<
+      _$MuseDatabase,
+      $DownloadedTracksTable,
+      DownloadRow,
+      $$DownloadedTracksTableFilterComposer,
+      $$DownloadedTracksTableOrderingComposer,
+      $$DownloadedTracksTableAnnotationComposer,
+      $$DownloadedTracksTableCreateCompanionBuilder,
+      $$DownloadedTracksTableUpdateCompanionBuilder,
+      (
+        DownloadRow,
+        BaseReferences<_$MuseDatabase, $DownloadedTracksTable, DownloadRow>,
+      ),
+      DownloadRow,
+      PrefetchHooks Function()
+    >;
 
 class $MuseDatabaseManager {
   final _$MuseDatabase _db;
@@ -7472,4 +8136,6 @@ class $MuseDatabaseManager {
       $$RadioStationsTableTableManager(_db, _db.radioStations);
   $$ServersTableTableManager get servers =>
       $$ServersTableTableManager(_db, _db.servers);
+  $$DownloadedTracksTableTableManager get downloadedTracks =>
+      $$DownloadedTracksTableTableManager(_db, _db.downloadedTracks);
 }
