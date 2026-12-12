@@ -105,7 +105,9 @@ class LyricsResolver {
   static String _stamp(Duration at) {
     final minutes = at.inMinutes.toString().padLeft(2, '0');
     final seconds = at.inSeconds.remainder(60).toString().padLeft(2, '0');
-    final hundredths = (at.inMilliseconds.remainder(1000) ~/ 10).toString().padLeft(2, '0');
+    final hundredths = (at.inMilliseconds.remainder(1000) ~/ 10)
+        .toString()
+        .padLeft(2, '0');
     return '$minutes:$seconds.$hundredths';
   }
 
