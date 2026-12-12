@@ -49,21 +49,18 @@ class PlaylistEntry {
 /// 本地表里的歌单，按名字排；进入歌单页时它随镜像更新。
 final localPlaylistsProvider = StreamProvider<List<PlaylistRow>>((ref) {
   final db = ref.watch(depsProvider).db;
-  final query =
-      db.select(db.playlists)..orderBy([(row) => OrderingTerm.asc(row.name)]);
+  final query = db.select(db.playlists)
+    ..orderBy([(row) => OrderingTerm.asc(row.name)]);
   return query.watch();
 });
 
 /// 一台服务器上的歌单（实时读取）。失败时把原因带出来，由页面决定怎么显示。
-final serverPlaylistsProvider =
-    FutureProvider.autoDispose.family<List<PlaylistEntry>, String>((
-      ref,
-      serverId,
-    ) async {
+final serverPlaylistsProvider = FutureProvider.autoDispose
+    .family<List<PlaylistEntry>, String>((ref, serverId) async {
       final server = await ref.watch(serverConfigProvider(serverId).future);
-      final source = await ref.watch(serverSourcesProvider.notifier).source(
-        serverId,
-      );
+      final source = await ref
+          .watch(serverSourcesProvider.notifier)
+          .source(serverId);
       final playlists = await source.playlists();
       return [
         for (final playlist in playlists)
@@ -94,10 +91,7 @@ class PlaylistsPage extends ConsumerWidget {
         error: (error, stackTrace) => Center(
           child: Padding(
             padding: const EdgeInsets.all(24),
-            child: Text(
-              '歌单读取失败：$error',
-              textAlign: TextAlign.center,
-            ),
+            child: Text('歌单读取失败：$error', textAlign: TextAlign.center),
           ),
         ),
         data: (playlists) {
@@ -177,9 +171,7 @@ class PlaylistsPage extends ConsumerWidget {
       }
       final row = await deps.db.trackById(trackId);
       if (row != null) {
-        tracks.add(
-          row.toDomain(folderRoot: deps.library.importedDirectory),
-        );
+        tracks.add(row.toDomain(folderRoot: deps.library.importedDirectory));
       }
     }
     if (tracks.isEmpty) {
@@ -201,9 +193,9 @@ class PlaylistsPage extends ConsumerWidget {
 
 /// 镜像刷新：读服务器上的歌单，写进本地表。
 Future<void> _mirror(Ref ref, PlaylistMirrorTarget target) async {
-  final source = await ref.watch(serverSourcesProvider.notifier).source(
-    target.serverId,
-  );
+  final source = await ref
+      .watch(serverSourcesProvider.notifier)
+      .source(target.serverId);
   final playlists = await source.playlists();
   final db = ref.read(depsProvider).db;
   final now = DateTime.now();
@@ -218,9 +210,8 @@ Future<void> _mirror(Ref ref, PlaylistMirrorTarget target) async {
   }
 }
 
-final mirrorProvider = FutureProvider.autoDispose.family<void, PlaylistMirrorTarget>(
-  (ref, target) => _mirror(ref, target),
-);
+final mirrorProvider = FutureProvider.autoDispose
+    .family<void, PlaylistMirrorTarget>((ref, target) => _mirror(ref, target));
 
 PlaylistMirrorTarget _targetFor(ServerConfig server) {
   final kind = switch (server.kind) {

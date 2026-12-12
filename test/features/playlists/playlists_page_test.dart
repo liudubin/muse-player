@@ -29,13 +29,16 @@ void main() {
     Object? failure;
     var done = false;
     T? result;
-    action().then((value) {
-      result = value;
-      done = true;
-    }, onError: (Object error) {
-      failure = error;
-      done = true;
-    });
+    action().then(
+      (value) {
+        result = value;
+        done = true;
+      },
+      onError: (Object error) {
+        failure = error;
+        done = true;
+      },
+    );
     for (var frame = 0; !done && frame < 600; frame++) {
       await tester.pump(const Duration(milliseconds: 50));
     }
@@ -76,7 +79,11 @@ void main() {
     );
     server = FakeLibraryServer();
     secrets = MemorySecretStore();
-    final connector = ServerConnector(db: deps.db, secrets: secrets, clientFactory: server.newClient);
+    final connector = ServerConnector(
+      db: deps.db,
+      secrets: secrets,
+      clientFactory: server.newClient,
+    );
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -145,7 +152,9 @@ void main() {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
-    final directory = Directory.systemTemp.createTempSync('muse-playlists-empty-');
+    final directory = Directory.systemTemp.createTempSync(
+      'muse-playlists-empty-',
+    );
     addTearDown(() => directory.deleteSync(recursive: true));
     deps = await flush(
       tester,
