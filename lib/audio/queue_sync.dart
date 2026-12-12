@@ -66,7 +66,7 @@ class QueueSync {
   }
 
   /// 从快照里挑出要存的部分：当前曲目所属服务器的那一段曲目。当前曲目不在服务器上时返回空。
-  static _Pending? planFor(PlayerSnapshot snapshot) {
+  static _Pending? _planFor(PlayerSnapshot snapshot) {
     final current = snapshot.current;
     final serverId = current?.id.sourceId;
     if (current == null || serverId == null) {
@@ -87,7 +87,7 @@ class QueueSync {
   }
 
   void _onSnapshot(PlayerSnapshot snapshot) {
-    final plan = planFor(snapshot);
+    final plan = _planFor(snapshot);
     if (plan == null) {
       _pending = null;
       _timer?.cancel();
@@ -136,17 +136,18 @@ class QueueSync {
       if (remote == null || changed == null || entries.isEmpty) {
         continue;
       }
+      final current = remote.current;
       final age = _now().difference(changed);
       if (age > freshness || age.isNegative) {
         continue;
       }
-      final index = entries.indexWhere((track) => track.id.remoteId == remote.current);
+      final index = entries.indexWhere((track) => track.id.remoteId == current);
       if (index < 0) {
         continue;
       }
       // 和这里正在听的同一首就不必问。
-      final local = planFor(player.snapshot);
-      if (local != null && local.serverId == serverId && local.tracks[local.index].id.remoteId == remote.current) {
+      final local = _planFor(player.snapshot);
+      if (local != null && local.serverId == serverId && local.tracks[local.index].id.remoteId == current) {
         continue;
       }
       final accepted = await ask(
