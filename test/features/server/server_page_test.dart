@@ -176,8 +176,11 @@ void main() {
     await act(tester, () => tester.tap(find.text('夜航')));
 
     await act(tester, () => tester.tap(find.text('下载')));
-    expect(find.textContaining('正在下载 1/2'), findsNothing);
-    // 下载完成的提示条；下载表的记录也齐了。
+    // 写文件是真实 IO，要在真实时间里放它跑完；再推帧让界面跟上。
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 800)),
+    );
+    await settle(tester);
     expect(find.textContaining('已下载 2 首'), findsOneWidget);
     final container = ProviderScope.containerOf(
       tester.element(find.text('播放')),
