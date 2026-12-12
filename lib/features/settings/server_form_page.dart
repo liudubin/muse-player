@@ -207,164 +207,162 @@ class _ServerFormPageState extends ConsumerState<ServerFormPage> {
     final textTheme = Theme.of(context).textTheme;
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: MuseGlassAppBar(
-        title: Text(_isNew ? '添加服务器' : '编辑服务器'),
-      ),
+      appBar: MuseGlassAppBar(title: Text(_isNew ? '添加服务器' : '编辑服务器')),
       body: Padding(
         padding: EdgeInsets.only(
           top: MediaQuery.paddingOf(context).top + kToolbarHeight,
         ),
         child: FutureBuilder(
-        // 已有的服务器先读出来填进表单。
-        future: _loading,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState != ConnectionState.done) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          if (_existing == null && !_isNew) {
-            return const Center(child: Text('这台服务器已经不存在了'));
-          }
-          return Form(
-            key: _formKey,
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16,  150),
-              children: [
-                if (_isNew) ...[
-                  Text('服务器类型', style: textTheme.titleSmall),
+          // 已有的服务器先读出来填进表单。
+          future: _loading,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState != ConnectionState.done) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            if (_existing == null && !_isNew) {
+              return const Center(child: Text('这台服务器已经不存在了'));
+            }
+            return Form(
+              key: _formKey,
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 150),
+                children: [
+                  if (_isNew) ...[
+                    Text('服务器类型', style: textTheme.titleSmall),
+                    const SizedBox(height: 8),
+                    SegmentedButton<SourceKind>(
+                      segments: const [
+                        ButtonSegment(
+                          value: SourceKind.subsonic,
+                          label: Text('Subsonic 兼容'),
+                        ),
+                        ButtonSegment(
+                          value: SourceKind.jellyfin,
+                          label: Text('Jellyfin'),
+                        ),
+                      ],
+                      selected: {_kind},
+                      // 选类型只是切换，不会顺手提交任何东西。
+                      onSelectionChanged: (selection) => setState(() {
+                        _kind = selection.first;
+                        _tested = null;
+                        _testError = null;
+                      }),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(switch (_kind) {
+                      SourceKind.subsonic =>
+                        'Navidrome、Airsonic 这类用 Subsonic 兼容。',
+                      SourceKind.jellyfin => 'Jellyfin 10.8 及以上。',
+                      _ => '',
+                    }, style: textTheme.bodySmall?.copyWith(height: 1.5)),
+                  ] else ...[
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: const Text('服务器类型'),
+                      subtitle: Text(ServerConfig.kindLabel(_kind)),
+                    ),
+                  ],
                   const SizedBox(height: 8),
-                  SegmentedButton<SourceKind>(
-                    segments: const [
-                      ButtonSegment(
-                        value: SourceKind.subsonic,
-                        label: Text('Subsonic 兼容'),
-                      ),
-                      ButtonSegment(
-                        value: SourceKind.jellyfin,
-                        label: Text('Jellyfin'),
-                      ),
-                    ],
-                    selected: {_kind},
-                    // 选类型只是切换，不会顺手提交任何东西。
-                    onSelectionChanged: (selection) => setState(() {
-                      _kind = selection.first;
-                      _tested = null;
-                      _testError = null;
-                    }),
+                  TextFormField(
+                    controller: _address,
+                    keyboardType: TextInputType.url,
+                    textInputAction: TextInputAction.next,
+                    autocorrect: false,
+                    autofillHints: const [AutofillHints.url],
+                    decoration: const InputDecoration(
+                      labelText: '服务器地址',
+                      hintText: 'https://music.example.com',
+                      border: OutlineInputBorder(),
+                    ),
                   ),
-                  const SizedBox(height: 4),
-                  Text(switch (_kind) {
-                    SourceKind.subsonic =>
-                      'Navidrome、Airsonic 这类用 Subsonic 兼容。',
-                    SourceKind.jellyfin => 'Jellyfin 10.8 及以上。',
-                    _ => '',
-                  }, style: textTheme.bodySmall?.copyWith(height: 1.5)),
-                ] else ...[
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: const Text('服务器类型'),
-                    subtitle: Text(ServerConfig.kindLabel(_kind)),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: _username,
+                    textInputAction: TextInputAction.next,
+                    autocorrect: false,
+                    autofillHints: const [AutofillHints.username],
+                    decoration: const InputDecoration(
+                      labelText: '用户名',
+                      border: OutlineInputBorder(),
+                    ),
                   ),
-                ],
-                const SizedBox(height: 8),
-                TextFormField(
-                  controller: _address,
-                  keyboardType: TextInputType.url,
-                  textInputAction: TextInputAction.next,
-                  autocorrect: false,
-                  autofillHints: const [AutofillHints.url],
-                  decoration: const InputDecoration(
-                    labelText: '服务器地址',
-                    hintText: 'https://music.example.com',
-                    border: OutlineInputBorder(),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: _password,
+                    obscureText: true,
+                    autocorrect: false,
+                    enableSuggestions: false,
+                    textInputAction: TextInputAction.next,
+                    autofillHints: const [AutofillHints.password],
+                    decoration: InputDecoration(
+                      labelText: '密码',
+                      // 占位只放补充提示，标签始终在。
+                      hintText: _isNew ? null : '留空表示不修改',
+                      border: const OutlineInputBorder(),
+                    ),
                   ),
-                ),
-                const SizedBox(height: 12),
-                TextFormField(
-                  controller: _username,
-                  textInputAction: TextInputAction.next,
-                  autocorrect: false,
-                  autofillHints: const [AutofillHints.username],
-                  decoration: const InputDecoration(
-                    labelText: '用户名',
-                    border: OutlineInputBorder(),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: _name,
+                    textInputAction: TextInputAction.done,
+                    decoration: const InputDecoration(
+                      labelText: '名字（可选）',
+                      hintText: '留空就用服务器自己的名字',
+                      border: OutlineInputBorder(),
+                    ),
                   ),
-                ),
-                const SizedBox(height: 12),
-                TextFormField(
-                  controller: _password,
-                  obscureText: true,
-                  autocorrect: false,
-                  enableSuggestions: false,
-                  textInputAction: TextInputAction.next,
-                  autofillHints: const [AutofillHints.password],
-                  decoration: InputDecoration(
-                    labelText: '密码',
-                    // 占位只放补充提示，标签始终在。
-                    hintText: _isNew ? null : '留空表示不修改',
-                    border: const OutlineInputBorder(),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                TextFormField(
-                  controller: _name,
-                  textInputAction: TextInputAction.done,
-                  decoration: const InputDecoration(
-                    labelText: '名字（可选）',
-                    hintText: '留空就用服务器自己的名字',
-                    border: OutlineInputBorder(),
-                  ),
-                ),
-                const SizedBox(height: 20),
-                // 错误出现在用户正在操作的地方，并且能被读屏播报。
-                if (_formError != null)
-                  Semantics(
-                    liveRegion: true,
-                    child: Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
-                      child: Text(
-                        _formError!,
-                        style: textTheme.bodyMedium?.copyWith(
-                          color: scheme.error,
+                  const SizedBox(height: 20),
+                  // 错误出现在用户正在操作的地方，并且能被读屏播报。
+                  if (_formError != null)
+                    Semantics(
+                      liveRegion: true,
+                      child: Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: Text(
+                          _formError!,
+                          style: textTheme.bodyMedium?.copyWith(
+                            color: scheme.error,
+                          ),
                         ),
                       ),
                     ),
+                  Row(
+                    children: [
+                      OutlinedButton(
+                        onPressed: _testing || _saving ? null : _test,
+                        child: Text(_testing ? '正在连接…' : '测试连接'),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Semantics(
+                          liveRegion: true,
+                          child: _connectionResult(textTheme, scheme),
+                        ),
+                      ),
+                    ],
                   ),
-                Row(
-                  children: [
-                    OutlinedButton(
-                      onPressed: _testing || _saving ? null : _test,
-                      child: Text(_testing ? '正在连接…' : '测试连接'),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Semantics(
-                        liveRegion: true,
-                        child: _connectionResult(textTheme, scheme),
+                  const SizedBox(height: 20),
+                  FilledButton(
+                    onPressed: _saving || _testing ? null : _save,
+                    child: Text(_saving ? '正在保存…' : '保存'),
+                  ),
+                  if (!_isNew) ...[
+                    const SizedBox(height: 12),
+                    TextButton(
+                      onPressed: _saving || _testing ? null : _remove,
+                      child: Text(
+                        '移除这台服务器',
+                        style: TextStyle(color: scheme.error),
                       ),
                     ),
                   ],
-                ),
-                const SizedBox(height: 20),
-                FilledButton(
-                  onPressed: _saving || _testing ? null : _save,
-                  child: Text(_saving ? '正在保存…' : '保存'),
-                ),
-                if (!_isNew) ...[
-                  const SizedBox(height: 12),
-                  TextButton(
-                    onPressed: _saving || _testing ? null : _remove,
-                    child: Text(
-                      '移除这台服务器',
-                      style: TextStyle(color: scheme.error),
-                    ),
-                  ),
                 ],
-              ],
-            ),
-          );
-        },
+              ),
+            );
+          },
+        ),
       ),
-        )
     );
   }
 

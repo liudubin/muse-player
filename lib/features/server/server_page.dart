@@ -172,43 +172,45 @@ class _ServerSearchPage extends ConsumerWidget {
           top: MediaQuery.paddingOf(context).top + kToolbarHeight,
         ),
         child: results.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, stackTrace) => _ServerError(
-          message: error is MusicSourceException
-              ? error.message
-              : '搜索失败：$error',
-          onRetry: () =>
-              ref.invalidate(serverSearchProvider((serverId, query))),
-        ),
-        data: (results) {
-          if (results.isEmpty) {
-            return const Center(child: Text('没有找到'));
-          }
-          return ListView(
-            padding: const EdgeInsets.only(bottom: 150),
-            children: [
-              if (results.albums.isNotEmpty) ...[
-                const _SectionTitle('专辑'),
-                for (final album in results.albums)
-                  ListTile(
-                    leading: const Icon(Icons.album),
-                    title: Text(album.name),
-                    subtitle: album.artist == null ? null : Text(album.artist!),
-                    onTap: () => context.push(
-                      '/server/$serverId/album/${Uri.encodeComponent(album.id)}',
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (error, stackTrace) => _ServerError(
+            message: error is MusicSourceException
+                ? error.message
+                : '搜索失败：$error',
+            onRetry: () =>
+                ref.invalidate(serverSearchProvider((serverId, query))),
+          ),
+          data: (results) {
+            if (results.isEmpty) {
+              return const Center(child: Text('没有找到'));
+            }
+            return ListView(
+              padding: const EdgeInsets.only(bottom: 150),
+              children: [
+                if (results.albums.isNotEmpty) ...[
+                  const _SectionTitle('专辑'),
+                  for (final album in results.albums)
+                    ListTile(
+                      leading: const Icon(Icons.album),
+                      title: Text(album.name),
+                      subtitle: album.artist == null
+                          ? null
+                          : Text(album.artist!),
+                      onTap: () => context.push(
+                        '/server/$serverId/album/${Uri.encodeComponent(album.id)}',
+                      ),
                     ),
-                  ),
+                ],
+                if (results.tracks.isNotEmpty) ...[
+                  const _SectionTitle('曲目'),
+                  for (final track in results.tracks)
+                    _RemoteTrackTile(track: track, queue: results.tracks),
+                ],
               ],
-              if (results.tracks.isNotEmpty) ...[
-                const _SectionTitle('曲目'),
-                for (final track in results.tracks)
-                  _RemoteTrackTile(track: track, queue: results.tracks),
-              ],
-            ],
-          );
-        },
+            );
+          },
+        ),
       ),
-      )
     );
   }
 }
@@ -348,123 +350,125 @@ class _RemoteCollectionPageState extends ConsumerState<RemoteCollectionPage> {
           top: MediaQuery.paddingOf(context).top + kToolbarHeight,
         ),
         child: collection.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, stackTrace) => _ServerError(
-          message: error is MusicSourceException
-              ? error.message
-              : '读取失败：$error',
-          onRetry: () => ref.invalidate(
-            remoteCollectionProvider((
-              widget.serverId,
-              widget.collectionId,
-              type,
-            )),
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (error, stackTrace) => _ServerError(
+            message: error is MusicSourceException
+                ? error.message
+                : '读取失败：$error',
+            onRetry: () => ref.invalidate(
+              remoteCollectionProvider((
+                widget.serverId,
+                widget.collectionId,
+                type,
+              )),
+            ),
           ),
-        ),
-        data: (collection) {
-          final tracks = collection.tracks;
-          final total = tracks.fold<Duration>(
-            Duration.zero,
-            (sum, track) => sum + (track.duration ?? Duration.zero),
-          );
-          return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 12, 0, 24),
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _CollectionCover(
-                    serverId: widget.serverId,
-                    coverId: collection.coverId,
-                    size: 148,
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          collection.title,
-                          style: textTheme.titleLarge,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        if (collection.subtitle.isNotEmpty) ...[
+          data: (collection) {
+            final tracks = collection.tracks;
+            final total = tracks.fold<Duration>(
+              Duration.zero,
+              (sum, track) => sum + (track.duration ?? Duration.zero),
+            );
+            return ListView(
+              padding: const EdgeInsets.fromLTRB(16, 12, 0, 24),
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _CollectionCover(
+                      serverId: widget.serverId,
+                      coverId: collection.coverId,
+                      size: 148,
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            collection.title,
+                            style: textTheme.titleLarge,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          if (collection.subtitle.isNotEmpty) ...[
+                            const SizedBox(height: 4),
+                            Text(
+                              collection.subtitle,
+                              style: textTheme.bodyMedium,
+                            ),
+                          ],
                           const SizedBox(height: 4),
                           Text(
-                            collection.subtitle,
-                            style: textTheme.bodyMedium,
+                            [
+                              if (tracks.isNotEmpty) '${tracks.length} 首',
+                              if (total > Duration.zero) _minutes(total),
+                            ].join(' · '),
+                            style: textTheme.bodySmall,
                           ),
                         ],
-                        const SizedBox(height: 4),
-                        Text(
-                          [
-                            if (tracks.isNotEmpty) '${tracks.length} 首',
-                            if (total > Duration.zero) _minutes(total),
-                          ].join(' · '),
-                          style: textTheme.bodySmall,
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(0, 16, 16, 8),
-                child: Row(
-                  children: [
-                    FilledButton.icon(
-                      onPressed: tracks.isEmpty
-                          ? null
-                          : () =>
-                                ref.read(depsProvider).player.setTracks(tracks),
-                      icon: const Icon(Icons.play_arrow),
-                      label: const Text('播放'),
-                    ),
-                    const SizedBox(width: 12),
-                    OutlinedButton.icon(
-                      onPressed:
-                          tracks.isEmpty ||
-                              _downloading ||
-                              _type == RemoteCollectionKind.playlist &&
-                                  collection.tracks.isEmpty
-                          ? null
-                          : () => _downloadAll(tracks),
-                      icon: const Icon(Icons.download_outlined),
-                      label: Text(
-                        _downloading
-                            ? '正在下载 $_downloaded/$_downloadTotal…'
-                            : '下载',
                       ),
                     ),
                   ],
                 ),
-              ),
-              // 下载中断的原因，出现在操作的位置，读屏能播报。
-              if (_downloadError != null)
-                Semantics(
-                  liveRegion: true,
-                  child: Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: Text(
-                      _downloadError!,
-                      style: textTheme.bodyMedium?.copyWith(
-                        color: Theme.of(context).colorScheme.error,
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(0, 16, 16, 8),
+                  child: Row(
+                    children: [
+                      FilledButton.icon(
+                        onPressed: tracks.isEmpty
+                            ? null
+                            : () => ref
+                                  .read(depsProvider)
+                                  .player
+                                  .setTracks(tracks),
+                        icon: const Icon(Icons.play_arrow),
+                        label: const Text('播放'),
+                      ),
+                      const SizedBox(width: 12),
+                      OutlinedButton.icon(
+                        onPressed:
+                            tracks.isEmpty ||
+                                _downloading ||
+                                _type == RemoteCollectionKind.playlist &&
+                                    collection.tracks.isEmpty
+                            ? null
+                            : () => _downloadAll(tracks),
+                        icon: const Icon(Icons.download_outlined),
+                        label: Text(
+                          _downloading
+                              ? '正在下载 $_downloaded/$_downloadTotal…'
+                              : '下载',
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                // 下载中断的原因，出现在操作的位置，读屏能播报。
+                if (_downloadError != null)
+                  Semantics(
+                    liveRegion: true,
+                    child: Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Text(
+                        _downloadError!,
+                        style: textTheme.bodyMedium?.copyWith(
+                          color: Theme.of(context).colorScheme.error,
+                        ),
                       ),
                     ),
                   ),
-                ),
-              for (var index = 0; index < tracks.length; index++)
-                _RemoteTrackTile(
-                  track: tracks[index],
-                  queue: tracks,
-                  index: index,
-                ),
-            ],
-          );
-        },
+                for (var index = 0; index < tracks.length; index++)
+                  _RemoteTrackTile(
+                    track: tracks[index],
+                    queue: tracks,
+                    index: index,
+                  ),
+              ],
+            );
+          },
+        ),
       ),
-      )
     );
   }
 }
@@ -500,35 +504,35 @@ class ArtistPage extends ConsumerWidget {
           top: MediaQuery.paddingOf(context).top + kToolbarHeight,
         ),
         child: albums.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, stackTrace) => _ServerError(
-          message: error is MusicSourceException
-              ? error.message
-              : '读取失败：$error',
-          onRetry: () =>
-              ref.invalidate(ArtistPage.albums((serverId, artistId))),
-        ),
-        data: (albums) {
-          if (albums.isEmpty) {
-            return const Center(child: Text('这位艺人还没有专辑'));
-          }
-          return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-            children: [
-              for (final album in albums)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: _AlbumTile(
-                    serverId: serverId,
-                    album: album,
-                    wide: true,
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (error, stackTrace) => _ServerError(
+            message: error is MusicSourceException
+                ? error.message
+                : '读取失败：$error',
+            onRetry: () =>
+                ref.invalidate(ArtistPage.albums((serverId, artistId))),
+          ),
+          data: (albums) {
+            if (albums.isEmpty) {
+              return const Center(child: Text('这位艺人还没有专辑'));
+            }
+            return ListView(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+              children: [
+                for (final album in albums)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: _AlbumTile(
+                      serverId: serverId,
+                      album: album,
+                      wide: true,
+                    ),
                   ),
-                ),
-            ],
-          );
-        },
+              ],
+            );
+          },
+        ),
       ),
-      )
     );
   }
 }
