@@ -32,12 +32,16 @@ class LocalPlayableResolver implements PlayableResolver {
 class SourcePlayableResolver implements PlayableResolver {
   SourcePlayableResolver({
     required this.sourceFor,
+    this.onlineFor,
     this.downloads,
     this.fallback = const LocalPlayableResolver(),
   });
 
   /// 按服务器标识取一个可用的来源；取不到时抛出说得清的原因。
   final Future<MusicSource> Function(String sourceId) sourceFor;
+
+  /// 按平台名取在线来源（`netease`、`qq`）；没有接入在线平台时为空。
+  final Future<MusicSource?> Function(String platform)? onlineFor;
 
   /// 已下载曲目的存放处；没有接入下载功能时为空。
   final DownloadLookup? downloads;
@@ -46,6 +50,15 @@ class SourcePlayableResolver implements PlayableResolver {
   @override
   Future<Playable?> resolve(Track track) async {
     final id = track.id;
+    if (id.kind == SourceKind.online) {
+      // 在线平台的地址有时效，每次播之前重新解析；来源自己知道怎么拿。
+      final platform = id.value.split(':').first;
+      final source = await onlineFor?.call(platform);
+      if (source is! OnlinePlayable) {
+        throw MusicSourceException('没有接入 $platform');
+      }
+      return source.playUrl(track);
+    }
     if (id.kind == SourceKind.subsonic || id.kind == SourceKind.jellyfin) {
       final sourceId = id.sourceId;
       if (sourceId == null || sourceId.isEmpty) {
@@ -60,6 +73,11 @@ class SourcePlayableResolver implements PlayableResolver {
     }
     return fallback.resolve(track);
   }
+}
+
+/// 在线平台解析播放地址的异步路径：地址有时效，不能在同步的 resolvePlayable 里给。
+abstract interface class OnlinePlayable {
+  Future<Playable?> playUrl(Track track);
 }
 
 /// 下载查询的最小接口：解析器只关心「本地有没有文件」。
