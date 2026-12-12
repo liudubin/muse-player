@@ -60,30 +60,32 @@ class NetEaseCrypto {
   }
 
   static String _aesCbc(String plain, String key) {
-    final cipher = PaddedBlockCipherImpl(PKCS7Padding(), CBCBlockCipher(AESEngine()))
-      ..init(
-        true,
-        PaddedBlockCipherParameters<ParametersWithIV<KeyParameter>, Null>(
-          ParametersWithIV(KeyParameter(utf8.encode(key)), utf8.encode(iv)),
-          null,
-        ),
-      );
+    final cipher =
+        PaddedBlockCipherImpl(PKCS7Padding(), CBCBlockCipher(AESEngine()))
+          ..init(
+            true,
+            PaddedBlockCipherParameters<ParametersWithIV<KeyParameter>, Null>(
+              ParametersWithIV(KeyParameter(utf8.encode(key)), utf8.encode(iv)),
+              null,
+            ),
+          );
     return base64.encode(_run(cipher, utf8.encode(plain)));
   }
 
   static String _aesEcbHex(String plain, String key) {
-    final cipher = PaddedBlockCipherImpl(PKCS7Padding(), ECBBlockCipher(AESEngine()))
-      ..init(
-        true,
-        PaddedBlockCipherParameters<KeyParameter, Null>(
-          KeyParameter(utf8.encode(key)),
-          null,
-        ),
-      );
-    return _run(cipher, utf8.encode(plain))
-        .map((b) => b.toRadixString(16).padLeft(2, '0'))
-        .join()
-        .toUpperCase();
+    final cipher =
+        PaddedBlockCipherImpl(PKCS7Padding(), ECBBlockCipher(AESEngine()))
+          ..init(
+            true,
+            PaddedBlockCipherParameters<KeyParameter, Null>(
+              KeyParameter(utf8.encode(key)),
+              null,
+            ),
+          );
+    return _run(
+      cipher,
+      utf8.encode(plain),
+    ).map((b) => b.toRadixString(16).padLeft(2, '0')).join().toUpperCase();
   }
 
   static Uint8List _run(PaddedBlockCipher cipher, Uint8List input) {
