@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../audio/player_controller.dart';
 import '../data/db/database.dart';
 import '../data/library/library_manager.dart';
+import '../data/lyrics/lrclib_api.dart';
 import '../data/lyrics/lyrics_resolver.dart';
 import '../domain/track.dart';
 import 'app_dependencies.dart';
@@ -117,6 +118,8 @@ final libraryActionProvider =
     );
 
 /// 找歌词的策略；演示模式覆盖成带固定歌词的版本，这样歌词页有内容可拍。
-final lyricsResolverProvider = Provider<LyricsResolver>(
-  (ref) => const LyricsResolver(),
-);
+final lyricsResolverProvider = Provider<LyricsResolver>((ref) {
+  final api = LrcLibApi();
+  ref.onDispose(api.close);
+  return LyricsResolver(online: api);
+});

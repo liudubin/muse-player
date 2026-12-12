@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import '../../domain/track.dart';
 import 'lrc.dart';
+import 'lrclib_api.dart';
 
 /// 找一首歌的歌词。
 ///
@@ -14,6 +15,7 @@ class LyricsResolver {
     this.encoding = utf8,
     this.overrides = const {},
     this.overridesByTitle = const {},
+    this.online,
   });
 
   /// 文件编码：LRC 绝大多数是 UTF-8；GBK 的老文件需要额外依赖，遇到了再加。
@@ -24,6 +26,9 @@ class LyricsResolver {
 
   /// 按标题给的歌词：曲目经过数据库往返后标识会变，演示模式按标题对更稳。
   final Map<String, Lyrics> overridesByTitle;
+
+  /// 本地找不到时问的在线歌词库；不传就只认本地文件。
+  final LrcLibApi? online;
 
   Future<Lyrics> resolve(Track track) async {
     final byKey = overrides[track.id.key];
@@ -39,15 +44,21 @@ class LyricsResolver {
       '${audio.parent.path}${Platform.pathSeparator}'
       '${_basenameWithoutExtension(audio.path)}.lrc',
     );
-    if (!await lrc.exists()) {
-      return const Lyrics.none();
+    if (await lrc.exists()) {
+      final bytes = await lrc.readAsBytes();
+      final lyrics = parseLrc(_decode(bytes));
+      if (lyrics.hasLines || lyrics.isInstrumental) return lyrics;
     }
-    final bytes = await lrc.readAsBytes();
-    final text = _decode(bytes);
-    final lyrics = parseLrc(text);
-    return lyrics.hasLines || lyrics.isInstrumental
-        ? lyrics
-        : const Lyrics.none();
+    // 本地没有：远端曲目、或者本地曲目没配 .lrc，再问在线歌词库。
+    final api = online;
+    if (api == null) return const Lyrics.none();
+    final artist = track.artist ?? track.albumArtist;
+    if (artist == null || artist.isEmpty) return const Lyrics.none();
+    return api.find(
+      artist: artist,
+      title: track.title,
+      duration: track.duration,
+    );
   }
 
   /// 去掉最后一个扩展名；隐藏文件（以点开头、没有其它扩展名）整个保留。
