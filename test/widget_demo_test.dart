@@ -211,4 +211,36 @@ void main() {
     await closeApp(tester);
     handle.dispose();
   }, timeout: const Timeout(Duration(seconds: 90)));
+
+  testWidgets('画面 server：服务器首页有最近添加、歌单与艺人，内容是固定的', (tester) async {
+    final handle = tester.ensureSemantics();
+    await pumpDemo(tester, 'server', settleFor: const Duration(milliseconds: 3200));
+
+    expect(find.text('最近添加'), findsOneWidget);
+    expect(find.text('夜航'), findsOneWidget);
+    expect(find.text('慢船'), findsOneWidget);
+    expect(find.text('夜跑'), findsOneWidget);
+    expect(find.text('12 首'), findsOneWidget);
+    expect(find.text('远灯'), findsWidgets);
+    expect(find.text('苏晚'), findsOneWidget);
+    expect(find.textContaining('HTTP'), findsNothing);
+
+    await closeApp(tester);
+    handle.dispose();
+  }, timeout: const Timeout(Duration(seconds: 90)));
+
+  testWidgets('画面 server-album：专辑页有封面、说明、播放和曲目', (tester) async {
+    final handle = tester.ensureSemantics();
+    await pumpDemo(tester, 'server-album', settleFor: const Duration(milliseconds: 3600));
+
+    expect(find.text('夜航'), findsOneWidget);
+    expect(find.text('远灯 · 2026'), findsOneWidget);
+    expect(find.textContaining('6 首'), findsOneWidget);
+    expect(find.text('播放'), findsOneWidget);
+    expect(find.text('夜车窗外'), findsOneWidget);
+    expect(find.text('隧道尽头'), findsOneWidget);
+
+    await closeApp(tester);
+    handle.dispose();
+  }, timeout: const Timeout(Duration(seconds: 90)));
 }

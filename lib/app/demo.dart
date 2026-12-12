@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:drift/native.dart';
 import 'package:flutter/services.dart' show rootBundle;
@@ -35,6 +36,8 @@ class DemoPlan {
     'radio',
     'settings',
     'server-form',
+    'server',
+    'server-album',
   ];
 
   /// 参数里没有 `--muse-demo` 时返回 null，应用按正常方式启动。
@@ -136,6 +139,137 @@ class DemoCatalog {
       make('海上来信', '苏晚', '慢船', 227, 3),
       make('慢船', '苏晚', '慢船', 372, 3),
       make('灯下', '木岛', '夜航', 245, 1),
+    ];
+  }
+}
+
+/// 截图用的 Subsonic 服务器：首页、专辑、歌单、艺人与搜索都返回固定的虚构内容，不联网；
+/// 封面用随包的四张演示图。
+class DemoLibraryServer extends http.BaseClient {
+  DemoLibraryServer({Future<Uint8List> Function(String asset)? loadAsset})
+    : _loadAsset = loadAsset ?? _loadFromBundle;
+
+  final Future<Uint8List> Function(String asset) _loadAsset;
+
+  static Future<Uint8List> _loadFromBundle(String asset) async {
+    final data = await rootBundle.loadData(asset);
+    return data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
+  }
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) async {
+    final view = request.url.path.split('/').last;
+    if (view == 'getCoverArt.view') {
+      final id = request.url.queryParameters['id'] ?? 'al-1';
+      final digit = int.tryParse(id.split('-').last) ?? 1;
+      final asset = 'assets/demo/covers/cover-0${digit % 4 + 1}.jpg';
+      try {
+        final bytes = await _loadAsset(asset);
+        return http.StreamedResponse(
+          Stream.value(bytes),
+          200,
+          headers: {'content-type': 'image/jpeg'},
+        );
+      } on Exception {
+        return http.StreamedResponse(const Stream<int>.empty(), 404);
+      }
+    }
+    final body = switch (view) {
+      'ping.view' => {'serverVersion': '0.53.3'},
+      'getAlbumList2.view' => {
+        'albumList2': {'album': [for (final album in _albums.values) album]},
+      },
+      'getArtists.view' => {
+        'artists': {
+          'index': [
+            {
+              'name': 'L',
+              'artist': [
+                {'id': 'ar-1', 'name': '远灯', 'coverArt': 'ar-1', 'albumCount': 2},
+                {'id': 'ar-2', 'name': '林之洋', 'coverArt': 'ar-2', 'albumCount': 1},
+              ],
+            },
+            {
+              'name': 'S',
+              'artist': [
+                {'id': 'ar-3', 'name': '苏晚', 'coverArt': 'ar-3', 'albumCount': 2},
+                {'id': 'ar-4', 'name': '无名乐队', 'coverArt': 'ar-4', 'albumCount': 1},
+              ],
+            },
+          ],
+        },
+      },
+      'getPlaylists.view' => {
+        'playlists': {
+          'playlist': [
+            {'id': 'pl-1', 'name': '夜跑', 'songCount': 12, 'duration': 2540, 'coverArt': 'pl-1'},
+            {'id': 'pl-2', 'name': '开车', 'songCount': 8, 'duration': 1712, 'coverArt': 'pl-2'},
+            {'id': 'pl-3', 'name': '雨天', 'songCount': 15, 'duration': 3390, 'coverArt': 'pl-3'},
+          ],
+        },
+      },
+      'getAlbum.view' => {
+        'album': {..._albums[request.url.queryParameters['id']] ?? _albums.values.first, 'song': _songsOf(request.url.queryParameters['id'] ?? '')},
+      },
+      'getArtist.view' => {
+        'artist': {'id': request.url.queryParameters['id'], 'name': '远灯', 'album': _albums.values.toList()},
+      },
+      'search3.view' => {
+        'searchResult3': {
+          'album': [_albums['al-1']!, _albums['al-6']!],
+          'artist': [
+            {'id': 'ar-1', 'name': '远灯', 'coverArt': 'ar-1', 'albumCount': 2},
+          ],
+          'song': [
+            ..._songsOf('al-1').take(3),
+            ..._songsOf('al-6').take(2),
+          ],
+        },
+      },
+      _ => const <String, Object?>{},
+    };
+    return http.StreamedResponse(
+      Stream.value(utf8.encode(jsonEncode({'subsonic-response': {'status': 'ok', 'version': '1.16.1', 'type': 'navidrome', ...body}}))),
+      200,
+      headers: {'content-type': 'application/json; charset=utf-8'},
+    );
+  }
+
+  static final Map<String, Map<String, Object?>> _albums = {
+    'al-1': {'id': 'al-1', 'name': '夜航', 'artist': '远灯', 'artistId': 'ar-1', 'coverArt': 'al-1', 'songCount': 6, 'duration': 1284, 'year': 2026, 'created': '2026-05-01T09:30:00.000Z'},
+    'al-2': {'id': 'al-2', 'name': '慢船', 'artist': '苏晚', 'artistId': 'ar-3', 'coverArt': 'al-2', 'songCount': 9, 'duration': 2417, 'year': 2025, 'created': '2026-04-12T08:00:00.000Z'},
+    'al-3': {'id': 'al-3', 'name': '雾中列车', 'artist': '远灯', 'artistId': 'ar-1', 'coverArt': 'al-3', 'songCount': 8, 'duration': 2033, 'year': 2024, 'created': '2026-03-02T10:00:00.000Z'},
+    'al-4': {'id': 'al-4', 'name': '南方的夏天', 'artist': '林之洋', 'artistId': 'ar-2', 'coverArt': 'al-4', 'songCount': 10, 'duration': 2688, 'year': 2025, 'created': '2026-02-18T12:00:00.000Z'},
+    'al-5': {'id': 'al-5', 'name': '雨停之后', 'artist': '苏晚', 'artistId': 'ar-3', 'coverArt': 'al-5', 'songCount': 7, 'duration': 1902, 'year': 2023, 'created': '2026-01-25T09:00:00.000Z'},
+    'al-6': {'id': 'al-6', 'name': '深夜电台', 'artist': '无名乐队', 'artistId': 'ar-4', 'coverArt': 'al-6', 'songCount': 11, 'duration': 2960, 'year': 2026, 'created': '2025-12-30T23:00:00.000Z'},
+  };
+
+  static const _titles = {
+    'al-1': ['夜车窗外', '末班车站', '路灯下', '沿海公路', '凌晨三点', '隧道尽头'],
+    'al-2': ['慢船', '港口', '咸风', '旧船票', '灯塔', '潮汐', '锚', '海上来信', '返航'],
+    'al-3': ['雾中列车', '第一节车厢', '窗外有雾', '过桥', '终点站', '信号灯', '夜行', '到站'],
+    'al-4': ['南方的夏天', '蝉鸣', '冰镇汽水', '午后的雨', '树荫', '晚风', '夜市', '凉茶', '竹席', '蒲扇'],
+    'al-5': ['雨停之后', '水洼', '屋檐', '湿漉漉的街', '云缝里', '彩虹之前', '放晴'],
+    'al-6': ['深夜电台', '失眠者', '点歌', '热线', '电波', '午夜新闻', '最后一通电话', '片尾曲', '杂音', '收听', '晚安'],
+  };
+
+  static List<Map<String, Object?>> _songsOf(String albumId) {
+    final album = _albums[albumId];
+    final titles = _titles[albumId] ?? const <String>[];
+    return [
+      for (var i = 0; i < titles.length; i++)
+        {
+          'id': '$albumId-${i + 1}',
+          'title': titles[i],
+          'album': album?['name'] ?? '',
+          'artist': album?['artist'] ?? '',
+          'track': i + 1,
+          'coverArt': albumId,
+          'duration': 180 + (i * 37) % 120,
+          'suffix': 'mp3',
+          'bitRate': 320,
+          'type': 'music',
+        },
     ];
   }
 }
@@ -351,6 +485,24 @@ Future<void> runDemoPlan(
     await Future<void>.delayed(const Duration(milliseconds: 800));
     if (plan.screen == 'server-form') {
       router.push('/settings/servers/new');
+    }
+    return;
+  }
+  if (plan.screen == 'server' || plan.screen == 'server-album') {
+    // 资料库里有本地曲目，顶部才看得见服务器这一排；点进去看最近添加。
+    await deps.db.upsertServer(kDemoServer);
+    final container = router.routerDelegate.navigatorKey.currentContext;
+    if (container != null && container.mounted) {
+      await ProviderScope.containerOf(
+        container,
+        listen: false,
+      ).read(secretStoreProvider).write(ServerConnector.passwordKey(kDemoServer.id), 'demo');
+    }
+    router.push('/server/${kDemoServer.id}');
+    await Future<void>.delayed(const Duration(milliseconds: 1200));
+    if (plan.screen == 'server-album') {
+      router.push('/server/${kDemoServer.id}/album/al-1');
+      await Future<void>.delayed(const Duration(milliseconds: 800));
     }
     return;
   }

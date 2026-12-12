@@ -376,6 +376,8 @@ jobs:
             shoot radio light 10
             shoot settings light 10
             shoot server-form light 10
+            shoot server light 10
+            shoot server-album light 10
             xcrun simctl terminate "$DEVICE" "$BUNDLE_ID" || true
             xcrun simctl status_bar "$DEVICE" clear || true
             xcrun simctl shutdown "$DEVICE" || true

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../audio/playable_resolver.dart';
+import '../data/providers/server_connector.dart';
 import '../data/settings/secret_store.dart';
 import '../features/radio/radio_providers.dart';
 import '../features/settings/server_providers.dart';
@@ -33,6 +34,9 @@ class _MuseAppState extends State<MuseApp> {
   /// 演示模式下的电台目录：固定内容，不联网，截图可复现。
   DemoRadioDirectory? _demoDirectory;
 
+  /// 演示模式下的秘密只放在内存里，连接服务器的那套流程和界面共用它。
+  MemorySecretStore? _demoSecrets;
+
   @override
   void dispose() {
     _demoDirectory?.close();
@@ -60,9 +64,19 @@ class _MuseAppState extends State<MuseApp> {
           radioBrowserApiProvider.overrideWithValue(
             _demoDirectory ??= DemoRadioDirectory(),
           ),
-        // 演示模式不碰系统钥匙串。
+        // 演示模式不碰系统钥匙串；服务器是固定内容的假服务器，不联网。
         if (widget.demo != null)
-          secretStoreProvider.overrideWithValue(MemorySecretStore()),
+          secretStoreProvider.overrideWithValue(
+            _demoSecrets ??= MemorySecretStore(),
+          ),
+        if (widget.demo != null)
+          serverConnectorProvider.overrideWithValue(
+            ServerConnector(
+              db: widget.deps.db,
+              secrets: _demoSecrets!,
+              clientFactory: DemoLibraryServer.new,
+            ),
+          ),
       ],
       // 播放器在状态管理建好之后才会知道该向哪台服务器要播放地址。
       child: _ResolverInstaller(
