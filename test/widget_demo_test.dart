@@ -226,7 +226,8 @@ void main() {
     expect(find.text('夜跑'), findsOneWidget);
     expect(find.text('12 首'), findsOneWidget);
     expect(find.text('远灯'), findsWidgets);
-    expect(find.text('苏晚'), findsOneWidget);
+    // 苏晚既是专辑的署名，也是艺人一排里的标签。
+    expect(find.text('苏晚'), findsNWidgets(2));
     expect(find.textContaining('HTTP'), findsNothing);
 
     await closeApp(tester);
