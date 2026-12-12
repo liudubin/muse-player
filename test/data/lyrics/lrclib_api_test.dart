@@ -16,11 +16,11 @@ void main() {
           expect(request.url.queryParameters['artist_name'], '远灯');
           expect(request.url.queryParameters['track_name'], '夜车窗外');
           expect(request.url.queryParameters['duration'], '232');
-          return http.Response(
-            jsonEncode({
+          return http.Response.bytes(
+            utf8.encode(jsonEncode({
               'syncedLyrics': '[00:01.00]第一句\n[00:05.00]第二句',
               'plainLyrics': '第一句\n第二句',
-            }),
+            })),
             200,
           );
         }),
@@ -36,8 +36,8 @@ void main() {
     test('只有纯歌词时全部放在零秒', () async {
       final api = LrcLibApi(
         client: MockClient(
-          (_) async => http.Response(
-            jsonEncode({'plainLyrics': '第一句\n\n第二句\n'}),
+          (_) async => http.Response.bytes(
+            utf8.encode(jsonEncode({'plainLyrics': '第一句\n\n第二句\n'})),
             200,
           ),
         ),
@@ -57,7 +57,10 @@ void main() {
     test('服务端标了纯音乐', () async {
       final api = LrcLibApi(
         client: MockClient(
-          (_) async => http.Response(jsonEncode({'instrumental': true}), 200),
+          (_) async => http.Response.bytes(
+              utf8.encode(jsonEncode({'instrumental': true})),
+              200,
+            ),
         ),
       );
       expect(
@@ -106,8 +109,8 @@ void main() {
           client: MockClient((request) async {
             askedArtist = request.url.queryParameters['artist_name'];
             askedTitle = request.url.queryParameters['track_name'];
-            return http.Response(
-              jsonEncode({'syncedLyrics': '[00:01.00]在线找到的'}),
+            return http.Response.bytes(
+              utf8.encode(jsonEncode({'syncedLyrics': '[00:01.00]在线找到的'})),
               200,
             );
           }),
