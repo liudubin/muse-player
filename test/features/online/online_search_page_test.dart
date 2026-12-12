@@ -75,7 +75,7 @@ void main() {
           secretStoreProvider.overrideWithValue(secrets),
           neteaseSourceProvider.overrideWith((ref) async => source),
         ],
-        child: const MaterialApp(home: OnlineSearchPage()),
+        child: const MaterialApp(home: OnlineSearchPage(platform: 'netease')),
       ),
     );
     await tester.pump();
