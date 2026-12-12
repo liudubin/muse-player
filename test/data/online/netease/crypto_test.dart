@@ -78,19 +78,17 @@ String _secretKeyFor(int seed) {
 }
 
 Uint8List _aesCbcDecrypt(Uint8List cipherText, String key) {
-  final cipher = PaddedBlockCipherImpl(
-    PKCS7Padding(),
-    CBCBlockCipher(AESEngine()),
-  )..init(
-    false,
-    PaddedBlockCipherParameters<ParametersWithIV<KeyParameter>, Null>(
-      ParametersWithIV(
-        KeyParameter(utf8.encode(key)),
-        utf8.encode(NetEaseCrypto.iv),
-      ),
-      null,
-    ),
-  );
+  final cipher =
+      PaddedBlockCipherImpl(PKCS7Padding(), CBCBlockCipher(AESEngine()))..init(
+        false,
+        PaddedBlockCipherParameters<ParametersWithIV<KeyParameter>, Null>(
+          ParametersWithIV(
+            KeyParameter(utf8.encode(key)),
+            utf8.encode(NetEaseCrypto.iv),
+          ),
+          null,
+        ),
+      );
   final out = Uint8List(cipher.getOutputSize(cipherText.length));
   var len = cipher.processBlock(cipherText, 0, cipherText.length, out, 0);
   len += cipher.doFinal(out, len);
@@ -98,16 +96,14 @@ Uint8List _aesCbcDecrypt(Uint8List cipherText, String key) {
 }
 
 Uint8List _aesEcbDecrypt(Uint8List cipherText, String key) {
-  final cipher = PaddedBlockCipherImpl(
-    PKCS7Padding(),
-    ECBBlockCipher(AESEngine()),
-  )..init(
-    false,
-    PaddedBlockCipherParameters<KeyParameter, Null>(
-      KeyParameter(utf8.encode(key)),
-      null,
-    ),
-  );
+  final cipher =
+      PaddedBlockCipherImpl(PKCS7Padding(), ECBBlockCipher(AESEngine()))..init(
+        false,
+        PaddedBlockCipherParameters<KeyParameter, Null>(
+          KeyParameter(utf8.encode(key)),
+          null,
+        ),
+      );
   final out = Uint8List(cipher.getOutputSize(cipherText.length));
   var len = cipher.processBlock(cipherText, 0, cipherText.length, out, 0);
   len += cipher.doFinal(out, len);
