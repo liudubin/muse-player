@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:muse_player/audio/audio_backend.dart';
@@ -25,13 +26,15 @@ void main() {
       repeat: LoopMode.off,
     );
     await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          body: LyricsView(
+      ProviderScope(
+        child: MaterialApp(
+          home: Scaffold(
+            body: LyricsView(
             controller: _FakeController(),
             snapshot: snapshot,
             lyrics: lyrics,
-            onBack: () {},
+              onBack: () {},
+            ),
           ),
         ),
       ),
