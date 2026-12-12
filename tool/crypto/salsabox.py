@@ -216,9 +216,8 @@ def _stream(subkey, nonce8, length):
 
 
 def secretbox(message, nonce24, shared32):
-    """NaCl secretbox：subkey = beforenm 经 nonce 前 16 字节再派生；流前 32 字节作 MAC 钥匙。"""
-    beforenm = hsalsa20(shared32, bytes(16))
-    subkey = hsalsa20(beforenm, nonce24[:16])
+    """NaCl secretbox：钥匙就是 XSalsa20 钥匙，经 nonce 前 16 字节派生子钥匙；流前 32 字节作 MAC 钥匙。"""
+    subkey = hsalsa20(shared32, nonce24[:16])
     stream = _stream(subkey, nonce24[16:24], 32 + len(message))
     cipher = bytes(m ^ s for m, s in zip(message, stream[32:]))
     return poly1305(stream[:32], cipher) + cipher
@@ -226,8 +225,7 @@ def secretbox(message, nonce24, shared32):
 
 def secretbox_open(boxed, nonce24, shared32):
     mac, cipher = boxed[:16], boxed[16:]
-    beforenm = hsalsa20(shared32, bytes(16))
-    subkey = hsalsa20(beforenm, nonce24[:16])
+    subkey = hsalsa20(shared32, nonce24[:16])
     stream = _stream(subkey, nonce24[16:24], 32 + len(cipher))
     if poly1305(stream[:32], cipher) != mac:
         raise ValueError("secretbox 校验失败")
@@ -238,14 +236,14 @@ def sealed_box(message, recipient_pk32, esk32):
     epk = _enc(x25519(esk32, (9).to_bytes(32, "little")))
     nonce = hashlib.blake2b(epk + recipient_pk32, digest_size=24).digest()
     shared = _enc(x25519(esk32, recipient_pk32))
-    return epk + secretbox(message, nonce, shared)
+    return epk + secretbox(message, nonce, hsalsa20(shared, bytes(16)))
 
 
 def sealed_box_open(sealed, recipient_sk32, recipient_pk32):
     epk, boxed = sealed[:32], sealed[32:]
     nonce = hashlib.blake2b(epk + recipient_pk32, digest_size=24).digest()
     shared = _enc(x25519(recipient_sk32, epk))
-    return secretbox_open(boxed, nonce, shared)
+    return secretbox_open(boxed, nonce, hsalsa20(shared, bytes(16)))
 
 
 def keypair_from_seed(seed32):
