@@ -182,6 +182,13 @@ void main() {
     }
     // ignore: avoid_print
     print('DIAG spinner=${find.byType(CircularProgressIndicator).evaluate().length} requests=${server.requests}');
+    final container = ProviderScope.containerOf(tester.element(find.text('楼上的音乐')), listen: false);
+    // ignore: avoid_print
+    print('DIAG home=${container.read(serverHomeProvider('x'))}');
+    for (final server_ in await flush(tester, () => container.read(depsProvider).db.select(container.read(depsProvider).db.servers).get())) {
+      // ignore: avoid_print
+      print('DIAG home2=${container.read(serverHomeProvider(server_.id))}');
+    }
     expect(find.textContaining('HTTP 503'), findsOneWidget);
 
     server.down = false;
