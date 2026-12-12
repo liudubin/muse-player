@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/providers.dart';
 import '../../data/db/database.dart' show ServerRowMapper;
 import '../../domain/library_models.dart';
-import '../../domain/music_source.dart';
 import '../../domain/server.dart';
 import '../../domain/track.dart';
 import '../settings/server_providers.dart';

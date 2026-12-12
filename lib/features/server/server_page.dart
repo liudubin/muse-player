@@ -7,6 +7,7 @@ import '../../audio/player_controller.dart';
 import '../../domain/library_models.dart';
 import '../../domain/track.dart';
 import '../../widgets/tap_icon.dart';
+import '../settings/server_providers.dart';
 import 'server_providers.dart';
 
 /// 一台服务器的首页：最近添加、歌单、艺人，顶部可以搜索。
@@ -462,7 +463,7 @@ class _AlbumTile extends StatelessWidget {
           ),
       ],
     );
-    final onTap = () => context.push(
+    void onTap() => context.push(
       '/server/$serverId/album/${Uri.encodeComponent(album.id)}',
     );
     final semantics = Semantics(

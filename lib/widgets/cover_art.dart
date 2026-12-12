@@ -50,12 +50,11 @@ class CoverArt extends ConsumerWidget {
     final image = provider == null
         ? _PlaceholderCover(track: track)
         : Image(
-            image: provider,
+            // 列表里的缩略图不需要原图那么大的解码尺寸。
+            image: ResizeImage(provider, width: size > 200 ? 1024 : 256),
             width: size,
             height: size,
             fit: BoxFit.cover,
-            // 列表里的缩略图不需要原图那么大的解码尺寸。
-            cacheWidth: size > 200 ? 1024 : 256,
             errorBuilder: (context, error, stackTrace) =>
                 _PlaceholderCover(track: track),
           );
