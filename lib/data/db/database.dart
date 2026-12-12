@@ -4,6 +4,7 @@ import 'package:drift_flutter/drift_flutter.dart';
 import '../../domain/radio_station.dart';
 import '../../domain/server.dart';
 import '../../domain/track.dart';
+import '../../domain/track.dart';
 import 'tables.dart';
 
 export 'tables.dart';
@@ -21,6 +22,7 @@ part 'database.g.dart';
     QueueSnapshots,
     RadioStations,
     Servers,
+    DownloadedTracks,
   ],
 )
 class MuseDatabase extends _$MuseDatabase {
@@ -29,7 +31,7 @@ class MuseDatabase extends _$MuseDatabase {
   factory MuseDatabase.open() => MuseDatabase(driftDatabase(name: 'muse'));
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -42,6 +44,10 @@ class MuseDatabase extends _$MuseDatabase {
       // 第 3 版加入自托管服务器。
       if (from < 3) {
         await m.createTable(servers);
+      }
+      // 第 4 版加入已下载的曲目。
+      if (from < 4) {
+        await m.createTable(downloadedTracks);
       }
     },
   );
@@ -155,6 +161,39 @@ class MuseDatabase extends _$MuseDatabase {
       mode: InsertMode.insertOrIgnore,
     );
     return (select(playlists)..where((row) => row.id.equals(id))).getSingle();
+  }
+
+  /// 一首曲目的下载记录；没下载过返回空。
+  Future<DownloadRow?> downloadedTrack(String trackKey) {
+    final query = select(downloadedTracks)..where((row) => row.trackKey.equals(trackKey));
+    return query.getSingleOrNull();
+  }
+
+  /// 记录一次下载完成。
+  Future<void> recordDownload({
+    required String trackKey,
+    required String serverId,
+    required String remoteId,
+    required String filePath,
+    required int sizeBytes,
+    required DateTime at,
+  }) {
+    return into(downloadedTracks).insertOnConflictUpdate(
+      DownloadedTracksCompanion.insert(
+        trackKey: trackKey,
+        serverId: serverId,
+        remoteId: remoteId,
+        filePath: filePath,
+        sizeBytes: Value(sizeBytes),
+        downloadedAt: at,
+      ),
+    );
+  }
+
+  /// 删除下载记录；文件由调用方删除。
+  Future<int> removeDownload(String trackKey) {
+    final query = delete(downloadedTracks)..where((row) => row.trackKey.equals(trackKey));
+    return query.go();
   }
 
   /// 全部歌单，按名字排。

@@ -147,3 +147,18 @@ class Servers extends Table {
   @override
   Set<Column> get primaryKey => {id};
 }
+
+/// 已下载到本地的远端曲目。播放时优先用本地文件，断网也能播。
+@DataClassName('DownloadRow')
+class DownloadedTracks extends Table {
+  /// 曲目标识的字符串形式（TrackId.key），例如 subsonic:<serverId>:<remoteId>。
+  TextColumn get trackKey => text()();
+  TextColumn get serverId => text()();
+  TextColumn get remoteId => text()();
+  TextColumn get filePath => text()();
+  IntColumn get sizeBytes => integer().nullable()();
+  DateTimeColumn get downloadedAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {trackKey};
+}

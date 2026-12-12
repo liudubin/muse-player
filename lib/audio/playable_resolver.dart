@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import '../domain/library_models.dart';
 import '../domain/music_source.dart';
 import '../domain/track.dart';
@@ -26,14 +28,19 @@ class LocalPlayableResolver implements PlayableResolver {
 }
 
 /// 按曲目的来源分发：远端曲目交给它所属服务器的来源，其余交给 [fallback]。
+/// 有 [downloads] 时先查本地已下载的文件——下载过的歌断网也能播。
 class SourcePlayableResolver implements PlayableResolver {
   SourcePlayableResolver({
     required this.sourceFor,
+    this.downloads,
     this.fallback = const LocalPlayableResolver(),
   });
 
   /// 按服务器标识取一个可用的来源；取不到时抛出说得清的原因。
   final Future<MusicSource> Function(String sourceId) sourceFor;
+
+  /// 已下载曲目的存放处；没有接入下载功能时为空。
+  final DownloadLookup? downloads;
   final PlayableResolver fallback;
 
   @override
@@ -44,11 +51,20 @@ class SourcePlayableResolver implements PlayableResolver {
       if (sourceId == null || sourceId.isEmpty) {
         throw const MusicSourceException('这首曲子不知道属于哪台服务器');
       }
+      final local = await downloads?.localFile(track);
+      if (local != null) {
+        return Playable(track: track, uri: Uri.file(local.path));
+      }
       final source = await sourceFor(sourceId);
       return source.resolvePlayable(track);
     }
     return fallback.resolve(track);
   }
+}
+
+/// 下载查询的最小接口：解析器只关心「本地有没有文件」。
+abstract interface class DownloadLookup {
+  Future<File?> localFile(Track track);
 }
 
 /// 可以事后安装委托的解析器：应用一启动时只有本地，状态管理建好之后再装上服务器。
