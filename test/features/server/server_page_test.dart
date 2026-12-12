@@ -183,6 +183,7 @@ void main() {
       );
     }
     // ignore: avoid_print
+<<<<<<< HEAD
     print('DIAG spinner=${find.byType(CircularProgressIndicator).evaluate().length} requests=${server.requests}');
     final container = ProviderScope.containerOf(
       tester.element(find.text('楼上的音乐')),
@@ -196,6 +197,11 @@ void main() {
       // ignore: avoid_print
       print('DIAG home=${container.read(serverHomeProvider(server_.id))}');
     }
+=======
+    print(
+      'DIAG spinner=${find.byType(CircularProgressIndicator).evaluate().length} requests=${server.requests}',
+    );
+>>>>>>> main
     expect(find.textContaining('HTTP 503'), findsOneWidget);
 
     server.down = false;
