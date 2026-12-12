@@ -5,7 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:material_ui/material_ui.dart' show Icons, Size, SizedBox;
+import 'package:material_ui/material_ui.dart'
+    show CircularProgressIndicator, Icons, Size, SizedBox, Text;
 import 'package:muse_player/app/app_dependencies.dart';
 import 'package:muse_player/app/demo.dart';
 import 'package:muse_player/app/muse_app.dart';
@@ -130,7 +131,8 @@ void main() {
     await act(tester, () => tester.tap(find.text('楼上的音乐')));
     expect(find.text('最近添加'), findsOneWidget);
     expect(find.text('夜航'), findsOneWidget);
-    expect(find.text('歌单'), findsOneWidget);
+    // 「歌单」既是这一页的分区标题，也是底部页签的标签。
+    expect(find.text('歌单'), findsNWidgets(2));
     expect(find.text('夜跑'), findsOneWidget);
     expect(find.text('2 首'), findsOneWidget);
     expect(find.text('艺人'), findsOneWidget);
@@ -173,6 +175,13 @@ void main() {
     await pumpApp(tester);
     server.down = true;
     await act(tester, () => tester.tap(find.text('楼上的音乐')));
+    // 临时诊断：看页面上到底写了什么。
+    for (final element in find.byType(Text).evaluate()) {
+      // ignore: avoid_print
+      print('DIAG ${((element.widget as Text).data ?? '').replaceAll('\n', ' ')}');
+    }
+    // ignore: avoid_print
+    print('DIAG spinner=${find.byType(CircularProgressIndicator).evaluate().length} requests=${server.requests}');
     expect(find.textContaining('HTTP 503'), findsOneWidget);
 
     server.down = false;
