@@ -58,7 +58,9 @@ void main() {
     });
 
     test('ti ar al by 被忽略不进行', () {
-      final lyrics = parseLrc('[ti:歌名]\n[ar:歌手]\n[al:专辑]\n[by:工具]\n[00:01.00]x');
+      final lyrics = parseLrc(
+        '[ti:歌名]\n[ar:歌手]\n[al:专辑]\n[by:工具]\n[00:01.00]x',
+      );
       expect(lyrics.lines, hasLength(1));
       expect(lyrics.lines.single.text, 'x');
     });
