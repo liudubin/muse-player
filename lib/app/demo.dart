@@ -38,6 +38,7 @@ class DemoPlan {
     'server-form',
     'server',
     'server-album',
+    'playlists',
   ];
 
   /// 参数里没有 `--muse-demo` 时返回 null，应用按正常方式启动。
@@ -630,6 +631,20 @@ Future<void> runDemoPlan(
       router.push('/server/${kDemoServer.id}/album/al-1');
       await Future<void>.delayed(const Duration(milliseconds: 800));
     }
+    return;
+  }
+  if (plan.screen == 'playlists') {
+    // 服务器歌单镜像进本地表后，歌单页签就有东西可看。
+    await deps.db.upsertServer(kDemoServer);
+    final container = router.routerDelegate.navigatorKey.currentContext;
+    if (container != null && container.mounted) {
+      await ProviderScope.containerOf(container, listen: false)
+          .read(secretStoreProvider)
+          .write(ServerConnector.passwordKey(kDemoServer.id), 'demo');
+    }
+    router.go('/playlists');
+    // 镜像由页签自己触发；等它写完。
+    await Future<void>.delayed(const Duration(milliseconds: 1500));
     return;
   }
   final tracks = [
