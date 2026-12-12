@@ -83,7 +83,6 @@ Lyrics parseLrc(String source) {
   // [offset:] 让整首歌词提前或推后；正值提前。
   var offsetMs = 0;
   final lines = <LyricLine>[];
-  var instrumental = false;
   var sawTimestamp = false;
 
   for (final raw in source.split(RegExp(r'\r\n|\r|\n'))) {
@@ -141,19 +140,18 @@ Lyrics parseLrc(String source) {
     }
   }
 
+  // 文件头声明了纯音乐：即使后面跟着空的时间标签（有些工具会写 [00:00.00]），也是纯音乐。
+  if (RegExp(
+    r'\[(?:纯音乐|instrumental)\]',
+    caseSensitive: false,
+  ).hasMatch(source)) {
+    return const Lyrics.instrumental();
+  }
   if (!sawTimestamp) {
-    // 一行时间标签都没有：看文件头是不是声明了纯音乐。
-    if (RegExp(
-      r'\[(?:纯音乐|instrumental)\]',
-      caseSensitive: false,
-    ).hasMatch(source)) {
-      return const Lyrics.instrumental();
-    }
     return const Lyrics.none();
   }
-
   lines.sort();
-  return Lyrics(lines: lines, isInstrumental: instrumental);
+  return Lyrics(lines: lines);
 }
 
 Duration? _parseTimestamp(String tag) {
