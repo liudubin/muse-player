@@ -84,9 +84,7 @@ class _OnlineSearchPageState extends ConsumerState<OnlineSearchPage> {
               ),
             ),
             if (cookie == null || cookie.isEmpty)
-              _LoginHint(
-                onLogin: () => context.push(_loginPath),
-              ),
+              _LoginHint(onLogin: () => context.push(_loginPath)),
             Expanded(child: _buildResults(source, cookie)),
           ],
         ),
