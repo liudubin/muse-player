@@ -14,12 +14,20 @@ import '../support/tracks.dart';
 /// 把队列存到服务器，并接着别的设备听。
 void main() {
   Track remote(String id) => Track(
-    id: TrackId.remote(kind: SourceKind.subsonic, sourceId: 'srv-1', remoteId: id),
+    id: TrackId.remote(
+      kind: SourceKind.subsonic,
+      sourceId: 'srv-1',
+      remoteId: id,
+    ),
     title: '歌 $id',
     duration: const Duration(seconds: 200),
   );
   Track otherServer(String id) => Track(
-    id: TrackId.remote(kind: SourceKind.jellyfin, sourceId: 'srv-2', remoteId: id),
+    id: TrackId.remote(
+      kind: SourceKind.jellyfin,
+      sourceId: 'srv-2',
+      remoteId: id,
+    ),
     title: '另一台 $id',
   );
 
@@ -69,7 +77,11 @@ void main() {
       player.setTracks([remote('a'), remote('b'), remote('c')], startIndex: 1);
       async.flushMicrotasks();
       expect(source.saved, hasLength(1));
-      expect(source.saved.single.$1.map((track) => track.id.remoteId), ['a', 'b', 'c']);
+      expect(source.saved.single.$1.map((track) => track.id.remoteId), [
+        'a',
+        'b',
+        'c',
+      ]);
       expect(source.saved.single.$2, 1);
       expect(source.saved.single.$3, Duration.zero);
 
@@ -100,10 +112,18 @@ void main() {
       final sync = makeSync()..attach();
       async.flushMicrotasks();
       final localTrack = local('x.mp3');
-      player.setTracks([localTrack, remote('a'), otherServer('z'), remote('b')], startIndex: 1);
+      player.setTracks([
+        localTrack,
+        remote('a'),
+        otherServer('z'),
+        remote('b'),
+      ], startIndex: 1);
       async.flushMicrotasks();
       expect(source.saved, hasLength(1));
-      expect(source.saved.single.$1.map((track) => track.id.remoteId), ['a', 'b']);
+      expect(source.saved.single.$1.map((track) => track.id.remoteId), [
+        'a',
+        'b',
+      ]);
       expect(source.saved.single.$2, 0);
 
       // 播到本地曲目：没有要存的。
@@ -224,11 +244,20 @@ class _RecordingSource implements MusicSource {
 
   @override
   Playable resolvePlayable(Track track) {
-    return Playable(track: track, uri: Uri.parse('https://music.example.com/stream?id=${track.id.remoteId}'));
+    return Playable(
+      track: track,
+      uri: Uri.parse(
+        'https://music.example.com/stream?id=${track.id.remoteId}',
+      ),
+    );
   }
 
   @override
-  Future<void> savePlayQueue(List<Track> queue, int current, Duration position) async {
+  Future<void> savePlayQueue(
+    List<Track> queue,
+    int current,
+    Duration position,
+  ) async {
     attempts += 1;
     if (failNext) {
       failNext = false;

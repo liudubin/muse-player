@@ -7,7 +7,11 @@ import 'player_controller.dart';
 
 /// 服务器上别的设备正在听的东西，用来问用户要不要接着听。
 class QueueOffer {
-  const QueueOffer({required this.serverId, required this.title, this.username});
+  const QueueOffer({
+    required this.serverId,
+    required this.title,
+    this.username,
+  });
 
   final String serverId;
   final String title;
@@ -141,17 +145,25 @@ class QueueSync {
       if (age > freshness || age.isNegative) {
         continue;
       }
-      final index = entries.indexWhere((track) => track.id.remoteId == current);
+      final index = entries.indexWhere(
+        (track) => track.id.remoteId == current,
+      );
       if (index < 0) {
         continue;
       }
       // 和这里正在听的同一首就不必问。
       final local = _planFor(player.snapshot);
-      if (local != null && local.serverId == serverId && local.tracks[local.index].id.remoteId == current) {
+      if (local != null &&
+          local.serverId == serverId &&
+          local.tracks[local.index].id.remoteId == current) {
         continue;
       }
       final accepted = await ask(
-        QueueOffer(serverId: serverId, title: entries[index].displayTitle, username: remote.username),
+        QueueOffer(
+          serverId: serverId,
+          title: entries[index].displayTitle,
+          username: remote.username,
+        ),
       );
       if (accepted) {
         await player.setTracks(entries, startIndex: index);

@@ -34,7 +34,8 @@ List<MediaItem> mediaQueueFor(
 }) {
   return [
     for (final key in snapshot.queue.items)
-      if (snapshot.tracks[key] case final track?) mediaItemFor(track, cover: cover),
+      if (snapshot.tracks[key] case final track?)
+        mediaItemFor(track, cover: cover),
   ];
 }
 
@@ -44,7 +45,8 @@ Uri? remoteCover(Map<String, MusicSource> sources, Track track) {
   if (coverPath == null) {
     return null;
   }
-  if (track.id.kind == SourceKind.subsonic || track.id.kind == SourceKind.jellyfin) {
+  if (track.id.kind == SourceKind.subsonic ||
+      track.id.kind == SourceKind.jellyfin) {
     final sourceId = track.id.sourceId;
     final source = sourceId == null ? null : sources[sourceId];
     return source?.coverUri(coverPath, size: 1024);

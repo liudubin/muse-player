@@ -24,7 +24,9 @@ class MuseAudioHandler extends BaseAudioHandler {
   set cover(CoverLocator locator) {
     coverLocator = locator;
     final current = controller.snapshot.current;
-    mediaItem.add(current == null ? null : mediaItemFor(current, cover: locator));
+    mediaItem.add(
+      current == null ? null : mediaItemFor(current, cover: locator),
+    );
   }
 
   @override
@@ -81,7 +83,9 @@ class MuseAudioHandler extends BaseAudioHandler {
   void _publish(PlayerSnapshot snapshot) {
     queue.add(mediaQueueFor(snapshot, cover: coverLocator));
     final current = snapshot.current;
-    mediaItem.add(current == null ? null : mediaItemFor(current, cover: coverLocator));
+    mediaItem.add(
+      current == null ? null : mediaItemFor(current, cover: coverLocator),
+    );
     playbackState.add(playbackStateFor(snapshot, updateTime: DateTime.now()));
   }
 
