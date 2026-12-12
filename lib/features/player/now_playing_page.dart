@@ -174,9 +174,8 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
                                           ? const SizedBox.shrink()
                                           : MusePressable(
                                               scale: 0.96,
-                                              borderRadius: BorderRadius.circular(
-                                                12,
-                                              ),
+                                              borderRadius:
+                                                  BorderRadius.circular(12),
                                               onPressed: () => setState(
                                                 () => _showLyrics = true,
                                               ),
