@@ -11,6 +11,7 @@ import '../../data/lyrics/lrc.dart';
 import '../../data/lyrics/lyrics_resolver.dart';
 import '../../domain/track.dart';
 import '../../widgets/cover_art.dart';
+import '../../widgets/pressable.dart';
 import '../../widgets/tap_icon.dart';
 import 'lyrics_view.dart';
 import 'queue_page.dart';
@@ -171,8 +172,12 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
                                     Center(
                                       child: track == null
                                           ? const SizedBox.shrink()
-                                          : GestureDetector(
-                                              onTap: () => setState(
+                                          : MusePressable(
+                                              scale: 0.96,
+                                              borderRadius: BorderRadius.circular(
+                                                12,
+                                              ),
+                                              onPressed: () => setState(
                                                 () => _showLyrics = true,
                                               ),
                                               child: Semantics(

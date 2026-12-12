@@ -37,6 +37,25 @@ ThemeData museTheme(Brightness brightness) {
   final error = dark ? const Color(0xFFFFB4AB) : const Color(0xFFBA1A1A);
 
   return ThemeData(
+    // 所有 Material 按钮（IconButton、ListTile、TextButton、Switch）的按压反馈统一成
+    // 玻璃提亮：涟漪和高亮都取底色再提一档，不是 Material 默认的蓝灰。
+    // 按下的时长与 MusePressable / TapIcon 同拍，整套界面的手感一致。
+    useMaterial3: true,
+    // InkSparkle 只有 Android 有；iOS 上会直接报错。Ripple 全平台一致。
+    splashFactory: InkRipple.splashFactory,
+    splashColor: HSLColor.fromAHSL(
+      1,
+      HSLColor.fromColor(background).hue,
+      0.2,
+      dark ? 0.30 : 0.98,
+    ).toColor().withValues(alpha: dark ? 0.10 : 0.45),
+    highlightColor: HSLColor.fromAHSL(
+      1,
+      HSLColor.fromColor(background).hue,
+      0.2,
+      dark ? 0.26 : 0.96,
+    ).toColor().withValues(alpha: dark ? 0.14 : 0.35),
+    hoverColor: Colors.transparent,
     colorScheme: ColorScheme(
       brightness: brightness,
       primary: accent,

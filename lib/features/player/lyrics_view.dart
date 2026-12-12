@@ -6,6 +6,7 @@ import '../../audio/player_controller.dart';
 import '../../data/lyrics/lrc.dart';
 import '../../domain/track.dart';
 import '../../widgets/cover_art.dart';
+import '../../widgets/pressable.dart';
 
 /// 歌词视图：全屏播放页的第二面。
 ///
@@ -182,10 +183,10 @@ class _LyricsViewState extends State<LyricsView> {
                                   ).withValues(alpha: 0.55),
                                 ))
                           ?.copyWith(height: 1.4);
-                  return GestureDetector(
+                  return MusePressable(
                     key: _lineKeys[index],
-                    onTap: () => _seekTo(index),
-                    behavior: HitTestBehavior.opaque,
+                    onPressed: () => _seekTo(index),
+                    scale: 0.97,
                     child: Padding(
                       padding: const EdgeInsets.symmetric(vertical: 10),
                       child: AnimatedDefaultTextStyle(
