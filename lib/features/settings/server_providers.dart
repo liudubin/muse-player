@@ -34,11 +34,13 @@ final serversProvider = StreamProvider<List<ServerConfig>>((ref) {
 /// 离线下载的存放处：根目录在应用文档目录下的 Downloads。
 final downloadManagerProvider = Provider<DownloadManager>((ref) {
   final deps = ref.watch(depsProvider);
+  final connector = ref.watch(serverConnectorProvider);
   return DownloadManager(
     db: deps.db,
     root: Directory('${deps.documentsDirectory}/Downloads'),
     sourceFor: (sourceId) =>
         ref.read(serverSourcesProvider.notifier).source(sourceId),
+    clientFactory: connector.newClient,
   );
 });
 
