@@ -17,6 +17,16 @@ class MuseAudioHandler extends BaseAudioHandler {
   final QueueSnapshotStore snapshots;
   late final StreamSubscription<PlayerSnapshot> _subscription;
 
+  /// 按曲目找封面地址。应用一启动时只有本地文件；状态管理建好之后换成会问服务器的那个。
+  CoverLocator coverLocator = fileCover;
+
+  /// 换了封面定位方式之后把当前这一首重新发给系统，锁屏上的封面才会更新。
+  set cover(CoverLocator locator) {
+    coverLocator = locator;
+    final current = controller.snapshot.current;
+    mediaItem.add(current == null ? null : mediaItemFor(current, cover: locator));
+  }
+
   @override
   Future<void> play() => controller.play();
 
@@ -69,9 +79,9 @@ class MuseAudioHandler extends BaseAudioHandler {
   }
 
   void _publish(PlayerSnapshot snapshot) {
-    queue.add(mediaQueueFor(snapshot));
+    queue.add(mediaQueueFor(snapshot, cover: coverLocator));
     final current = snapshot.current;
-    mediaItem.add(current == null ? null : mediaItemFor(current));
+    mediaItem.add(current == null ? null : mediaItemFor(current, cover: coverLocator));
     playbackState.add(playbackStateFor(snapshot, updateTime: DateTime.now()));
   }
 
