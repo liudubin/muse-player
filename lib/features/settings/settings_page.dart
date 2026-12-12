@@ -101,6 +101,13 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => context.push('/settings/netease/search'),
                 ),
+                ListTile(
+                  leading: const Icon(Icons.music_note_outlined),
+                  title: const Text('QQ 音乐'),
+                  subtitle: const Text('搜索和播放；要填登录 cookie'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => context.push('/settings/qq/search'),
+                ),
                 const _SectionTitle('演示封面的来源'),
                 const Padding(
                   padding: EdgeInsets.fromLTRB(16, 0, 16, 4),

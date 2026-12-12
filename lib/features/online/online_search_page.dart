@@ -6,27 +6,35 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/providers.dart';
 import '../../audio/player_controller.dart';
-import '../../data/online/netease/netease_source.dart';
 import '../../domain/library_models.dart';
+import '../../domain/music_source.dart';
 import '../../domain/track.dart';
 import '../../widgets/cover_art.dart';
 import '../../widgets/glass.dart';
 import 'netease_providers.dart';
 
-/// 网易云搜索页：输入框在页面上，结果按曲目列出，点一首就把整个结果列表排进队列。
+/// 在线平台搜索页：输入框在页面上，结果按曲目列出，点一首就把整个结果列表排进队列。
 ///
 /// 搜索框防抖 400 毫秒；没登录时顶部说明并给去登录的入口，游客也能搜（结果可能播不了）。
-class NetEaseSearchPage extends ConsumerStatefulWidget {
-  const NetEaseSearchPage({super.key, this.source});
+/// 网易云与 QQ 音乐共用这一个页面，按 [platform] 取来源与 cookie。
+class OnlineSearchPage extends ConsumerStatefulWidget {
+  const OnlineSearchPage({super.key, required this.platform, this.source});
+
+  /// `netease` 或 `qq`。
+  final String platform;
 
   /// 测试里注入假的来源。
-  final NetEaseSource? source;
+  final MusicSource? source;
 
   @override
-  ConsumerState<NetEaseSearchPage> createState() => _NetEaseSearchPageState();
+  ConsumerState<OnlineSearchPage> createState() => _OnlineSearchPageState();
 }
 
-class _NetEaseSearchPageState extends ConsumerState<NetEaseSearchPage> {
+class _OnlineSearchPageState extends ConsumerState<OnlineSearchPage> {
+  String get _platform => widget.platform;
+  String get _title => _platform == 'qq' ? '搜索 QQ 音乐' : '搜索网易云音乐';
+  String get _loginPath =>
+      _platform == 'qq' ? '/settings/qq/login' : '/settings/netease/login';
   final _controller = TextEditingController();
   Timer? _debounce;
   String _query = '';
@@ -50,12 +58,16 @@ class _NetEaseSearchPageState extends ConsumerState<NetEaseSearchPage> {
   Widget build(BuildContext context) {
     final source =
         widget.source ??
-        ref.watch(neteaseSourceProvider).value ??
+        (_platform == 'qq'
+            ? ref.watch(qqSourceProvider).value
+            : ref.watch(neteaseSourceProvider).value) ??
         widget.source;
-    final cookie = ref.watch(neteaseCookieProvider).value;
+    final cookie = _platform == 'qq'
+        ? ref.watch(qqCookieProvider).value
+        : ref.watch(neteaseCookieProvider).value;
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: MuseGlassAppBar(title: const Text('搜索网易云音乐')),
+      appBar: MuseGlassAppBar(title: Text(_title)),
       body: Padding(
         padding: EdgeInsets.only(
           top: MediaQuery.paddingOf(context).top + kToolbarHeight,
@@ -73,7 +85,7 @@ class _NetEaseSearchPageState extends ConsumerState<NetEaseSearchPage> {
             ),
             if (cookie == null || cookie.isEmpty)
               _LoginHint(
-                onLogin: () => context.push('/settings/netease/login'),
+                onLogin: () => context.push(_loginPath),
               ),
             Expanded(child: _buildResults(source, cookie)),
           ],
@@ -82,12 +94,12 @@ class _NetEaseSearchPageState extends ConsumerState<NetEaseSearchPage> {
     );
   }
 
-  Widget _buildResults(NetEaseSource? source, String? cookie) {
+  Widget _buildResults(MusicSource? source, String? cookie) {
     if (_query.isEmpty) {
       return const Center(child: Text('输入歌名或歌手开始搜索'));
     }
     if (source == null) {
-      return const Center(child: Text('网易云音乐还没准备好'));
+      return const Center(child: Text('还没准备好'));
     }
     return FutureBuilder<SearchResults>(
       future: source.search(_query),
@@ -110,7 +122,7 @@ class _NetEaseSearchPageState extends ConsumerState<NetEaseSearchPage> {
         return ListView.builder(
           padding: const EdgeInsets.only(bottom: 150),
           itemCount: results.tracks.length,
-          itemBuilder: (context, index) => _NetEaseTrackTile(
+          itemBuilder: (context, index) => _OnlineTrackTile(
             track: results.tracks[index],
             queue: results.tracks,
           ),
@@ -145,8 +157,8 @@ class _LoginHint extends StatelessWidget {
   }
 }
 
-class _NetEaseTrackTile extends ConsumerWidget {
-  const _NetEaseTrackTile({required this.track, required this.queue});
+class _OnlineTrackTile extends ConsumerWidget {
+  const _OnlineTrackTile({required this.track, required this.queue});
 
   final Track track;
   final List<Track> queue;

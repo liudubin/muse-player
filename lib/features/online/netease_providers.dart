@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/online/netease/netease_api.dart';
 import '../../data/online/netease/netease_source.dart';
+import '../../data/online/qq/qq_music_api.dart';
+import '../../data/online/qq/qq_music_source.dart';
 import '../../domain/music_source.dart';
 import '../settings/server_providers.dart';
 
@@ -23,11 +25,28 @@ final neteaseSourceProvider = FutureProvider<NetEaseSource>((ref) async {
   return NetEaseSource(api);
 });
 
-/// 在线平台按名字分发：现在只有网易云。
+/// QQ 音乐的登录 cookie 在钥匙串里的键名。
+const qqCookieKey = 'qq.cookie';
+
+final qqCookieProvider = FutureProvider<String>((ref) async {
+  final store = ref.watch(secretStoreProvider);
+  return await store.read(qqCookieKey) ?? '';
+});
+
+final qqSourceProvider = FutureProvider<QqMusicSource>((ref) async {
+  final cookie = await ref.watch(qqCookieProvider.future);
+  final api = QqMusicApi(cookie: cookie);
+  ref.onDispose(api.close);
+  return QqMusicSource(api);
+});
+
+/// 在线平台按名字分发。
 Future<MusicSource?> onlineSourceFor(WidgetRef ref, String platform) async {
   switch (platform) {
     case 'netease':
       return await ref.read(neteaseSourceProvider.future);
+    case 'qq':
+      return await ref.read(qqSourceProvider.future);
     default:
       return null;
   }

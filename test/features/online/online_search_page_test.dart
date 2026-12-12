@@ -11,7 +11,7 @@ import 'package:muse_player/data/settings/secret_store.dart';
 import 'package:muse_player/domain/library_models.dart';
 import 'package:muse_player/domain/track.dart';
 import 'package:muse_player/features/online/netease_providers.dart';
-import 'package:muse_player/features/online/netease_search_page.dart';
+import 'package:muse_player/features/online/online_search_page.dart';
 import 'package:muse_player/features/settings/server_providers.dart';
 
 import '../../support/fake_bridge.dart';
@@ -75,7 +75,7 @@ void main() {
           secretStoreProvider.overrideWithValue(secrets),
           neteaseSourceProvider.overrideWith((ref) async => source),
         ],
-        child: const MaterialApp(home: NetEaseSearchPage()),
+        child: const MaterialApp(home: OnlineSearchPage()),
       ),
     );
     await tester.pump();

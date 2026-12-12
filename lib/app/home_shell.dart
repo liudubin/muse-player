@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../audio/player_controller.dart';
 import '../features/library/library_page.dart';
-import '../features/online/netease_search_page.dart';
+import '../features/online/online_search_page.dart';
 import '../features/player/mini_player.dart';
 import '../features/player/now_playing_page.dart';
 import '../features/playlists/playlists_page.dart';
@@ -195,7 +195,13 @@ GoRouter buildRouter() {
                 routes: [
                   GoRoute(
                     path: 'netease/search',
-                    builder: (context, state) => const NetEaseSearchPage(),
+                    builder: (context, state) =>
+                        const OnlineSearchPage(platform: 'netease'),
+                  ),
+                  GoRoute(
+                    path: 'qq/search',
+                    builder: (context, state) =>
+                        const OnlineSearchPage(platform: 'qq'),
                   ),
                   GoRoute(
                     path: 'netease/login',

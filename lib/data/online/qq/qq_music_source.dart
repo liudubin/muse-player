@@ -1,0 +1,122 @@
+import '../../../audio/audio_backend.dart';
+import '../../../audio/playable_resolver.dart' show OnlinePlayable;
+import '../../../domain/library_models.dart';
+import '../../../domain/music_source.dart';
+import '../../../domain/track.dart';
+import '../../lyrics/lrc.dart';
+import 'qq_music_api.dart';
+
+/// 把 QQ 音乐翻成应用自己的 [MusicSource]。
+///
+/// 和网易云一样是在线平台：没有「最近添加」、歌单不能改；支持搜索、播放地址、歌词、封面。
+/// 登录态靠 cookie 里的 `uin` 与 `qqmusic_key`；游客 `uin` 为 0，很多歌拿不到地址。
+class QqMusicSource implements MusicSource, OnlinePlayable {
+  QqMusicSource(this._api);
+
+  final QqMusicApi _api;
+
+  @override
+  String get id => 'qq';
+
+  @override
+  SourceKind get kind => SourceKind.online;
+
+  /// 平台内的歌曲 mid 从曲目标识里拆出来：标识是 `qq:<songmid>`。
+  static String? songmidOf(Track track) {
+    if (track.id.kind != SourceKind.online) return null;
+    final value = track.id.value;
+    final colon = value.indexOf(':');
+    if (colon < 0 || value.substring(0, colon) != 'qq') return null;
+    final mid = value.substring(colon + 1);
+    return mid.isEmpty ? null : mid;
+  }
+
+  static TrackId idFor(String songmid) =>
+      TrackId(kind: SourceKind.online, value: 'qq:$songmid');
+
+  @override
+  Future<Playable?> playUrl(Track track) async {
+    final mid = songmidOf(track);
+    if (mid == null) return null;
+    final uri = await _api.songUrl(mid);
+    if (uri == null) {
+      throw const MusicSourceException('这首歌在 QQ 音乐没有可播放的地址');
+    }
+    return Playable(track: track, uri: uri);
+  }
+
+  @override
+  Future<SearchResults> search(String query) async {
+    final songs = await _api.search(query);
+    return SearchResults(tracks: [for (final song in songs) song.toTrack()]);
+  }
+
+  Future<Lyrics> lyrics(Track track) async {
+    final mid = songmidOf(track);
+    if (mid == null) return const Lyrics.none();
+    return _api.lyric(mid);
+  }
+
+  @override
+  Playable resolvePlayable(Track track) => Playable(track: track);
+
+  @override
+  Uri? coverUri(String? coverId, {int size = 600}) {
+    if (coverId == null || coverId.isEmpty) return null;
+    return Uri.tryParse(coverId);
+  }
+
+  @override
+  Future<ServerAccount> ping() async {
+    return const ServerAccount(username: 'QQ 音乐');
+  }
+
+  @override
+  Future<void> savePlayQueue(List<Track> queue, int current, Duration position) {
+    return Future.value();
+  }
+
+  @override
+  Future<RemotePlayQueue?> getPlayQueue() async => null;
+
+  static Future<T> _unsupported<T>(String what) =>
+      Future.error(MusicSourceException('QQ 音乐不支持$what'));
+
+  @override
+  Future<List<Album>> recentAlbums({int limit = 30}) => _unsupported('最近添加');
+  @override
+  Future<List<Album>> albums({int page = 0, int pageSize = 50}) =>
+      _unsupported('专辑列表');
+  @override
+  Future<List<Artist>> artists() => _unsupported('歌手列表');
+  @override
+  Future<List<Album>> artistAlbums(String artistId) => _unsupported('歌手的专辑');
+  @override
+  Future<Album> album(String id) => _unsupported('专辑');
+  @override
+  Future<List<Playlist>> playlists() => _unsupported('歌单列表');
+  @override
+  Future<Playlist> playlist(String id) => _unsupported('歌单');
+  @override
+  Future<String> createPlaylist(String name, List<Track> items) =>
+      _unsupported('新建歌单');
+  @override
+  Future<void> addToPlaylist(String playlistId, List<Track> items) =>
+      _unsupported('往歌单里加歌');
+  @override
+  Future<void> removeFromPlaylist(String playlistId, List<int> positions) =>
+      _unsupported('从歌单里移除');
+}
+
+extension on QqSong {
+  Track toTrack() {
+    return Track(
+      id: QqMusicSource.idFor(songmid),
+      title: name,
+      artist: singer.isEmpty ? null : singer,
+      album: album.isEmpty ? null : album,
+      duration: duration.inSeconds == 0 ? null : duration,
+      coverPath: albumCover,
+    );
+  }
+}
