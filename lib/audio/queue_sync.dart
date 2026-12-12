@@ -145,9 +145,7 @@ class QueueSync {
       if (age > freshness || age.isNegative) {
         continue;
       }
-      final index = entries.indexWhere(
-        (track) => track.id.remoteId == current,
-      );
+      final index = entries.indexWhere((track) => track.id.remoteId == current);
       if (index < 0) {
         continue;
       }
