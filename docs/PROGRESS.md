@@ -169,6 +169,7 @@ M1 还差的三件事：
 
 ## M4 验收
 
+- [x] 审美验收：33 份证据经用户审判通过（judge: human），三轴命中锚点 X+2 Y+3 Z+1，交付门禁 passed。
 - [ ] 网易云扫码登录在真机上走通（二维码渲染、轮询、cookie 存进钥匙串、搜索能播）。
 - [ ] QQ 音乐填 cookie 在真机上走通（验证能拿到播放地址、搜索能播）。
 - [ ] 歌词页在真机上随播放滚动、点行跳播。
@@ -181,7 +182,7 @@ M1 还差的三件事：
    - **路 A（你在 Mac 上做，5 分钟）**：用 Xcode 打开 `ios/Runner.xcworkspace` → Signing & Capabilities → 选 Team `3Z86B2NH78`，Xcode 会自动创建 profile。然后把 `~/Library/MobileDevice/Provisioning Profiles/` 里新出现的 `.mobileprovision` 发我，CI 改成手动签名。
    - **路 B（查密钥权限）**：去 App Store Connect → 用户和访问 → 集成 → 密钥，看 `S32N7326QS` 的角色是不是 **App 管理员** 或 **管理员**。只有 Account Holder 创建的 Admin 密钥才能让 xcodebuild 创建 profile。
    已完成的部分：API Key、Issuer ID、Team ID 三个 Variables 已写入仓库；`.p8` 私钥经 GitHub Secrets API 直接写入 Secret `APPSTORE_API_PRIVATE_KEY`（本机没有加密库，用纯 Python 实现了 libsodium 的 sealed box，并与真 libsodium 逐字节比对通过）。流水线里 `altool --list-apps` 会在签名前预检 App 是否存在。
-2. 审美评审：当前驱动开发的模型不支持图像输入，界面截图需要你过目（见交接说明）。
+2. ~~审美评审~~：已完成。用户人眼审过 33 份截图（手机与平板两种宽度），结论 OK；审判登记为 human pass，验收结论签发 aesthetic pass，交付门禁通过。
 3. 带 workflow 权限的令牌已提供，存放在本机 `~/.config/muse/gh_token`。它的权限比需要的大，建议事后换成只含 `repo` 与 `workflow` 的细粒度令牌，或吊销重发。
 
 ## 交接说明
