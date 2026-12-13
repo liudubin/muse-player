@@ -2,7 +2,6 @@ import '../../../audio/audio_backend.dart';
 import '../../../audio/playable_resolver.dart' show OnlinePlayable;
 import '../../../domain/library_models.dart';
 import '../../../domain/music_source.dart';
-import '../../../domain/server.dart';
 import '../../../domain/track.dart';
 import '../../lyrics/lrc.dart';
 import 'kugou_api.dart';
@@ -60,10 +59,8 @@ class KugouSource implements MusicSource, OnlinePlayable {
     return _api.lyric(hash);
   }
 
-  @override
   Future<Track?> trackById(TrackId id) async => null;
 
-  @override
   Future<List<Track>> recent() async => const [];
 
   @override
