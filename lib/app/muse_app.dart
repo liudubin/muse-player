@@ -17,7 +17,6 @@ import '../data/settings/secret_store.dart';
 import '../domain/music_source.dart';
 import '../domain/server.dart';
 import '../features/online/netease_providers.dart';
-import '../features/radio/radio_providers.dart';
 import '../features/server/server_providers.dart' show serverConfigProvider;
 import '../features/settings/server_providers.dart';
 import 'app_dependencies.dart';
@@ -44,7 +43,6 @@ class _MuseAppState extends State<MuseApp> {
   late final GoRouter _router = buildRouter();
 
   /// 演示模式下的电台目录：固定内容，不联网，截图可复现。
-  DemoRadioDirectory? _demoDirectory;
 
   /// 演示模式下的秘密只放在内存里，连接服务器的那套流程和界面共用它。
   MemorySecretStore? _demoSecrets;
@@ -71,11 +69,6 @@ class _MuseAppState extends State<MuseApp> {
     return ProviderScope(
       overrides: [
         depsProvider.overrideWithValue(widget.deps),
-        // 演示模式不联网：电台目录换成固定内容。
-        if (widget.demo != null)
-          radioBrowserApiProvider.overrideWithValue(
-            _demoDirectory ??= DemoRadioDirectory(),
-          ),
         // 演示模式不碰系统钥匙串；服务器是固定内容的假服务器，不联网。
         if (widget.demo != null)
           secretStoreProvider.overrideWithValue(

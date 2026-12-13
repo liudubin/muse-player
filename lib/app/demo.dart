@@ -14,12 +14,9 @@ import '../data/db/database.dart';
 import '../data/library/library_scanner.dart' show joinPath;
 import '../data/lyrics/lrc.dart';
 import '../data/providers/server_connector.dart';
-import '../data/radio/radio_browser_api.dart';
-import '../domain/radio_station.dart';
 import '../domain/server.dart';
 import '../domain/track.dart';
 import '../features/player/queue_page.dart';
-import '../features/radio/radio_providers.dart';
 import '../features/settings/server_providers.dart';
 import '../platform/native_bridge.dart';
 import 'app_dependencies.dart';
@@ -74,7 +71,6 @@ class DemoPlan {
     'now-playing',
     'lyrics',
     'queue',
-    'radio',
     'settings',
     'appearance',
     'server-form',
@@ -444,54 +440,7 @@ class DemoLibraryServer extends http.BaseClient {
   }
 }
 
-/// 截图用的电台目录：永远返回同一批虚构电台，不联网。
-class DemoRadioDirectory extends RadioBrowserApi {
-  DemoRadioDirectory() : super(client: _FixedClient('[]'));
-
-  @override
-  Future<List<RadioStation>> search({
-    String? name,
-    String? tag,
-    String? country,
-    int limit = 40,
-  }) async {
-    // 留一点时间让加载状态过去。
-    await Future<void>.delayed(const Duration(milliseconds: 150));
-    final stations = demoStations();
-    final text = (name ?? '').trim().toLowerCase();
-    if (text.isNotEmpty) {
-      return [
-        for (final station in stations)
-          if (station.name.toLowerCase().contains(text) ||
-              station.tags.any((item) => item.contains(text)))
-            station,
-      ];
-    }
-    final wanted = (tag ?? '').trim().toLowerCase();
-    return [
-      for (final station in stations)
-        if (wanted.isEmpty || station.tags.contains(wanted)) station,
-    ];
-  }
-}
-
-/// 只会返回固定内容的 HTTP 客户端，给不联网的假目录当底座。
-class _FixedClient extends http.BaseClient {
-  _FixedClient(this.body);
-
-  final String body;
-
-  @override
-  Future<http.StreamedResponse> send(http.BaseRequest request) async {
-    return http.StreamedResponse(
-      Stream.value(utf8.encode(body)),
-      200,
-      headers: {'content-type': 'application/json; charset=utf-8'},
-    );
-  }
-}
-
-/// 截图时预置的一台服务器。地址指向不存在的域名。
+地址指向不存在的域名。
 final kDemoServer = ServerConfig(
   id: 'demo-server',
   kind: SourceKind.subsonic,
@@ -503,76 +452,7 @@ final kDemoServer = ServerConfig(
   createdAt: DateTime(2026, 5, 1, 9),
 );
 
-/// 截图时预置为收藏的两台电台。
-const kDemoFavoriteStationIds = {'demo-night', 'demo-news'};
 
-/// 一批虚构的电台，给截图与预览用；地址都指向不存在的域名。
-List<RadioStation> demoStations() => [
-  RadioStation(
-    uuid: 'demo-night',
-    name: '夜航电台',
-    streamUrl: Uri.parse('https://demo.example.com/night/128'),
-    homepage: Uri.parse('https://demo.example.com/night'),
-    tags: ['night', 'chill'],
-    country: '中国',
-    countryCode: 'CN',
-    codec: 'AAC',
-    bitrate: 128,
-  ),
-  RadioStation(
-    uuid: 'demo-news',
-    name: '晨间新闻',
-    streamUrl: Uri.parse('https://demo.example.com/news/64'),
-    tags: ['news'],
-    country: '中国',
-    countryCode: 'CN',
-    codec: 'MP3',
-    bitrate: 64,
-  ),
-  RadioStation(
-    uuid: 'demo-jazz-1',
-    name: 'Night Waves Radio',
-    streamUrl: Uri.parse('https://demo.example.com/jazz/1/192'),
-    homepage: Uri.parse('https://demo.example.com/jazz/1'),
-    tags: ['jazz', 'night'],
-    country: 'The Netherlands',
-    countryCode: 'NL',
-    codec: 'AAC',
-    bitrate: 192,
-  ),
-  RadioStation(
-    uuid: 'demo-jazz-2',
-    name: 'Blue Harbor Jazz',
-    streamUrl: Uri.parse('https://demo.example.com/jazz/2/128'),
-    tags: ['jazz'],
-    country: 'United States',
-    countryCode: 'US',
-    codec: 'AAC',
-    bitrate: 128,
-  ),
-  RadioStation(
-    uuid: 'demo-jazz-3',
-    name: 'Late Night Swing',
-    streamUrl: Uri.parse('https://demo.example.com/jazz/3/128'),
-    tags: ['jazz', 'swing'],
-    country: 'United Kingdom',
-    countryCode: 'GB',
-    codec: 'MP3',
-    bitrate: 128,
-  ),
-  RadioStation(
-    uuid: 'demo-pop-1',
-    name: 'City Pop 88',
-    streamUrl: Uri.parse('https://demo.example.com/pop/1/128'),
-    tags: ['pop'],
-    country: 'Japan',
-    countryCode: 'JP',
-    codec: 'AAC',
-    bitrate: 128,
-  ),
-];
-
-/// 以演示模式启动：内存数据库、预置曲目、不出声的引擎。正常使用不会走到这里。
 Future<AppDependencies> bootstrapDemo({
   required String documentsDirectory,
   DateTime Function()? now,
@@ -629,25 +509,6 @@ Future<void> runDemoPlan(
   GoRouter router,
 ) async {
   if (plan.screen == 'library') {
-    return;
-  }
-  if (plan.screen == 'radio') {
-    // 预置两台收藏的电台，打开电台页并选中 jazz 标签。目录是固定的假数据，截图可复现。
-    final now = DateTime.now();
-    for (final station in demoStations()) {
-      if (kDemoFavoriteStationIds.contains(station.uuid)) {
-        await deps.db.saveRadioStation(station, addedAt: now);
-      }
-    }
-    router.go('/radio');
-    await Future<void>.delayed(const Duration(milliseconds: 600));
-    final context = router.routerDelegate.navigatorKey.currentContext;
-    if (context != null && context.mounted) {
-      ProviderScope.containerOf(
-        context,
-        listen: false,
-      ).read(radioCatalogProvider.notifier).browseTag('jazz');
-    }
     return;
   }
   if (plan.screen == 'settings' || plan.screen == 'server-form') {

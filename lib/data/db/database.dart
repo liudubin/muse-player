@@ -1,7 +1,6 @@
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 
-import '../../domain/radio_station.dart';
 import '../../domain/server.dart';
 import '../../domain/track.dart';
 import '../lyrics/lyrics_resolver.dart' show LyricsCacheStore;
@@ -285,36 +284,6 @@ class MuseDatabase extends _$MuseDatabase implements LyricsCacheStore {
     return query.go();
   }
 
-  /// 收藏的电台，按收藏先后排。
-  Stream<List<RadioStationRow>> watchRadioStations() {
-    final query = select(radioStations)
-      ..orderBy([
-        (row) => OrderingTerm.asc(row.addedAt),
-        (row) => OrderingTerm.asc(row.name),
-      ]);
-    return query.watch();
-  }
-
-  Future<RadioStationRow?> radioStationByUuid(String uuid) {
-    final query = select(radioStations)..where((row) => row.uuid.equals(uuid));
-    return query.getSingleOrNull();
-  }
-
-  /// 收藏一台电台；已经收藏过就更新它的信息。
-  Future<void> saveRadioStation(
-    RadioStation station, {
-    required DateTime addedAt,
-  }) {
-    return into(
-      radioStations,
-    ).insertOnConflictUpdate(radioStationRow(station, addedAt: addedAt));
-  }
-
-  Future<int> removeRadioStation(String uuid) {
-    final query = delete(radioStations)..where((row) => row.uuid.equals(uuid));
-    return query.go();
-  }
-
   /// 已添加的服务器，按添加先后排。
   Stream<List<ServerRow>> watchServers() {
     final query = select(servers)
@@ -490,55 +459,6 @@ TracksCompanion trackRow(
     addedAt: Value(track.addedAt ?? addedAt),
     lastPlayedAt: Value(track.lastPlayedAt),
     playCount: Value(track.playCount),
-  );
-}
-
-extension RadioStationRowMapper on RadioStationRow {
-  RadioStation toDomain() {
-    return RadioStation(
-      uuid: uuid,
-      name: name,
-      streamUrl: Uri.parse(streamUrl),
-      homepage: homepage == null ? null : Uri.tryParse(homepage!),
-      favicon: favicon == null ? null : Uri.tryParse(favicon!),
-      tags: RadioStationRowMapper.splitTags(tags),
-      country: country,
-      countryCode: countryCode,
-      codec: codec,
-      bitrate: bitrate,
-      clickCount: clickCount,
-      voteCount: voteCount,
-    );
-  }
-
-  static List<String> splitTags(String joined) {
-    return joined
-        .split(',')
-        .map((tag) => tag.trim())
-        .where((tag) => tag.isNotEmpty)
-        .toList();
-  }
-}
-
-/// 把一台电台写成数据库行。
-RadioStationsCompanion radioStationRow(
-  RadioStation station, {
-  required DateTime addedAt,
-}) {
-  return RadioStationsCompanion.insert(
-    uuid: station.uuid,
-    name: station.name,
-    streamUrl: station.streamUrl.toString(),
-    homepage: Value(station.homepage?.toString()),
-    favicon: Value(station.favicon?.toString()),
-    tags: Value(station.tags.join(',')),
-    country: Value(station.country),
-    countryCode: Value(station.countryCode),
-    codec: Value(station.codec),
-    bitrate: Value(station.bitrate),
-    clickCount: Value(station.clickCount),
-    voteCount: Value(station.voteCount),
-    addedAt: addedAt,
   );
 }
 

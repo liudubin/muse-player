@@ -1,6 +1,5 @@
 # Muse Player
 
-iOS 首发、代码保持平台无关的 Flutter 音乐播放器。本地曲库、Subsonic/Jellyfin、网络电台与在线平台统一到一个播放队列。
 
 - Flutter 3.50.3 / Dart 3.14.3，iOS 15.0+
 - 编译、测试、截图、签名全部在 GitHub Actions 上完成

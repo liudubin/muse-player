@@ -8,7 +8,6 @@ import '../features/online/online_search_page.dart';
 import '../features/player/mini_player.dart';
 import '../features/player/now_playing_page.dart';
 import '../features/playlists/playlists_page.dart';
-import '../features/radio/radio_page.dart';
 import '../features/server/server_page.dart';
 import '../features/settings/appearance_page.dart';
 import '../features/settings/eq_page.dart';
@@ -53,11 +52,6 @@ class HomeShell extends StatelessWidget {
                     icon: Icon(Icons.library_music_outlined),
                     selectedIcon: Icon(Icons.library_music),
                     label: '资料库',
-                  ),
-                  NavigationDestination(
-                    icon: Icon(Icons.radio_outlined),
-                    selectedIcon: Icon(Icons.radio),
-                    label: '电台',
                   ),
                   NavigationDestination(
                     icon: Icon(Icons.queue_music_outlined),
@@ -171,14 +165,6 @@ GoRouter buildRouter() {
                     ],
                   ),
                 ],
-              ),
-            ],
-          ),
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: '/radio',
-                builder: (context, state) => const RadioPage(),
               ),
             ],
           ),

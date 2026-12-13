@@ -43,7 +43,7 @@ class CardShelf extends StatelessWidget {
                   ),
                 ),
               ),
-              if (leading != null) leading,
+              if (leading != null) leading!,
             ],
           ),
         ),

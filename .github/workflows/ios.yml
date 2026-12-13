@@ -458,7 +458,6 @@ jobs:
             shoot lyrics light 14
             shoot lyrics dark 14
             shoot queue dark 16
-            shoot radio light 10
             shoot settings light 10
             shoot appearance light 10
             shoot appearance dark 10
