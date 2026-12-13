@@ -233,21 +233,23 @@ public final class MuseEngineB: NSObject, FlutterPlugin, FlutterStreamHandler {
     }
     guard let setup = fftSetup else { return }
 
-    // 加窗后做实数 FFT：实部虚部交错放在 2N 长的数组里。
+    // 加窗后做实数 FFT。vDSP 的实数 FFT 要 DSPSplitComplex（实部虚部分开），
+    // 先用 vDSP_ctoz 把交错数组拆进去，再做，再用 vDSP_zvabs 取幅度。
     var input = [Float](repeating: 0, count: fftSize)
     for i in 0..<fftSize { input[i] = channel[i] * window[i] }
-    var realImag = [Float](repeating: 0, count: fftSize * 2)
-    input.withUnsafeBufferPointer { inPtr in
-      realImag.withUnsafeMutableBufferPointer { outPtr in
-        outPtr.baseAddress!.update(from: inPtr.baseAddress!, count: fftSize)
-        vDSP_fft_zrip(setup, outPtr, 1, fftLog2n, FFTDirection(FFT_FORWARD))
-      }
-    }
-    // 取幅度：第一个 bin 是直流，最后一个 是 nyquist，都跳过。
+    var realp = [Float](repeating: 0, count: fftSize / 2)
+    var imagp = [Float](repeating: 0, count: fftSize / 2)
     var magnitudes = [Float](repeating: 0, count: fftSize / 2)
-    realImag.withUnsafeBufferPointer { ptr in
-      magnitudes.withUnsafeMutableBufferPointer { magPtr in
-        vDSP_zvabs(ptr.baseAddress!, 2, magPtr.baseAddress!, 1, vDSP_Length(fftSize / 2))
+    input.withUnsafeBufferPointer { inPtr in
+      realp.withUnsafeMutableBufferPointer { realPtr in
+        imagp.withUnsafeMutableBufferPointer { imagPtr in
+          var split = DSPSplitComplex(realp: realPtr.baseAddress!, imagp: imagPtr.baseAddress!)
+          vDSP_ctoz(UnsafePointer<DSPComplex>(OpaquePointer(inPtr.baseAddress!)), 2, &split, 1, vDSP_Length(fftSize / 2))
+          vDSP_fft_zrip(setup, &split, 1, fftLog2n, FFTDirection(FFT_FORWARD))
+          magnitudes.withUnsafeMutableBufferPointer { magPtr in
+            vDSP_zvabs(&split, 1, magPtr.baseAddress!, 1, vDSP_Length(fftSize / 2))
+          }
+        }
       }
     }
 
