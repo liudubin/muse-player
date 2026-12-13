@@ -240,6 +240,7 @@ jobs:
         if: steps.signing.outputs.signed == '1'
         run: |
           set -o pipefail
+          mkdir -p fastlane
           printf '%s\n' \
             'for_platform(:ios) do' \
             '  lane :profile do' \
@@ -256,7 +257,7 @@ jobs:
             '      platform: "ios",' \
             '    )' \
             '  end' \
-            'end' > Fastfile
+            'end' > fastlane/Fastfile
           fastlane profile 2>&1 | tee sigh.log | tail -n 30
 
       - name: Archive (signed)
