@@ -24,6 +24,7 @@ part 'database.g.dart';
     Servers,
     DownloadedTracks,
     LyricsCache,
+    TagOverrides,
   ],
 )
 class MuseDatabase extends _$MuseDatabase implements LyricsCacheStore {
@@ -32,7 +33,7 @@ class MuseDatabase extends _$MuseDatabase implements LyricsCacheStore {
   factory MuseDatabase.open() => MuseDatabase(driftDatabase(name: 'muse'));
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -53,6 +54,10 @@ class MuseDatabase extends _$MuseDatabase implements LyricsCacheStore {
       // 第 5 版加入歌词缓存。
       if (from < 5) {
         await m.createTable(lyricsCache);
+      }
+      // 第 6 版加入元数据覆盖。
+      if (from < 6) {
+        await m.createTable(tagOverrides);
       }
     },
   );
@@ -516,4 +521,56 @@ ServersCompanion serverRow(ServerConfig config) {
     createdAt: config.createdAt,
     lastUsedAt: Value(config.lastUsedAt),
   );
-}
+}  /// 读某首歌的元数据覆盖；没改过返回空 map。
+  Future<Map<String, Object?>> tagOverrideFor(String trackId) async {
+    final row = await (select(
+      tagOverrides,
+    )..where((row) => row.trackId.equals(trackId))).getSingleOrNull();
+    if (row == null) return const {};
+    final fields = row.fields.split(',');
+    return {
+      for (final f in fields)
+        if (f.isNotEmpty) f: _overrideValue(row, f),
+    };
+  }
+
+  static Object? _overrideValue(TagOverrideRow row, String field) =>
+      switch (field) {
+        'title' => row.title,
+        'artist' => row.artist,
+        'album' => row.album,
+        'albumArtist' => row.albumArtist,
+        'genre' => row.genre,
+        'year' => row.year,
+        _ => null,
+      };
+
+  /// 写元数据覆盖；[changes] 里的键是字段名，值是新值（null 表示清空）。
+  Future<void> setTagOverride(
+    String trackId,
+    Map<String, Object?> changes,
+    DateTime at,
+  ) async {
+    final existing = await (select(
+      tagOverrides,
+    )..where((row) => row.trackId.equals(trackId))).getSingleOrNull();
+    final merged = <String, Object?>{
+      if (existing != null) ...await tagOverrideFor(trackId),
+      ...changes,
+    };
+    await into(tagOverrides).insertOnConflictUpdate(
+      TagOverridesCompanion.insert(
+        trackId: trackId,
+        title: Value(merged['title'] as String?),
+        artist: Value(merged['artist'] as String?),
+        album: Value(merged['album'] as String?),
+        albumArtist: Value(merged['albumArtist'] as String?),
+        genre: Value(merged['genre'] as String?),
+        year: Value(merged['year'] as int?),
+        fields: merged.keys.join(','),
+        updatedAt: at,
+      ),
+    );
+  }
+
+

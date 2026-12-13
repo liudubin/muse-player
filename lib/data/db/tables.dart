@@ -183,3 +183,27 @@ class LyricsCache extends Table {
   @override
   Set<Column> get primaryKey => {trackKey};
 }
+
+/// 用户改过的曲目元数据；不改原文件，读的时候叠在文件标签上。
+///
+/// 只存改过的字段（空值表示用户清空了这个字段）；远端曲目的元数据由服务器决定，不进这里。
+@DataClassName('TagOverrideRow')
+class TagOverrides extends Table {
+  /// 曲目标识（TrackId.key）。
+  TextColumn get trackId => text()();
+
+  TextColumn get title => text().nullable()();
+  TextColumn get artist => text().nullable()();
+  TextColumn get album => text().nullable()();
+  TextColumn get albumArtist => text().nullable()();
+  TextColumn get genre => text().nullable()();
+  IntColumn get year => integer().nullable()();
+
+  /// 哪些字段是用户明确改过的；没在表里的字段仍读文件。
+  TextColumn get fields => text()();
+
+  DateTimeColumn get updatedAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {trackId};
+}
