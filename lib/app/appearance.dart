@@ -95,6 +95,22 @@ class MusePalette {
   final Color onAccent;
   final Color error;
 
+  /// 苹果的分隔线：label 的固定透明度（浅色 29%、深色 36%），不是从文字色派生的。
+  Color get separator => text.withValues(alpha: isDark ? 0.36 : 0.29);
+
+  /// 第三级文字：占位符、禁用态。label 的 30%（浅）/ 60%（深）。
+  Color get tertiaryLabel => text.withValues(alpha: isDark ? 0.60 : 0.30);
+
+  /// 分组列表的页底：比 surface 再退一档，卡片才浮得起来。
+  Color get groupedBackground =>
+      isDark ? const Color(0xFF000000) : const Color(0xFFF2F2F7);
+
+  /// 分组列表的卡片：iOS 的 secondarySystemGroupedBackground。
+  Color get groupedSurface =>
+      isDark ? const Color(0xFF1C1C1E) : const Color(0xFFFFFFFF);
+
+  bool get isDark => background.computeLuminance() < 0.5;
+
   ColorScheme toScheme(Brightness brightness) => ColorScheme(
     brightness: brightness,
     primary: accent,
@@ -108,6 +124,9 @@ class MusePalette {
     surface: surface,
     onSurface: text,
     onSurfaceVariant: secondaryText,
+    outlineVariant: separator,
+    surfaceContainerHighest: groupedSurface,
+    surfaceContainerLowest: groupedBackground,
   );
 
   /// WCAG 相对亮度差。

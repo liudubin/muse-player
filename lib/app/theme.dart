@@ -61,11 +61,7 @@ ThemeData museTheme(
     hoverColor: Colors.transparent,
     colorScheme: p.toScheme(brightness),
     scaffoldBackgroundColor: background,
-    textTheme:
-        (dark
-                ? Typography.material2021().white
-                : Typography.material2021().black)
-            .apply(bodyColor: text, displayColor: text, fontFamily: fontFamily),
+    textTheme: appleTextTheme(text, secondaryText, fontFamily: fontFamily),
     iconTheme: IconThemeData(color: secondaryText),
     dividerTheme: DividerThemeData(
       color: secondaryText.withValues(alpha: 0.18),
@@ -75,12 +71,14 @@ ThemeData museTheme(
     listTileTheme: ListTileThemeData(
       textColor: text,
       iconColor: secondaryText,
-      titleTextStyle: TextStyle(fontSize: 16, height: 1.35, color: text),
+      titleTextStyle: TextStyle(fontSize: 17, height: 22 / 17, color: text),
       subtitleTextStyle: TextStyle(
-        fontSize: 13,
-        height: 1.4,
+        fontSize: 15,
+        height: 20 / 15,
         color: secondaryText,
       ),
+      minVerticalPadding: 11,
+      minLeadingWidth: 24,
     ),
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: background,
@@ -97,6 +95,7 @@ ThemeData museTheme(
       ) {
         return TextStyle(
           fontSize: 11,
+          height: 13 / 11,
           color: states.contains(WidgetState.selected) ? accent : secondaryText,
         );
       }),
@@ -126,5 +125,48 @@ TextStyle timeCodeStyle(BuildContext context, {bool secondary = true}) {
     fontSize: 12,
     fontFeatures: const [FontFeature.tabularFigures()],
     color: secondary ? colors.onSurfaceVariant : colors.onSurface,
+  );
+}
+
+/// 苹果的 Dynamic Type 阶梯（iOS 默认 Large 尺寸，点数与行高来自 HIG）。
+///
+/// Flutter 的 Material 阶梯是 Body 14/16、靠 Roboto 的度量；苹果是 Body 17、靠 SF 的度量。
+/// 换成这套后列表、标题、说明的节奏和系统 App 对得上——同一个页面里混用苹果的分享面板时
+/// 不会一边大一边小。中文落到苹方，英文落到 SF，由系统决定。
+///
+/// | 样式 | 点 | 行高 | 用在哪 |
+/// | Large Title | 34 | 41 | 页面大标题 |
+/// | Title 2 | 22 | 28 | 段落标题 |
+/// | Title 3 | 20 | 25 | 卡片标题 |
+/// | Headline | 17 半粗 | 22 | 列表主文字（强调） |
+/// | Body | 17 | 22 | 列表主文字、正文 |
+/// | Callout | 16 | 21 | 次级正文 |
+/// | Subhead | 15 | 20 | 列表副文字 |
+/// | Footnote | 13 | 18 | 说明 |
+/// | Caption | 12 | 16 | 时间码、标签 |
+/// | Caption 2 | 11 | 13 | 导航栏标签、极小字 |
+TextTheme appleTextTheme(Color text, Color secondary, {String? fontFamily}) {
+  TextTheme base = Typography.material2021(
+    platform: TargetPlatform.iOS,
+  ).white;
+  if (fontFamily != null) base = base.apply(fontFamily: fontFamily);
+  TextStyle s(double size, double leading, FontWeight w, Color c) =>
+      TextStyle(fontSize: size, height: leading / size, fontWeight: w, color: c);
+  return base.copyWith(
+    displayLarge: s(34, 41, FontWeight.w400, text),
+    displayMedium: s(28, 34, FontWeight.w400, text),
+    displaySmall: s(22, 28, FontWeight.w400, text),
+    headlineLarge: s(22, 28, FontWeight.w400, text),
+    headlineMedium: s(20, 25, FontWeight.w400, text),
+    headlineSmall: s(17, 22, FontWeight.w600, text),
+    titleLarge: s(22, 28, FontWeight.w400, text),
+    titleMedium: s(17, 22, FontWeight.w600, text),
+    titleSmall: s(15, 20, FontWeight.w400, text),
+    bodyLarge: s(17, 22, FontWeight.w400, text),
+    bodyMedium: s(17, 22, FontWeight.w400, text),
+    bodySmall: s(15, 20, FontWeight.w400, secondary),
+    labelLarge: s(17, 22, FontWeight.w600, text),
+    labelMedium: s(15, 20, FontWeight.w400, secondary),
+    labelSmall: s(12, 16, FontWeight.w400, secondary),
   );
 }
