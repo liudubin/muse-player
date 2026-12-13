@@ -237,7 +237,6 @@ class _RecentCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final textTheme = Theme.of(context).textTheme;
-    final scheme = Theme.of(context).colorScheme;
     return MusePressable(
       onPressed: () => ref
           .read(depsProvider)

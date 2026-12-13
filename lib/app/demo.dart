@@ -616,7 +616,7 @@ Future<AppDependencies> bootstrapDemo({
   for (var i = 0; i < recent.length; i++) {
     await db.markPlayed(
       recent[i].id.key,
-      now.subtract(Duration(hours: i * 3 + 1)),
+      DateTime.now().subtract(Duration(hours: i * 3 + 1)),
     );
   }
   return deps;
