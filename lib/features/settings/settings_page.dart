@@ -49,9 +49,13 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
   @override
   Widget build(BuildContext context) {
     final servers = ref.watch(serversProvider).value ?? const <ServerConfig>[];
+    final palette = Theme.of(context).brightness == Brightness.dark
+        ? MusePalette.dark
+        : MusePalette.light;
     return Scaffold(
       // 页首是玻璃：正文延伸到页首下方，列表从玻璃下方滚过。
       extendBodyBehindAppBar: true,
+      backgroundColor: palette.groupedBackground,
       appBar: MuseGlassAppBar(title: const Text('设置')),
       body: Padding(
         // 玻璃页首下方留出滚动起点。
@@ -105,15 +109,15 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                     ],
                   ),
                 AppleGroup(
+                  footer: servers.isEmpty
+                      ? '还没有添加服务器。添加 Navidrome、Jellyfin 这类自托管的音乐服务器，就能浏览和播放上面的歌。'
+                      : null,
                   children: [
                     const ListTile(
                       leading: Icon(Icons.add),
                       title: Text('添加服务器'),
                     ),
                   ],
-                  footer: servers.isEmpty
-                      ? '还没有添加服务器。添加 Navidrome、Jellyfin 这类自托管的音乐服务器，就能浏览和播放上面的歌。'
-                      : null,
                 ),
                 AppleGroup(
                   children: [

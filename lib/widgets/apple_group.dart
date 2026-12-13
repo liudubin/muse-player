@@ -27,7 +27,8 @@ class AppleGroup extends StatelessWidget {
         ? MusePalette.dark
         : MusePalette.light;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      // 左右 16 是 iOS 的页边距；上下各半个 gap，两张卡片之间就是 24。
+      padding: const EdgeInsets.fromLTRB(16, gap / 2, 16, gap / 2),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -84,7 +85,7 @@ class AppleGroupTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(32, 24, 16, 6),
+      padding: const EdgeInsets.fromLTRB(32, AppleGroup.gap + 6, 16, 6),
       child: Text(
         text,
         style: Theme.of(context).textTheme.bodySmall?.copyWith(
