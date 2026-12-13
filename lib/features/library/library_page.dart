@@ -55,11 +55,7 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
         // 塞一个带 Padding 的 widget 会把整行高度算塌（截图整页空白）。
         title: const Row(
           mainAxisSize: MainAxisSize.min,
-          children: [
-            MuseMark(size: 28),
-            SizedBox(width: 10),
-            Text('资料库'),
-          ],
+          children: [MuseMark(size: 28), SizedBox(width: 10), Text('资料库')],
         ),
         centerTitle: false,
         actions: [
