@@ -6,6 +6,7 @@ import '../../audio/player_controller.dart';
 import '../../data/radio/radio_browser_api.dart';
 import '../../domain/radio_station.dart';
 import '../../domain/track.dart';
+import '../../widgets/card_shelf.dart';
 import '../../widgets/glass.dart';
 import '../../widgets/tap_icon.dart';
 import 'radio_providers.dart';
@@ -86,23 +87,23 @@ class _RadioPageState extends ConsumerState<RadioPage> {
         ),
         child: ListView(
           children: [
-            const _SectionTitle('我的电台'),
             if (favorites.isEmpty)
               const _Hint(text: '还没有收藏的电台。浏览下面的标签或搜一个名字，找到后点右边的星标收藏。')
             else
-              for (final station in favorites)
-                _StationTile(
-                  station: station,
-                  playing: _isPlaying(snapshot, station),
-                  sounding:
-                      _isPlaying(snapshot, station) &&
-                      snapshot.playing &&
-                      !snapshot.isStoppedAtEnd,
-                  favorited: true,
-                  onPlay: () => _play(station),
-                  onPause: () => ref.read(depsProvider).player.pause(),
-                  onToggleFavorite: () => _toggleFavorite(station),
-                ),
+              CardShelf(
+                title: '我的电台',
+                height: 176,
+                children: [
+                  for (final station in favorites)
+                    ShelfCard(
+                      cover: _StationCover(station: station),
+                      title: station.name,
+                      subtitle: station.tags.isEmpty ? null : station.tags.first,
+                      onTap: () => _play(station),
+                      onLongPress: () => _toggleFavorite(station),
+                    ),
+                ],
+              ),
             const _SectionTitle('搜索'),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
@@ -433,6 +434,42 @@ class StationIcon extends StatelessWidget {
         borderRadius: radius,
       ),
       child: Icon(Icons.radio, size: 20, color: tint.withValues(alpha: 0.85)),
+    );
+  }
+}
+
+/// 电台卡片封面：有 favicon 用它，没有就按 uuid 取色相铺一块色、中间一个电波图标。
+class _StationCover extends StatelessWidget {
+  const _StationCover({required this.station});
+
+  final RadioStation station;
+
+  @override
+  Widget build(BuildContext context) {
+    final favicon = station.favicon;
+    if (favicon != null) {
+      return Image.network(
+        favicon.toString(),
+        width: 140,
+        height: 140,
+        fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) => _block(context),
+      );
+    }
+    return _block(context);
+  }
+
+  Widget _block(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    // uuid 的哈希取色相，同一台电台每次都是同一个颜色。
+    final hue = (station.uuid.hashCode % 360).toDouble();
+    final color = HSLColor.fromAHSL(1, hue, 0.45, 0.55).toColor();
+    return Container(
+      width: 140,
+      height: 140,
+      color: color,
+      alignment: Alignment.center,
+      child: Icon(Icons.sensors_rounded, color: scheme.onPrimary, size: 40),
     );
   }
 }
