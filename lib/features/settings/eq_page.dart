@@ -128,10 +128,16 @@ class _EqPageState extends ConsumerState<EqPage> {
               '这些效果只在 iPhone 上、播本地文件时生效；其它情况走原来的引擎。',
               style: textTheme.bodySmall?.copyWith(color: scheme.outline),
             ),
-          ],
-        ),
+              ]),
+            ),
+          ),
+        ],
       ),
     );
+  }
+  static String _label(double hz) {
+    if (hz >= 1000) return '${(hz / 1000).round()}k';
+    return hz.round().toString();
   }
 }
 
@@ -177,16 +183,7 @@ class _BandRow extends StatelessWidget {
             ),
           ),
         ),
-              ]),
-            ),
-          ),
-        ],
-      ),
+      ],
     );
-  }
-
-  static String _label(double hz) {
-    if (hz >= 1000) return '${(hz / 1000).round()}k';
-    return hz.round().toString();
   }
 }
