@@ -330,7 +330,9 @@ class _PlaylistTile extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               playlist.name,
-              style: textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+              style: textTheme.bodyMedium?.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
