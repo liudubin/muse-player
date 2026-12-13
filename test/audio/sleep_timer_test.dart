@@ -1,10 +1,6 @@
-import 'dart:async';
-
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:muse_player/audio/audio_backend.dart';
-import 'package:muse_player/audio/play_queue.dart';
-import 'package:muse_player/audio/playable_resolver.dart';
 import 'package:muse_player/audio/sleep_timer.dart';
 
 void main() {
