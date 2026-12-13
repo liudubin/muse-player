@@ -100,8 +100,8 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
           children: [
             if (action.busy) const LinearProgressIndicator(minHeight: 3),
             // 添加了服务器才有这一排；点一台就进去浏览。
-            const _RecentShelf(),
             const _ServerShelf(),
+            const _RecentShelf(),
             Expanded(
               child: tracks.when(
                 loading: () => const Center(child: CircularProgressIndicator()),
