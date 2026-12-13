@@ -1,6 +1,6 @@
 # 进度与交接
 
-更新时间：2026-12-12（M1–M4 的代码和 CI 已完成，M5 进行中；UI 转向液态玻璃结构层；签名材料已配齐，Bundle ID 已改成 ASC 里的 `com.liudubin.melodyhub`）
+更新时间：2026-12-12（M1–M4 的代码和 CI 已完成，M5 进行中；UI 转向液态玻璃结构层；签名材料已配齐：AdHoc 用 `com.liudubin.app`，TestFlight 用 App Store Connect 里的 `com.liudubin.melodyhub`（还差 App Store 描述文件））
 
 ## 里程碑状态
 
@@ -186,10 +186,13 @@ M1 还差的三件事：
 ## 需要用户提供
 
 1. Bundle ID 已解决：项目改成 ASC 里的 `com.liudubin.melodyhub`（用户决定）。App 名叫「Muse-ls」是建 App 时填的，不影响代码。
-2. **TestFlight 归档还差最后一步**：xcodebuild 用 API key 自动签名时报 `No Accounts` + `No profiles for 'com.liudubin.melodyhub'`。密钥、Issuer、Team 都对，`-allowProvisioningUpdates` 和三个 `-authenticationKey*` 都给了。xcodebuild 在没有 Xcode 账号的 CI 上**不会自动创建 provisioning profile**——这是 Xcode 的限制，不是配置错误。两条路：
-   - **路 A（你在 Mac 上做，5 分钟）**：用 Xcode 打开 `ios/Runner.xcworkspace` → Signing & Capabilities → 选 Team `3Z86B2NH78`，Xcode 会自动创建 profile。然后把 `~/Library/MobileDevice/Provisioning Profiles/` 里新出现的 `.mobileprovision` 发我，CI 改成手动签名。
-   - **路 B（查密钥权限）**：去 App Store Connect → 用户和访问 → 集成 → 密钥，看 `S32N7326QS` 的角色是不是 **App 管理员** 或 **管理员**。只有 Account Holder 创建的 Admin 密钥才能让 xcodebuild 创建 profile。
-   已完成的部分：API Key、Issuer ID、Team ID 三个 Variables 已写入仓库；`.p8` 私钥经 GitHub Secrets API 直接写入 Secret `APPSTORE_API_PRIVATE_KEY`（本机没有加密库，用纯 Python 实现了 libsodium 的 sealed box，并与真 libsodium 逐字节比对通过）。流水线里 `altool --list-apps` 会在签名前预检 App 是否存在。
+2. **TestFlight 还差一份 App Store 描述文件**（2026-12-13 更新）。签名流程已经理顺：
+   - 证书密码：Secret `IOS_P12_PASSWORD` 之前不是精确的 `1`（两份 `.p12` 的导出密码经离线 MAC 校验确认都是 `1`），已重设；macOS 钥匙串只认旧格式的 `.p12`，流水线里先用 openssl 解开再重打。
+   - 手动签名参数只写进 Runner 目标自己的构建配置（`tool/apply_signing.py`）。走 xcodebuild 命令行会落到 SwiftPM 插件包上，归档报 “does not support provisioning profiles”。
+   - 两个发布身份：AdHoc 包用 `com.liudubin.app` + `liudubin-adhoc`，导出为构建产物 `Muse-adhoc.ipa`，开发者后台登记过的两台设备可直接装；TestFlight 必须用 App Store Connect 里的 App 记录（Muse-ls → `com.liudubin.melodyhub`）配 **App Store 类型**的描述文件，AdHoc 包传不上去。
+   - 构建号取流水线的运行序号（`GITHUB_RUN_NUMBER` → `CFBundleVersion`），同一版本号可以反复上传。
+   **需要你做**：API Key 建不了描述文件（接口返回 403，权限不够）。请到开发者后台建一份：Profiles → + → Distribution → App Store → App ID 选「 MelodyHub (com.liudubin.melodyhub)」→ 证书选「dubin liu」的 Apple Distribution → 名字随意 → 下载，把 `.mobileprovision` 放进仓库的 `ios/signing/appstore.mobileprovision`（或直接发我）。放进去后流水线自动开始上传 TestFlight；推送只走 TestFlight，AdHoc 包改为手动触发时勾选或打标签时才出。
+   已完成的部分：API Key、Issuer ID、Team ID 三个 Variables 已写入仓库；`.p8` 私钥经 GitHub Secrets API 写入 Secret `APPSTORE_API_PRIVATE_KEY`（本机没有加密库，用纯 Python 实现了 libsodium 的 sealed box；源码应在 `tool/crypto/salsabox.py`，目前仓库里只有一个 CPython 3.15 的 pyc）。
 2. ~~审美评审~~：已完成。用户人眼审过 33 份截图（手机与平板两种宽度），结论 OK；审判登记为 human pass，验收结论签发 aesthetic pass，交付门禁通过。
 3. 带 workflow 权限的令牌已提供，存放在本机 `~/.config/muse/gh_token`。它的权限比需要的大，建议事后换成只含 `repo` 与 `workflow` 的细粒度令牌，或吊销重发。
 
