@@ -440,7 +440,7 @@ class DemoLibraryServer extends http.BaseClient {
   }
 }
 
-地址指向不存在的域名。
+/// 截图时预置的一台服务器。地址指向不存在的域名。
 final kDemoServer = ServerConfig(
   id: 'demo-server',
   kind: SourceKind.subsonic,
