@@ -227,7 +227,9 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: textTheme.bodyLarge?.copyWith(
-                                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                          color: Theme.of(
+                                            context,
+                                          ).colorScheme.onSurfaceVariant,
                                         ),
                                       ),
                                     ),
@@ -259,7 +261,6 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
     );
   }
 }
-
 
 /// 睡眠定时：顶栏上的月亮按钮，弹出时长选项；开着时图标点亮并显示剩余。
 class _SleepTimerButton extends ConsumerWidget {
