@@ -78,27 +78,27 @@ class _EqPageState extends ConsumerState<EqPage> {
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 150),
             sliver: SliverList(
               delegate: SliverChildListDelegate([
-            Text('预设', style: textTheme.titleSmall),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final preset in EqPreset.builtIn)
-                  FilterChip(
-                    label: Text(preset.name),
-                    selected: !isCustom && _preset.id == preset.id,
-                    onSelected: (_) => _apply(preset),
-                  ),
-                if (isCustom)
-                  FilterChip(
-                    label: const Text('自定义'),
-                    selected: true,
-                    onSelected: (_) {},
-                  ),
-              ],
-            ),
-            const SizedBox(height: 8),
+                Text('预设', style: textTheme.titleSmall),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final preset in EqPreset.builtIn)
+                      FilterChip(
+                        label: Text(preset.name),
+                        selected: !isCustom && _preset.id == preset.id,
+                        onSelected: (_) => _apply(preset),
+                      ),
+                    if (isCustom)
+                      FilterChip(
+                        label: const Text('自定义'),
+                        selected: true,
+                        onSelected: (_) {},
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 8),
                 for (var i = 0; i < _preset.bands.length; i++)
                   _BandRow(
                     band: _preset.bands[i],
@@ -125,7 +125,8 @@ class _EqPageState extends ConsumerState<EqPage> {
         ],
       ),
     );
-  }}
+  }
+}
 
 /// 一个频段：频率标签 + 滑块 + 当前 dB。
 class _BandRow extends StatelessWidget {

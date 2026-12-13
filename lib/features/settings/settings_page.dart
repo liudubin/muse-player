@@ -56,33 +56,35 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     return Scaffold(
       backgroundColor: palette.groupedBackground,
       body: FutureBuilder<(String?, List<CoverCredit>)>(
-          future: _loaded,
-          builder: (context, snapshot) {
-            final version = snapshot.data?.$1;
-            final credits = snapshot.data?.$2 ?? const <CoverCredit>[];
-            return CustomScrollView(
-              slivers: [
-                const AppleLargeTitle('设置'),
-                SliverPadding(
-                  padding: const EdgeInsets.only(bottom: 32),
-                  sliver: SliverList(
-                    delegate: SliverChildListDelegate([
-                const AppleGroupTitle('关于'),
-                AppleGroup(
-                  children: [
-                    ListTile(
-                      leading: const MuseMark(),
-                      title: const Text('Muse'),
-                      subtitle: Text(version == null ? '预览版' : '版本 $version'),
+        future: _loaded,
+        builder: (context, snapshot) {
+          final version = snapshot.data?.$1;
+          final credits = snapshot.data?.$2 ?? const <CoverCredit>[];
+          return CustomScrollView(
+            slivers: [
+              const AppleLargeTitle('设置'),
+              SliverPadding(
+                padding: const EdgeInsets.only(bottom: 32),
+                sliver: SliverList(
+                  delegate: SliverChildListDelegate([
+                    const AppleGroupTitle('关于'),
+                    AppleGroup(
+                      children: [
+                        ListTile(
+                          leading: const MuseMark(),
+                          title: const Text('Muse'),
+                          subtitle: Text(
+                            version == null ? '预览版' : '版本 $version',
+                          ),
+                        ),
+                        ListTile(
+                          leading: const Icon(Icons.palette_outlined),
+                          title: const Text('背景与字体'),
+                          trailing: const Icon(Icons.chevron_right),
+                          onTap: () => context.push('/settings/appearance'),
+                        ),
+                      ],
                     ),
-                    ListTile(
-                      leading: const Icon(Icons.palette_outlined),
-                      title: const Text('背景与字体'),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () => context.push('/settings/appearance'),
-                    ),
-                  ],
-                ),
                     const AppleGroupTitle('服务器'),
                     AppleGroup(
                       footer: servers.isEmpty
