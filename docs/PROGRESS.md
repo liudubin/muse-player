@@ -14,7 +14,7 @@
 | M5 | 引擎 B（EQ / 频谱 / 响度） | 代码已完成，待真机验证 | 0.5.0 | XCTest 校准通过；真机 EQ 可听出差异 | XCTest 未写；真机验证卡在 TestFlight |
 | M6 | Last.fm + 元数据编辑 + 睡眠定时 | 代码已完成，待真机验证 | 0.6.0 | 写回后重扫一致 | 元数据只改应用内记录不动文件；Last.fm 设置页未接 |
 | M7 | 酷狗 + 咪咕 + 酷我 | 酷狗完成；咪咕、酷我未开始 | 0.7.0 | 与 M4 同标准 | 酷狗不用登录；另外两家要先确认接口是否对游客开放 |
-| M8 | 打磨与上架材料 | 进行中 | 1.0.0 | 完成标准全满足 | 中文本地化已补；上架材料（截图、描述、隐私政策）未写 |
+| M8 | 打磨与上架材料 | 进行中（0.8.0） | 1.0.0 | 完成标准全满足 | 中文本地化、隐私政策、App Store 描述已写；真机验证与 TestFlight 上传未做 |
 
 ## 当前进度
 
@@ -181,6 +181,16 @@ M1 还差的三件事：
 - [x] 酷狗 `lib/data/online/kugou/`：搜索（`mobilecdn.kugou.com/api/v3/search/song`）、播放地址（`wwwapi.kugou.com/yy/index.php?r=play/getdata`，按 `hash`）、歌词（`krcs.kugou.com/search` 拿 accesskey 再 `download` 取 base64 包着的 LRC）。GET 无加密，不用登录——游客能搜能播，音质低一档。
 - [x] 曲目标识 `kugou:<hash>`；搜索页、设置页入口、路由 `/settings/kugou/search`；`onlineSourceFor('kugou')`。
 - [ ] 咪咕、酷我：先确认接口对游客开放到什么程度再动手。
+
+## M8 打磨与上架材料
+
+- [x] 中文本地化：许可页、日期选择、文本选择菜单都是中文。
+- [x] 隐私政策 `docs/privacy-policy.md`：不收集不上传；存了什么、在哪、什么时候联网、带什么过去，逐条列清；和 `PrivacyInfo.xcprivacy` 一致（不追踪、不收集、只用 UserDefaults 与文件时间戳）。
+- [x] App Store 描述 `docs/app-store.md`：副标题、描述、关键词、六张截图的文案、分类、年龄分级。
+- [x] 版本号升到 0.8.0；真机验证过了再升 1.0.0。
+- [ ] 外观页截图审判（等用户看图）。
+- [ ] 真机验证：装 ipa 到注册的设备上，过一遍 M1–M7 的验收项。
+- [ ] TestFlight 上传：要 App Store 类型的描述文件。
 
 ## M4 验收
 
