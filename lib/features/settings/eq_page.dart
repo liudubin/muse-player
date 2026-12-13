@@ -11,7 +11,13 @@ import '../../widgets/glass.dart';
 /// 预设按听感场景起名（夜听、人声、低音、高音），不按流派。改了频段就变成「自定义」，
 /// 下次进来还在。改动下一首生效（引擎在每首歌开始前决定走 A 还是 B）。
 class EqPage extends ConsumerStatefulWidget {
-  const EqPage({super.key, this.onPreset, this.onLoudness, this.initialPreset, this.initialLoudness});
+  const EqPage({
+    super.key,
+    this.onPreset,
+    this.onLoudness,
+    this.initialPreset,
+    this.initialLoudness,
+  });
 
   /// 测试里注入：改预设/响度时的回调，避免碰真的播放器。
   final void Function(EqPreset)? onPreset;
@@ -102,12 +108,13 @@ class _EqPageState extends ConsumerState<EqPage> {
               style: textTheme.bodySmall?.copyWith(color: _secondary(context)),
             ),
             const SizedBox(height: 8),
-            for (var i = 0; i < _preset.bands.length; i++) _BandRow(
-              band: _preset.bands[i],
-              onChanged: _preset.id == 'flat'
-                  ? null
-                  : (gain) => _apply(_preset.withGain(i, gain)),
-            ),
+            for (var i = 0; i < _preset.bands.length; i++)
+              _BandRow(
+                band: _preset.bands[i],
+                onChanged: _preset.id == 'flat'
+                    ? null
+                    : (gain) => _apply(_preset.withGain(i, gain)),
+              ),
             const SizedBox(height: 24),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
