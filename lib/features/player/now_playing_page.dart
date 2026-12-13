@@ -246,6 +246,15 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
                                       controller: widget.controller,
                                       snapshot: snapshot,
                                     ),
+                                    const SizedBox(height: 20),
+                                    _BottomRow(
+                                      lyrics: _lyrics,
+                                      track: track,
+                                      position: snapshot.position,
+                                      onShowLyrics: () => setState(
+                                        () => _showLyrics = true,
+                                      ),
+                                    ),
                                   ],
                                 ),
                               ),
@@ -504,6 +513,72 @@ String _format(Duration duration) {
   final minutes = duration.inMinutes;
   final seconds = duration.inSeconds.remainder(60).toString().padLeft(2, '0');
   return '$minutes:$seconds';
+}
+
+/// 控制行下面的一行：左边是歌词的当前句（没歌词时是专辑名），右边「歌词」按钮。
+///
+/// 以前这下面是四分之一屏的空白，页面重心偏上。歌词本来就能点封面进去，
+/// 但没有任何提示——这里把下一句露出来，既填了底部，也让人知道有歌词。
+class _BottomRow extends StatelessWidget {
+  const _BottomRow({
+    required this.lyrics,
+    required this.track,
+    required this.position,
+    required this.onShowLyrics,
+  });
+
+  final Lyrics? lyrics;
+  final Track? track;
+  final Duration position;
+  final VoidCallback onShowLyrics;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
+    final l = lyrics;
+    final hasLyrics = l != null && l.lines.isNotEmpty;
+    final current = hasLyrics ? lineAt(l!, position) : null;
+    final text = current?.text.isNotEmpty == true
+        ? current!.text
+        : (track?.album ?? (hasLyrics ? '· · ·' : '纯音乐'));
+    return Row(
+      children: [
+        Expanded(
+          child: Semantics(
+            label: hasLyrics ? '歌词：$text' : '专辑：$text',
+            child: Text(
+              text,
+              style: textTheme.bodyMedium?.copyWith(
+                color: hasLyrics ? scheme.onSurface : scheme.onSurfaceVariant,
+                fontStyle: hasLyrics ? null : FontStyle.italic,
+              ),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ),
+        const SizedBox(width: 12),
+        if (hasLyrics)
+          MusePressable(
+            onPressed: onShowLyrics,
+            child: Semantics(
+              button: true,
+              label: '查看歌词',
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                child: Text(
+                  '歌词',
+                  style: textTheme.labelLarge?.copyWith(
+                    color: scheme.primary,
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
 }
 
 class _TransportRow extends StatelessWidget {
