@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// 一套调色板：背景定了，其余从这里派生。
@@ -73,6 +73,7 @@ class MusePalette {
       onAccent: dark ? darkOnAccent : lightOnAccent,
       error: dark ? dark.error : light.error,
     );
+  }
 
   static const lightAccent = Color(0xFF9A5B00);
   static const darkAccent = Color(0xFFF2A33A);
@@ -110,10 +111,9 @@ class MusePalette {
   }
 
   static double _relativeLuminance(Color c) {
-    double lin(double v) => v <= 0.03928 ? v / 12.92 : math.pow((v + 0.055) / 1.055, 2.4);
+    double lin(double v) => v <= 0.03928 ? v / 12.92 : math.pow((v + 0.055) / 1.055, 2.4).toDouble();
     return 0.2126 * lin(c.r) + 0.7152 * lin(c.g) + 0.0722 * lin(c.b);
   }
-
 }
 
 /// 小的 HSL 包装，派生时用。
