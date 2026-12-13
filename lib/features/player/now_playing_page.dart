@@ -251,9 +251,8 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
                                       lyrics: _lyrics,
                                       track: track,
                                       position: snapshot.position,
-                                      onShowLyrics: () => setState(
-                                        () => _showLyrics = true,
-                                      ),
+                                      onShowLyrics: () =>
+                                          setState(() => _showLyrics = true),
                                     ),
                                   ],
                                 ),
@@ -569,9 +568,7 @@ class _BottomRow extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
                 child: Text(
                   '歌词',
-                  style: textTheme.labelLarge?.copyWith(
-                    color: scheme.primary,
-                  ),
+                  style: textTheme.labelLarge?.copyWith(color: scheme.primary),
                 ),
               ),
             ),
