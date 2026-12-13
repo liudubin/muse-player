@@ -71,7 +71,7 @@ class MusePalette {
       secondaryText: secondary,
       accent: dark ? darkAccent : lightAccent,
       onAccent: dark ? darkOnAccent : lightOnAccent,
-      error: dark ? dark.error : light.error,
+      error: dark ? MusePalette.dark.error : MusePalette.light.error,
     );
   }
 
@@ -122,7 +122,7 @@ class _Hsl {
 
   factory _Hsl.fromColor(Color c) {
     final hsl = HSLColor.fromColor(c);
-    return _Hsl(hsl.h, hsl.s, hsl.l);
+    return _Hsl(hsl.hue, hsl.saturation, hsl.lightness);
   }
 
   final double h;

@@ -38,7 +38,6 @@ ThemeData museTheme(
   final secondaryText = p.secondaryText;
   final surface = p.surface;
   final background = p.background;
-  final error = p.error;
 
   return ThemeData(
     // 所有 Material 按钮（IconButton、ListTile、TextButton、Switch）的按压反馈统一成

@@ -178,9 +178,9 @@ class _LyricsViewState extends State<LyricsView> {
                                 )
                               : textTheme.titleMedium?.copyWith(
                                   height: 1.4,
-                                  color: _secondary(
-                                    context,
-                                  ).withValues(alpha: 0.55),
+                                  color: scheme.onSurfaceVariant.withValues(
+                                    alpha: 0.55,
+                                  ),
                                 ))
                           ?.copyWith(height: 1.4);
                   return MusePressable(
