@@ -22,6 +22,7 @@ from pathlib import Path
 BLOCK_START = re.compile(r"^\t\t(?P<id>[0-9A-F]{24}) /\* (?P<name>\w+) \*/ = \{$")
 SETTING = re.compile(r'^\t{4}(?P<key>"[^"]+"|[A-Za-z_][A-Za-z0-9_]*) = (?P<value>.*);$')
 CONDITIONAL_IDENTITY = '"CODE_SIGN_IDENTITY[sdk=iphoneos*]"'
+CONDITIONAL_PROFILE = '"PROVISIONING_PROFILE_SPECIFIER[sdk=iphoneos*]"'
 
 
 def literal(value: str) -> str:
@@ -97,9 +98,9 @@ def main() -> int:
         "DEVELOPMENT_TEAM": args.team,
         "CODE_SIGN_IDENTITY": identity,
         CONDITIONAL_IDENTITY: identity,
-        "PROVISIONING_PROFILE_SPECIFIER": literal(args.profile),
+        CONDITIONAL_PROFILE: literal(args.profile),
     }
-    order = ["PRODUCT_BUNDLE_IDENTIFIER", "CODE_SIGN_STYLE", "DEVELOPMENT_TEAM", "CODE_SIGN_IDENTITY", CONDITIONAL_IDENTITY, "PROVISIONING_PROFILE_SPECIFIER"]
+    order = ["PRODUCT_BUNDLE_IDENTIFIER", "CODE_SIGN_STYLE", "DEVELOPMENT_TEAM", "CODE_SIGN_IDENTITY", CONDITIONAL_IDENTITY, CONDITIONAL_PROFILE]
 
     lines, patched = rewrite(original.split("\n"), settings, order)
     if patched == 0:
@@ -111,7 +112,7 @@ def main() -> int:
     check = path.read_text(encoding="utf-8")
     ok = (
         check.count(f"PRODUCT_BUNDLE_IDENTIFIER = {args.bundle_id};") == patched
-        and check.count(f"PROVISIONING_PROFILE_SPECIFIER = {literal(args.profile)};") == patched
+        and check.count(f"{CONDITIONAL_PROFILE} = {literal(args.profile)};") == patched
         and check.count("{") == original.count("{")
         and check.count("}") == original.count("}")
         and check.count("\n") >= original.count("\n")

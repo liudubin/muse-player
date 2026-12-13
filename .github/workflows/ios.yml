@@ -297,6 +297,7 @@ jobs:
           set -o pipefail
           xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner -configuration Release \
             -destination generic/platform=iOS -archivePath "$RUNNER_TEMP/Muse-adhoc.xcarchive" archive \
+            PROVISIONING_PROFILE_SPECIFIER="" \
             2>&1 | tee xcodebuild-archive-adhoc.log | tail -n 60
 
       - name: Export AdHoc IPA
@@ -328,6 +329,7 @@ jobs:
           set -o pipefail
           xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner -configuration Release \
             -destination generic/platform=iOS -archivePath "$RUNNER_TEMP/Muse-appstore.xcarchive" archive \
+            PROVISIONING_PROFILE_SPECIFIER="" \
             2>&1 | tee xcodebuild-archive-appstore.log | tail -n 60
 
       # 导出与上传一步完成（exportOptionsPlist 里 destination 是 upload）：Xcode 26 没有 altool，
