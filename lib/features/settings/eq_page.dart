@@ -90,8 +90,15 @@ class _EqPageState extends ConsumerState<EqPage> {
                     selected: !isCustom && _preset.id == preset.id,
                     onSelected: (_) => _apply(preset),
                   ),
-                ),
-                const SizedBox(height: 8),
+                if (isCustom)
+                  FilterChip(
+                    label: const Text('自定义'),
+                    selected: true,
+                    onSelected: (_) {},
+                  ),
+              ],
+            ),
+            const SizedBox(height: 8),
                 for (var i = 0; i < _preset.bands.length; i++)
                   _BandRow(
                     band: _preset.bands[i],
