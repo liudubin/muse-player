@@ -298,7 +298,9 @@ extension AppearanceImport on AppearanceController {
     final fontsDir = Directory('${dir.path}/Fonts');
     await fontsDir.create(recursive: true);
     final family = _familyFromName(file.name);
-    final ext = path.contains('.') ? path.substring(path.lastIndexOf('.') + 1) : 'ttf';
+    final ext = path.contains('.')
+        ? path.substring(path.lastIndexOf('.') + 1)
+        : 'ttf';
     final dest = File('${fontsDir.path}/${family}_${file.size}.$ext');
     await File(path).copy(dest.path);
     await setFont(family, dest.path);
