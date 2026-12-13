@@ -242,7 +242,6 @@ jobs:
             -workspace ios/Runner.xcworkspace \
             -scheme Runner \
             -configuration Release \
-            -sdk iphoneos \
             -destination generic/platform=iOS \
             -archivePath "$RUNNER_TEMP/Muse.xcarchive" \
             archive \
