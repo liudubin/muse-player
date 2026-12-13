@@ -35,12 +35,6 @@ void main() {
       // 签名 = md5("api_keykey123authToken<md5(pass)>methodauth.getMobileSessionusernameuser" + "secret456")
       final authToken = sentBody['authToken'];
       expect(authToken, hasLength(32));
-      final expected =
-          'api_keykey123'
-          'authToken$authToken'
-          'methodauth.getMobileSession'
-          'usernameuser'
-          'secret456';
       expect(sentBody['api_sig'], hasLength(32));
       // 不直接算 md5 验证（crypto 包在测试里可用，但保持测试简单）；
       // 只验证签名字段存在且长度对。
