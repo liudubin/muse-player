@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/providers.dart';
 import '../../audio/eq_models.dart';
 import '../../audio/switchable_backend.dart';
-import '../../widgets/glass.dart';
+import '../../widgets/apple_large_title.dart';
 
 /// EQ 与响度页：选预设、调频段、开关响度均衡。
 ///
@@ -71,15 +71,13 @@ class _EqPageState extends ConsumerState<EqPage> {
     final scheme = Theme.of(context).colorScheme;
     final isCustom = EqPreset.byId(_preset.id) == null;
     return Scaffold(
-      extendBodyBehindAppBar: true,
-      appBar: MuseGlassAppBar(title: const Text('均衡器与响度')),
-      body: Padding(
-        padding: EdgeInsets.only(
-          top: MediaQuery.paddingOf(context).top + kToolbarHeight,
-        ),
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 150),
-          children: [
+      body: CustomScrollView(
+        slivers: [
+          const AppleLargeTitle('均衡器与响度'),
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 150),
+            sliver: SliverList(
+              listDelegate: SliverChildListDelegate([
             Text('预设', style: textTheme.titleSmall),
             const SizedBox(height: 8),
             Wrap(
@@ -179,7 +177,11 @@ class _BandRow extends StatelessWidget {
             ),
           ),
         ),
-      ],
+              ]),
+            ),
+          ),
+        ],
+      ),
     );
   }
 

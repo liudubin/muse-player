@@ -6,6 +6,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 
 import '../../app/appearance.dart';
 import '../../widgets/apple_group.dart';
+import '../../widgets/apple_large_title.dart';
 import '../../widgets/glass.dart';
 import 'cover_credits.dart';
 import 'server_providers.dart';
@@ -53,22 +54,19 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
         ? MusePalette.dark
         : MusePalette.light;
     return Scaffold(
-      // 页首是玻璃：正文延伸到页首下方，列表从玻璃下方滚过。
-      extendBodyBehindAppBar: true,
       backgroundColor: palette.groupedBackground,
-      appBar: MuseGlassAppBar(title: const Text('设置')),
-      body: Padding(
-        // 玻璃页首下方留出滚动起点。
-        padding: EdgeInsets.only(
-          top: MediaQuery.paddingOf(context).top + kToolbarHeight,
-        ),
-        child: FutureBuilder<(String?, List<CoverCredit>)>(
+      body: FutureBuilder<(String?, List<CoverCredit>)>(
           future: _loaded,
           builder: (context, snapshot) {
             final version = snapshot.data?.$1;
             final credits = snapshot.data?.$2 ?? const <CoverCredit>[];
-            return ListView(
-              children: [
+            return CustomScrollView(
+              slivers: [
+                const AppleLargeTitle('设置'),
+                SliverPadding(
+                  padding: const EdgeInsets.only(bottom: 32),
+                  sliver: SliverList(
+                    listDelegate: SliverChildListDelegate([
                 const AppleGroupTitle('关于'),
                 AppleGroup(
                   children: [
@@ -161,11 +159,13 @@ ListTile(
                     ),
                   ],
                 ),
+                    ]),
+                  ),
+                ),
               ],
             );
           },
         ),
-      ),
     );
   }
 }

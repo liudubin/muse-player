@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/appearance.dart';
 import '../../widgets/apple_group.dart';
+import '../../widgets/apple_large_title.dart';
 import '../../widgets/pressable.dart';
 
 /// 外观：深浅色各选一个背景色，导入字体。
@@ -23,10 +24,13 @@ class AppearancePage extends ConsumerWidget {
     final palette = dark ? MusePalette.dark : MusePalette.light;
     return Scaffold(
       backgroundColor: palette.groupedBackground,
-      appBar: AppBar(title: const Text('外观')),
-      body: ListView(
-        padding: const EdgeInsets.only(top: 8, bottom: 32),
-        children: [
+      body: CustomScrollView(
+        slivers: [
+          const AppleLargeTitle('外观'),
+          SliverPadding(
+            padding: const EdgeInsets.only(bottom: 32),
+            sliver: SliverList(
+              listDelegate: SliverChildListDelegate([
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: _PreviewCard(settings: settings),
@@ -60,6 +64,9 @@ class AppearancePage extends ConsumerWidget {
           ),
           const AppleGroupTitle('字体'),
           const AppleGroup(children: [_FontSection()]),
+              ]),
+            ),
+          ),
         ],
       ),
     );
