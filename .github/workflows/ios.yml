@@ -258,7 +258,9 @@ jobs:
             '    )' \
             '  end' \
             'end' > fastlane/Fastfile
-          fastlane profile 2>&1 | tee sigh.log | tail -n 30
+          fastlane profile 2>&1 | tee sigh.log
+          echo "--- sigh.log tail ---"
+          tail -n 40 sigh.log
 
       - name: Archive (signed)
         if: steps.signing.outputs.signed == '1'
