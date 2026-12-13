@@ -232,10 +232,18 @@ jobs:
           fi
           echo "adhoc=$adhoc" >> "$GITHUB_OUTPUT"
 
-      # 生成 Generated.xcconfig 并注入构建号：App Store Connect 要求同一版本号的构建号递增，
-      # 用流水线的运行序号当 CFBundleVersion，不依赖手工改 pubspec。
-      - name: Prepare Flutter build settings
-        run: flutter build ios --config-only --release --build-number "$GITHUB_RUN_NUMBER"
+      # 只拉依赖，不编译。App Store Connect 要求同一版本号的构建号递增：用流水线的运行序号当
+      # CFBundleVersion，不依赖手工改 pubspec。不用 `flutter build ios --config-only`——它照样先查
+      # 开发证书，而证书要到后面几步才导入（实测报 No development certificates available）。
+      - name: Resolve dependencies
+        run: |
+          flutter pub get
+          if grep -q "^FLUTTER_BUILD_NUMBER=" ios/Flutter/Generated.xcconfig; then
+            sed -i '' "s/^FLUTTER_BUILD_NUMBER=.*/FLUTTER_BUILD_NUMBER=$GITHUB_RUN_NUMBER/" ios/Flutter/Generated.xcconfig
+          else
+            echo "FLUTTER_BUILD_NUMBER=$GITHUB_RUN_NUMBER" >> ios/Flutter/Generated.xcconfig
+          fi
+          grep -n "FLUTTER_BUILD_" ios/Flutter/Generated.xcconfig
 
       # 数据库的生成代码平时入库；这里重新生成一次，保证构建用的是与表定义一致的版本。
       - name: Generate drift code
