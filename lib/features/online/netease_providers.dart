@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../data/online/kugou/kugou_api.dart';
+import '../../data/online/kugou/kugou_source.dart';
 import '../../data/online/netease/netease_api.dart';
 import '../../data/online/netease/netease_source.dart';
 import '../../data/online/qq/qq_music_api.dart';
@@ -47,6 +49,8 @@ Future<MusicSource?> onlineSourceFor(WidgetRef ref, String platform) async {
       return await ref.read(neteaseSourceProvider.future);
     case 'qq':
       return await ref.read(qqSourceProvider.future);
+    case 'kugou':
+      return await ref.read(kugouSourceProvider.future);
     default:
       return null;
   }
@@ -57,3 +61,14 @@ String _stableDeviceId() => const String.fromEnvironment(
   'MUSE_DEVICE_ID',
   defaultValue: 'default-device',
 );
+
+/// 酷狗不用登录，一个 API 客户端就够。
+final kugouApiProvider = Provider<KugouApi>((ref) {
+  final api = KugouApi();
+  ref.onDispose(api.close);
+  return api;
+});
+
+final kugouSourceProvider = FutureProvider<KugouSource>((ref) async {
+  return KugouSource(ref.watch(kugouApiProvider));
+});

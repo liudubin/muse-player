@@ -32,9 +32,18 @@ class OnlineSearchPage extends ConsumerStatefulWidget {
 
 class _OnlineSearchPageState extends ConsumerState<OnlineSearchPage> {
   String get _platform => widget.platform;
-  String get _title => _platform == 'qq' ? '搜索 QQ 音乐' : '搜索网易云音乐';
-  String get _loginPath =>
-      _platform == 'qq' ? '/settings/qq/login' : '/settings/netease/login';
+  /// 酷狗不用登录；cookie 为空字符串表示「这平台不需要登录」。
+  static const _needsLogin = {'qq': true, 'netease': true};
+  String get _title => switch (_platform) {
+    'qq' => '搜索 QQ 音乐',
+    'kugou' => '搜索酷狗',
+    _ => '搜索网易云音乐',
+  };
+  String get _loginPath => switch (_platform) {
+    'qq' => '/settings/qq/login',
+    _ => '/settings/netease/login',
+  };
+  bool get _loginRequired => _needsLogin[_platform] ?? false;
   final _controller = TextEditingController();
   Timer? _debounce;
   String _query = '';
@@ -58,13 +67,18 @@ class _OnlineSearchPageState extends ConsumerState<OnlineSearchPage> {
   Widget build(BuildContext context) {
     final source =
         widget.source ??
-        (_platform == 'qq'
-            ? ref.watch(qqSourceProvider).value
-            : ref.watch(neteaseSourceProvider).value) ??
+        switch (_platform) {
+          'qq' => ref.watch(qqSourceProvider).value,
+          'kugou' => ref.watch(kugouSourceProvider).value,
+          _ => ref.watch(neteaseSourceProvider).value,
+        } ??
         widget.source;
-    final cookie = _platform == 'qq'
-        ? ref.watch(qqCookieProvider).value
-        : ref.watch(neteaseCookieProvider).value;
+    final cookie = !_loginRequired
+        ? ''
+        : switch (_platform) {
+            'qq' => ref.watch(qqCookieProvider).value,
+            _ => ref.watch(neteaseCookieProvider).value,
+          };
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: MuseGlassAppBar(title: Text(_title)),
@@ -83,7 +97,7 @@ class _OnlineSearchPageState extends ConsumerState<OnlineSearchPage> {
                 leading: const Icon(Icons.search),
               ),
             ),
-            if (cookie == null || cookie.isEmpty)
+            if (_loginRequired && (cookie == null || cookie.isEmpty))
               _LoginHint(onLogin: () => context.push(_loginPath)),
             Expanded(child: _buildResults(source, cookie)),
           ],

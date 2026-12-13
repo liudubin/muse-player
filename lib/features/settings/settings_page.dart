@@ -120,6 +120,13 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => context.push('/settings/qq/search'),
                 ),
+                ListTile(
+                  leading: const Icon(Icons.graphic_eq_outlined),
+                  title: const Text('酷狗'),
+                  subtitle: const Text('搜索和播放；不用登录，音质低一档'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => context.push('/settings/kugou/search'),
+                ),
                 const _SectionTitle('演示封面的来源'),
                 const Padding(
                   padding: EdgeInsets.fromLTRB(16, 0, 16, 4),

@@ -207,6 +207,11 @@ GoRouter buildRouter() {
                         const OnlineSearchPage(platform: 'qq'),
                   ),
                   GoRoute(
+                    path: 'kugou/search',
+                    builder: (context, state) =>
+                        const OnlineSearchPage(platform: 'kugou'),
+                  ),
+                  GoRoute(
                     path: 'qq/login',
                     builder: (context, state) => const QqLoginPage(),
                   ),
