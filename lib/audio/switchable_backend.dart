@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'audio_backend.dart';
 import 'eq_models.dart';
 import 'native_engine_backend.dart';
+import 'play_queue.dart';
 import 'playable_resolver.dart';
 
 /// 按规则在引擎 A 和 B 之间切换。
