@@ -293,13 +293,14 @@ extension AppearanceImport on AppearanceController {
     );
     final path = file?.path;
     if (file == null || path == null) return null;
-    if (file.size > 20 * 1024 * 1024) return '字体文件超过 20 MB';
+    final size = await File(path).length();
+    if (size > 20 * 1024 * 1024) return '字体文件超过 20 MB';
     final dir = await getApplicationDocumentsDirectory();
     final fontsDir = Directory('${dir.path}/Fonts');
     await fontsDir.create(recursive: true);
     final family = _familyFromName(file.name);
     final ext = path.contains('.') ? path.substring(path.lastIndexOf('.') + 1) : 'ttf';
-    final dest = File('${fontsDir.path}/${family}_${file.size}.$ext');
+    final dest = File('${fontsDir.path}/${family}_$size.$ext');
     await File(path).copy(dest.path);
     await setFont(family, dest.path);
     return null;
