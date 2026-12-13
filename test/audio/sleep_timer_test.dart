@@ -41,8 +41,8 @@ void main() {
       fakeAsync((async) {
         timer.startMinutes(15);
         // 走到淡出开始前。
-        elapsed += const Duration(minutes: 12);
-        async.elapse(const Duration(minutes: 12));
+        elapsed += const Duration(minutes: 14);
+        async.elapse(const Duration(minutes: 14));
         expect(backend.paused, isFalse);
         // 走完淡出。
         elapsed += const Duration(seconds: 4);
@@ -106,8 +106,8 @@ void main() {
   test('淡出是渐变的：音量从 1 一路往下', () {
     fakeAsync((async) {
       timer.startMinutes(15);
-      elapsed += const Duration(minutes: 12);
-      async.elapse(const Duration(minutes: 12));
+      elapsed += const Duration(minutes: 14);
+      async.elapse(const Duration(minutes: 14));
       elapsed += const Duration(seconds: 2);
       async.elapse(const Duration(seconds: 2));
       expect(backend.volumes.length, greaterThan(5));
