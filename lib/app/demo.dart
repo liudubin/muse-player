@@ -611,6 +611,14 @@ Future<AppDependencies> bootstrapDemo({
     for (final track in DemoCatalog.tracks(coverPaths))
       trackRow(track, folderId: folder.id, addedAt: DateTime(2026, 1, 1)),
   ]);
+  // 前 5 首标成「最近在听」，资料库页顶的大卡片才有东西可显示。
+  final recent = DemoCatalog.tracks(coverPaths).take(5).toList();
+  for (var i = 0; i < recent.length; i++) {
+    await db.markPlayed(
+      recent[i].id.key,
+      now.subtract(Duration(hours: i * 3 + 1)),
+    );
+  }
   return deps;
 }
 

@@ -9,6 +9,7 @@ import '../../domain/track.dart';
 import '../../widgets/cover_art.dart';
 import '../../widgets/glass.dart';
 import '../../widgets/muse_mark.dart';
+import '../../widgets/pressable.dart';
 import '../../widgets/row_menu.dart';
 import '../../widgets/tap_icon.dart';
 import '../settings/server_providers.dart';
@@ -103,6 +104,7 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
           children: [
             if (action.busy) const LinearProgressIndicator(minHeight: 3),
             // 添加了服务器才有这一排；点一台就进去浏览。
+            const _RecentShelf(),
             const _ServerShelf(),
             Expanded(
               child: tracks.when(
@@ -178,6 +180,105 @@ const _trackMenu = <PopupMenuEntry<_TrackMenu>>[
 ];
 
 /// 资料库顶部的一排服务器：添加了才有。每台一张小卡片，点进去浏览。
+/// 「最近在听」：一排带封面的大卡片，横向滚动。
+///
+/// 参考网易云首页的「每日推荐」——内容页的入口是卡片不是列表行。
+/// 按 lastPlayedAt 排，没听过的（或不够 4 首）就不显示这一块，不硬凑。
+class _RecentShelf extends ConsumerWidget {
+  const _RecentShelf();
+
+  static const _cardWidth = 140.0;
+  static const _cardHeight = 176.0;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tracks = ref.watch(tracksProvider).value ?? const <Track>[];
+    final recent = [
+      for (final t in tracks)
+        if (t.lastPlayedAt != null) t,
+    ]..sort((a, b) => b.lastPlayedAt!.compareTo(a.lastPlayedAt!));
+    if (recent.length < 4) return const SizedBox(width: 0, height: 0);
+    final textTheme = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+          child: Text(
+            '最近在听',
+            style: textTheme.headlineMedium?.copyWith(
+              fontWeight: FontWeight.w700,
+              letterSpacing: -0.3,
+            ),
+          ),
+        ),
+        SizedBox(
+          height: _cardHeight,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            itemCount: recent.length > 8 ? 8 : recent.length,
+            separatorBuilder: (context, index) => const SizedBox(width: 12),
+            itemBuilder: (context, index) {
+              final track = recent[index];
+              return _RecentCard(track: track, width: _cardWidth);
+            },
+          ),
+        ),
+        const SizedBox(height: 4),
+      ],
+    );
+  }
+}
+
+class _RecentCard extends ConsumerWidget {
+  const _RecentCard({required this.track, required this.width});
+
+  final Track track;
+  final double width;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final textTheme = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
+    return MusePressable(
+      onPressed: () => ref
+          .read(depsProvider)
+          .player
+          .setTracks([track], startIndex: 0),
+      child: SizedBox(
+        width: width,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(10),
+              child: CoverArt(track: track, size: width, borderRadius: 0),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              track.title,
+              style: textTheme.bodyMedium?.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            const SizedBox(height: 2),
+            Text(
+              track.artist ?? '',
+              style: textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _ServerShelf extends ConsumerWidget {
   const _ServerShelf();
 
