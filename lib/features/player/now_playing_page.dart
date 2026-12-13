@@ -537,7 +537,7 @@ class _BottomRow extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final l = lyrics;
     final hasLyrics = l != null && l.lines.isNotEmpty;
-    final current = hasLyrics ? l!.lineAt(position) : null;
+    final current = hasLyrics ? l.lineAt(position) : null;
     final text = current?.text.isNotEmpty == true
         ? current!.text
         : (track?.album ?? (hasLyrics ? '· · ·' : '纯音乐'));
