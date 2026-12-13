@@ -111,7 +111,6 @@ class _MuseAppState extends State<MuseApp> {
               supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
               localizationsDelegates: const [
                 GlobalMaterialLocalizations.delegate,
-                GlobalWidgetsLocalizations.delegate,
                 GlobalCupertinoLocalizations.delegate,
               ],
               theme: museTheme(
