@@ -124,8 +124,8 @@ class SleepTimerState {
 
   bool get isOff => endsAt == null && !endsWithTrack;
 
-  /// 还剩多久；「本曲结束」时为空。
-  Duration? get remaining => endsAt?.difference(_now());
+  /// 还剩多久；「本曲结束」时为空。按真实时钟算，只给显示用。
+  Duration? get remaining => endsAt?.difference(DateTime.now());
 }
 
 /// 全应用唯一的睡眠定时器。
