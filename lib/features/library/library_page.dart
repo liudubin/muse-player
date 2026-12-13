@@ -239,10 +239,8 @@ class _RecentCard extends ConsumerWidget {
     final textTheme = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     return MusePressable(
-      onPressed: () => ref
-          .read(depsProvider)
-          .player
-          .setTracks([track], startIndex: 0),
+      onPressed: () =>
+          ref.read(depsProvider).player.setTracks([track], startIndex: 0),
       child: SizedBox(
         width: width,
         child: Column(
@@ -264,7 +262,9 @@ class _RecentCard extends ConsumerWidget {
             const SizedBox(height: 2),
             Text(
               track.artist ?? '',
-              style: textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+              style: textTheme.bodySmall?.copyWith(
+                color: scheme.onSurfaceVariant,
+              ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
