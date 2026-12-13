@@ -32,7 +32,11 @@ class Scrobbler {
   }
 
   /// 曲目结束或切走时调；[listened] 是实际听了多久。
-  Future<void> onTrackFinished(Track track, Duration listened, Duration? total) async {
+  Future<void> onTrackFinished(
+    Track track,
+    Duration listened,
+    Duration? total,
+  ) async {
     if (!countsAsPlay(listened, total)) return;
     final artist = track.artist ?? track.albumArtist;
     if (artist == null || artist.isEmpty) return;

@@ -31,31 +31,47 @@ void main() {
   group('countsAsPlay', () {
     test('满四分钟算', () {
       expect(
-        Scrobbler.countsAsPlay(const Duration(minutes: 4), const Duration(minutes: 10)),
+        Scrobbler.countsAsPlay(
+          const Duration(minutes: 4),
+          const Duration(minutes: 10),
+        ),
         isTrue,
       );
     });
 
     test('听够一半算', () {
       expect(
-        Scrobbler.countsAsPlay(const Duration(seconds: 116), const Duration(seconds: 232)),
+        Scrobbler.countsAsPlay(
+          const Duration(seconds: 116),
+          const Duration(seconds: 232),
+        ),
         isTrue,
       );
       expect(
-        Scrobbler.countsAsPlay(const Duration(seconds: 100), const Duration(seconds: 232)),
+        Scrobbler.countsAsPlay(
+          const Duration(seconds: 100),
+          const Duration(seconds: 232),
+        ),
         isFalse,
       );
     });
 
     test('不知道总长时两分钟就算', () {
       expect(Scrobbler.countsAsPlay(const Duration(minutes: 2), null), isTrue);
-      expect(Scrobbler.countsAsPlay(const Duration(seconds: 30), null), isFalse);
+      expect(
+        Scrobbler.countsAsPlay(const Duration(seconds: 30), null),
+        isFalse,
+      );
     });
   });
 
   group('Scrobbler', () {
     test('听够了入队并发出去', () async {
-      await scrobbler.onTrackFinished(track, const Duration(minutes: 3), track.duration);
+      await scrobbler.onTrackFinished(
+        track,
+        const Duration(minutes: 3),
+        track.duration,
+      );
       expect(api.sent, hasLength(1));
       expect(api.sent.single.artist, '远灯');
       expect(api.sent.single.track, '夜车窗外');
@@ -64,7 +80,11 @@ void main() {
     });
 
     test('没听够不入队', () async {
-      await scrobbler.onTrackFinished(track, const Duration(seconds: 30), track.duration);
+      await scrobbler.onTrackFinished(
+        track,
+        const Duration(seconds: 30),
+        track.duration,
+      );
       expect(api.sent, isEmpty);
       expect(await store.pending(), isEmpty);
     });
@@ -74,35 +94,64 @@ void main() {
         id: TrackId(kind: SourceKind.local, value: 'x.mp3'),
         title: '没署名',
       );
-      await scrobbler.onTrackFinished(noArtist, const Duration(minutes: 5), null);
+      await scrobbler.onTrackFinished(
+        noArtist,
+        const Duration(minutes: 5),
+        null,
+      );
       expect(api.sent, isEmpty);
     });
 
     test('没登录时攒着不发', () async {
-      final noLogin = Scrobbler(api: api, store: store, sessionKey: null, now: () => playedAt);
-      await noLogin.onTrackFinished(track, const Duration(minutes: 5), track.duration);
+      final noLogin = Scrobbler(
+        api: api,
+        store: store,
+        sessionKey: null,
+        now: () => playedAt,
+      );
+      await noLogin.onTrackFinished(
+        track,
+        const Duration(minutes: 5),
+        track.duration,
+      );
       expect(api.sent, isEmpty);
       expect(await store.pending(), hasLength(1));
     });
 
     test('网络不通时留着下次再试', () async {
       api.failWith = const LastFmException('连不上', code: 0);
-      await scrobbler.onTrackFinished(track, const Duration(minutes: 5), track.duration);
+      await scrobbler.onTrackFinished(
+        track,
+        const Duration(minutes: 5),
+        track.duration,
+      );
       expect(await store.pending(), hasLength(1));
     });
 
     test('会话过期时抛出去，不继续发', () async {
       api.failWith = const LastFmException('会话过期', code: 9);
       await expectLater(
-        scrobbler.onTrackFinished(track, const Duration(minutes: 5), track.duration),
+        scrobbler.onTrackFinished(
+          track,
+          const Duration(minutes: 5),
+          track.duration,
+        ),
         throwsA(isA<LastFmException>()),
       );
     });
 
     test('flush 按顺序把攒着的都发了', () async {
       api.failWith = const LastFmException('连不上', code: 0);
-      await scrobbler.onTrackFinished(track, const Duration(minutes: 5), track.duration);
-      await scrobbler.onTrackFinished(track, const Duration(minutes: 5), track.duration);
+      await scrobbler.onTrackFinished(
+        track,
+        const Duration(minutes: 5),
+        track.duration,
+      );
+      await scrobbler.onTrackFinished(
+        track,
+        const Duration(minutes: 5),
+        track.duration,
+      );
       expect(await store.pending(), hasLength(2));
       api.failWith = null;
       await scrobbler.flush();
