@@ -47,12 +47,16 @@ class MusePalette {
     final bg = _Hsl.fromColor(background);
     // 背景太亮或太暗到极端，文字色没有拉的空间。
     if (bg.l < 0.04 || bg.l > 0.97) return null;
-    final textL = dark ? math.min(0.95, bg.l + 0.78) : math.max(0.05, bg.l - 0.78);
+    final textL = dark
+        ? math.min(0.95, bg.l + 0.78)
+        : math.max(0.05, bg.l - 0.78);
     var text = _Hsl(bg.h, bg.s * 0.3, textL).toColor();
     // 对比度不够就把文字往反方向拉，一次拉 0.04，最多拉 6 次。
     var tries = 0;
     while (contrast(text, background) < 4.5 && tries < 6) {
-      final next = dark ? textL + 0.04 * (tries + 1) : textL - 0.04 * (tries + 1);
+      final next = dark
+          ? textL + 0.04 * (tries + 1)
+          : textL - 0.04 * (tries + 1);
       if (next < 0.02 || next > 0.98) break;
       text = _Hsl(bg.h, bg.s * 0.3, next).toColor();
       tries++;
@@ -95,7 +99,9 @@ class MusePalette {
     secondary: accent,
     onSecondary: onAccent,
     error: error,
-    onError: brightness == Brightness.dark ? const Color(0xFF690005) : const Color(0xFFFFFFFF),
+    onError: brightness == Brightness.dark
+        ? const Color(0xFF690005)
+        : const Color(0xFFFFFFFF),
     surface: surface,
     onSurface: text,
     onSurfaceVariant: secondaryText,
@@ -111,7 +117,9 @@ class MusePalette {
   }
 
   static double _relativeLuminance(Color c) {
-    double lin(double v) => v <= 0.03928 ? v / 12.92 : math.pow((v + 0.055) / 1.055, 2.4).toDouble();
+    double lin(double v) => v <= 0.03928
+        ? v / 12.92
+        : math.pow((v + 0.055) / 1.055, 2.4).toDouble();
     return 0.2126 * lin(c.r) + 0.7152 * lin(c.g) + 0.0722 * lin(c.b);
   }
 }
@@ -129,7 +137,8 @@ class _Hsl {
   final double s;
   final double l;
 
-  Color toColor() => HSLColor.fromAHSL(1, h, s.clamp(0.0, 1.0), l.clamp(0.0, 1.0)).toColor();
+  Color toColor() =>
+      HSLColor.fromAHSL(1, h, s.clamp(0.0, 1.0), l.clamp(0.0, 1.0)).toColor();
 }
 
 /// 外观设置：深浅色各自的背景、字体、跟随系统还是固定。
@@ -155,27 +164,30 @@ class AppearanceSettings {
       darkBackground: dark == null ? null : Color(dark),
       fontFamily: (family == null || family.isEmpty) ? null : family,
       fontPath: (path == null || path.isEmpty) ? null : path,
-      themeMode: ThemeMode.values[modeIndex.clamp(0, ThemeMode.values.length - 1)],
+      themeMode:
+          ThemeMode.values[modeIndex.clamp(0, ThemeMode.values.length - 1)],
     );
   }
 
   /// 浅色这套调色板：自定义了背景就派生，派生不出来或没自定义就用默认。
-  MusePalette get lightPalette =>
-      lightBackground == null
+  MusePalette get lightPalette => lightBackground == null
       ? MusePalette.light
-      : (MusePalette.fromBackground(lightBackground!, dark: false) ?? MusePalette.light);
+      : (MusePalette.fromBackground(lightBackground!, dark: false) ??
+            MusePalette.light);
 
   /// 深色这套。
-  MusePalette get darkPalette =>
-      darkBackground == null
+  MusePalette get darkPalette => darkBackground == null
       ? MusePalette.dark
-      : (MusePalette.fromBackground(darkBackground!, dark: true) ?? MusePalette.dark);
+      : (MusePalette.fromBackground(darkBackground!, dark: true) ??
+            MusePalette.dark);
 
   /// 自定义背景在当前模式下是否真的生效了（派生失败时不算）。
   bool get lightBackgroundEffective =>
-      lightBackground != null && MusePalette.fromBackground(lightBackground!, dark: false) != null;
+      lightBackground != null &&
+      MusePalette.fromBackground(lightBackground!, dark: false) != null;
   bool get darkBackgroundEffective =>
-      darkBackground != null && MusePalette.fromBackground(darkBackground!, dark: true) != null;
+      darkBackground != null &&
+      MusePalette.fromBackground(darkBackground!, dark: true) != null;
 
   final Color? lightBackground;
   final Color? darkBackground;
@@ -192,7 +204,9 @@ class AppearanceSettings {
     String? fontPath,
     ThemeMode? themeMode,
   }) => AppearanceSettings(
-    lightBackground: clearLight ? null : (lightBackground ?? this.lightBackground),
+    lightBackground: clearLight
+        ? null
+        : (lightBackground ?? this.lightBackground),
     darkBackground: clearDark ? null : (darkBackground ?? this.darkBackground),
     fontFamily: fontFamily ?? this.fontFamily,
     fontPath: fontPath ?? this.fontPath,
@@ -201,8 +215,14 @@ class AppearanceSettings {
 
   Future<void> save() async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt('appearance.lightBackground', lightBackground?.toARGB32() ?? 0);
-    await prefs.setInt('appearance.darkBackground', darkBackground?.toARGB32() ?? 0);
+    await prefs.setInt(
+      'appearance.lightBackground',
+      lightBackground?.toARGB32() ?? 0,
+    );
+    await prefs.setInt(
+      'appearance.darkBackground',
+      darkBackground?.toARGB32() ?? 0,
+    );
     await prefs.setString('appearance.fontFamily', fontFamily ?? '');
     await prefs.setString('appearance.fontPath', fontPath ?? '');
     await prefs.setInt('appearance.themeMode', themeMode.index);
@@ -233,7 +253,10 @@ class AppearanceController extends AsyncNotifier<AppearanceSettings> {
   }
 
   Future<void> setFont(String? family, String? path) async {
-    final next = state.requireValue.copyWith(fontFamily: family, fontPath: path);
+    final next = state.requireValue.copyWith(
+      fontFamily: family,
+      fontPath: path,
+    );
     state = AsyncValue.data(next);
     await next.save();
   }

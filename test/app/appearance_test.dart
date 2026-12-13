@@ -5,16 +5,25 @@ import 'package:muse_player/app/appearance.dart';
 void main() {
   group('MusePalette.fromBackground', () {
     test('浅背景派生深字，对比度过 4.5', () {
-      final p = MusePalette.fromBackground(const Color(0xFFE8F0E8), dark: false);
+      final p = MusePalette.fromBackground(
+        const Color(0xFFE8F0E8),
+        dark: false,
+      );
       expect(p, isNotNull);
-      expect(MusePalette.contrast(p!.text, p.background), greaterThanOrEqualTo(4.5));
+      expect(
+        MusePalette.contrast(p!.text, p.background),
+        greaterThanOrEqualTo(4.5),
+      );
       expect(p.accent, MusePalette.lightAccent);
     });
 
     test('深背景派生浅字', () {
       final p = MusePalette.fromBackground(const Color(0xFF1A2030), dark: true);
       expect(p, isNotNull);
-      expect(MusePalette.contrast(p!.text, p.background), greaterThanOrEqualTo(4.5));
+      expect(
+        MusePalette.contrast(p!.text, p.background),
+        greaterThanOrEqualTo(4.5),
+      );
       expect(p.accent, MusePalette.darkAccent);
     });
 
@@ -24,14 +33,32 @@ void main() {
     });
 
     test('中等灰能拉到达标', () {
-      final p = MusePalette.fromBackground(const Color(0xFF808080), dark: false);
+      final p = MusePalette.fromBackground(
+        const Color(0xFF808080),
+        dark: false,
+      );
       expect(p, isNotNull);
-      expect(MusePalette.contrast(p!.text, p.background), greaterThanOrEqualTo(4.5));
+      expect(
+        MusePalette.contrast(p!.text, p.background),
+        greaterThanOrEqualTo(4.5),
+      );
     });
 
     test('内置两套的对比度都达标', () {
-      expect(MusePalette.contrast(MusePalette.light.text, MusePalette.light.background), greaterThanOrEqualTo(4.5));
-      expect(MusePalette.contrast(MusePalette.dark.text, MusePalette.dark.background), greaterThanOrEqualTo(4.5));
+      expect(
+        MusePalette.contrast(
+          MusePalette.light.text,
+          MusePalette.light.background,
+        ),
+        greaterThanOrEqualTo(4.5),
+      );
+      expect(
+        MusePalette.contrast(
+          MusePalette.dark.text,
+          MusePalette.dark.background,
+        ),
+        greaterThanOrEqualTo(4.5),
+      );
     });
   });
 

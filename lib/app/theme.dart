@@ -65,11 +65,7 @@ ThemeData museTheme(
         (dark
                 ? Typography.material2021().white
                 : Typography.material2021().black)
-            .apply(
-              bodyColor: text,
-              displayColor: text,
-              fontFamily: fontFamily,
-            ),
+            .apply(bodyColor: text, displayColor: text, fontFamily: fontFamily),
     iconTheme: IconThemeData(color: secondaryText),
     dividerTheme: DividerThemeData(
       color: secondaryText.withValues(alpha: 0.18),
