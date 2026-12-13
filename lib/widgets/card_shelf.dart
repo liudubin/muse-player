@@ -103,7 +103,9 @@ class ShelfCard extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               title,
-              style: textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+              style: textTheme.bodyMedium?.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),

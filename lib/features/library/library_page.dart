@@ -194,19 +194,15 @@ class _RecentShelf extends ConsumerWidget {
             cover: CoverArt(track: track, size: 140, borderRadius: 0),
             title: track.displayTitle,
             subtitle: track.artist,
-            onTap: () => ref
-                .read(depsProvider)
-                .player
-                .setTracks([track], startIndex: 0),
+            onTap: () =>
+                ref.read(depsProvider).player.setTracks([track], startIndex: 0),
             onLongPress: () => showTrackSheet(
               context,
               track: track,
-              onPlayNow: () => ref
-                  .read(depsProvider)
-                  .player
-                  .setTracks([track], startIndex: 0),
-              onPlayNext: () =>
-                  ref.read(depsProvider).player.playNext(track),
+              onPlayNow: () => ref.read(depsProvider).player.setTracks([
+                track,
+              ], startIndex: 0),
+              onPlayNext: () => ref.read(depsProvider).player.playNext(track),
               onAddToQueue: () =>
                   ref.read(depsProvider).player.addToQueue(track),
               onEditTags: () => showTagEditor(context, ref, track),

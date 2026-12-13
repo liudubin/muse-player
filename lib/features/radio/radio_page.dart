@@ -98,7 +98,9 @@ class _RadioPageState extends ConsumerState<RadioPage> {
                     ShelfCard(
                       cover: _StationCover(station: station),
                       title: station.name,
-                      subtitle: station.tags.isEmpty ? null : station.tags.first,
+                      subtitle: station.tags.isEmpty
+                          ? null
+                          : station.tags.first,
                       onTap: () => _play(station),
                       onLongPress: () => _toggleFavorite(station),
                     ),
