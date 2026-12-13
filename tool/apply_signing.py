@@ -22,7 +22,8 @@ from pathlib import Path
 BLOCK_START = re.compile(r"^\t\t(?P<id>[0-9A-F]{24}) /\* (?P<name>\w+) \*/ = \{$")
 SETTING = re.compile(r'^\t{4}(?P<key>"[^"]+"|[A-Za-z_][A-Za-z0-9_]*) = (?P<value>.*);$')
 CONDITIONAL_IDENTITY = '"CODE_SIGN_IDENTITY[sdk=iphoneos*]"'
-CONDITIONAL_PROFILE = '"PROVISIONING_PROFILE_SPECIFIER[sdk=iphoneos*]"'
+# profile 必须是无条件的：Xcode 只认无条件形式，条件形式等于没设。
+CONDITIONAL_PROFILE = "PROVISIONING_PROFILE_SPECIFIER"
 
 
 def literal(value: str) -> str:
@@ -70,6 +71,9 @@ def rewrite(lines: list[str], settings: dict[str, str], order: list[str]) -> tup
         if "\t\t\tisa = XCBuildConfiguration;" in block and "\t\t\t\tINFOPLIST_FILE = Runner/Info.plist;" in block:
             out.extend(patch_block(block, settings, order))
             patched += 1
+        elif "\t\t\tisa = XCBuildConfiguration;" in block and "\t\t\t\tINFOPLIST_FILE" not in block:
+            # 项目级配置：把 profile 设空，Flutter 的 SPM 包从这里继承到空值，才不会报“不支持 profile”。
+            out.extend(patch_block(block, {CONDITIONAL_PROFILE: '""'}, [CONDITIONAL_PROFILE]))
         else:
             out.extend(block)
         index = end + 1
