@@ -2,6 +2,7 @@ import '../../../audio/audio_backend.dart';
 import '../../../audio/playable_resolver.dart' show OnlinePlayable;
 import '../../../domain/library_models.dart';
 import '../../../domain/music_source.dart';
+import '../../../domain/server.dart';
 import '../../../domain/track.dart';
 import '../../lyrics/lrc.dart';
 import 'kugou_api.dart';
@@ -48,7 +49,9 @@ class KugouSource implements MusicSource, OnlinePlayable {
   @override
   Future<SearchResults> search(String query) async {
     final songs = await _api.search(query);
-    return SearchResults(tracks: [for (final s in songs) if (s.isValid) s.toTrack()]);
+    return SearchResults(
+      tracks: [for (final s in songs) if (s.isValid) s.toTrack()],
+    );
   }
 
   Future<Lyrics> lyrics(Track track) async {
@@ -64,21 +67,66 @@ class KugouSource implements MusicSource, OnlinePlayable {
   Future<List<Track>> recent() async => const [];
 
   @override
-  Future<List<Playlist>> playlists() async => const [];
+  Playable resolvePlayable(Track track) => Playable(track: track);
 
   @override
-  Future<Playlist?> playlist(String id) async => null;
+  Uri? coverUri(String? coverId, {int size = 600}) {
+    if (coverId == null || coverId.isEmpty) return null;
+    return Uri.tryParse(coverId);
+  }
 
   @override
-  Future<Artwork?> artwork(Track track) async => null;
+  Future<ServerAccount> ping() async {
+    return const ServerAccount(username: '酷狗');
+  }
+
+  @override
+  Future<void> savePlayQueue(
+    List<Track> queue,
+    int current,
+    Duration position,
+  ) {
+    return Future.value();
+  }
+
+  @override
+  Future<RemotePlayQueue?> getPlayQueue() async => null;
+
+  static Future<T> _unsupported<T>(String what) =>
+      Future.error(MusicSourceException('酷狗不支持$what'));
+
+  @override
+  Future<List<Album>> recentAlbums({int limit = 30}) => _unsupported('最近添加');
+  @override
+  Future<List<Album>> albums({int page = 0, int pageSize = 50}) =>
+      _unsupported('专辑列表');
+  @override
+  Future<List<Artist>> artists() => _unsupported('歌手列表');
+  @override
+  Future<List<Album>> artistAlbums(String artistId) => _unsupported('歌手的专辑');
+  @override
+  Future<Album> album(String id) => _unsupported('专辑');
+  @override
+  Future<List<Playlist>> playlists() => _unsupported('歌单列表');
+  @override
+  Future<Playlist> playlist(String id) => _unsupported('歌单');
+  @override
+  Future<String> createPlaylist(String name, List<Track> items) =>
+      _unsupported('新建歌单');
+  @override
+  Future<void> addToPlaylist(String playlistId, List<Track> items) =>
+      _unsupported('往歌单里加歌');
+  @override
+  Future<void> removeFromPlaylist(String playlistId, List<int> positions) =>
+      _unsupported('从歌单里移除');
 }
 
 extension on KugouSong {
   Track toTrack() => Track(
     id: KugouSource.idFor(hash),
     title: songName,
-    artist: singerName,
-    album: albumName,
-    duration: duration == null ? null : Duration(seconds: duration!),
+    artist: singerName.isEmpty ? null : singerName,
+    album: (albumName ?? '').isEmpty ? null : albumName,
+    duration: duration == null || duration == 0 ? null : Duration(seconds: duration!),
   );
 }

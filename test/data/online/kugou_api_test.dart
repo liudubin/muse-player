@@ -39,7 +39,7 @@ void main() {
     test('没有结果返回空', () async {
       final api = KugouApi(
         client: MockClient((_) async => http.Response.bytes(
-          utf8.encode(jsonEncode({'data': {'info': []}})),
+          utf8.encode(jsonEncode({'data': {'info': <Object?>[]}})),
           200,
         )),
       );
@@ -108,7 +108,7 @@ void main() {
     test('没有候选返回 none', () async {
       final api = KugouApi(
         client: MockClient((_) async => http.Response.bytes(
-          utf8.encode(jsonEncode({'candidates': []})),
+          utf8.encode(jsonEncode({'candidates': <Object?>[]})),
           200,
         )),
       );

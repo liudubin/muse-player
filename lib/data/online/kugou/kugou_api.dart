@@ -10,15 +10,11 @@ import '../../lyrics/lrc.dart';
 /// 歌词是 base64 包着的 KRC（加密的），酷狗官方解法是 XOR 一张 16 字节的表；
 /// 这里先按 LRC 解，解不开就当没有——不为了歌词引一坨解密代码。
 class KugouApi {
-  KugouApi({http.Client? client, Uri? baseUri})
-    : _client = client ?? http.Client(),
-      _base = baseUri ?? Uri.parse('https://krcs.kugou.com/');
+  KugouApi({http.Client? client}) : _client = client ?? http.Client();
 
   final http.Client _client;
-  final Uri _base;
 
   static const _searchBase = 'https://mobilecdn.kugou.com/api/v3/search/song';
-  static const _lyricBase = 'https://krcs.kugou.com/search';
   static const _playBase = 'https://wwwapi.kugou.com/yy/index.php';
 
   void close() => _client.close();
@@ -33,7 +29,9 @@ class KugouApi {
       'showtype': '1',
     });
     final data = await _getJson(uri);
-    final info = data['data']?['info'];
+    final payload = data['data'];
+    if (payload is! Map<String, Object?>) return const [];
+    final info = payload['info'];
     if (info is! List) return const [];
     return [
       for (final item in info)
@@ -48,7 +46,9 @@ class KugouApi {
       'hash': hash,
     });
     final data = await _getJson(uri);
-    final url = data['data']?['play_url'];
+    final payload = data['data'];
+    if (payload is! Map<String, Object?>) return null;
+    final url = payload['play_url'];
     if (url is! String || url.isEmpty) return null;
     return Uri.tryParse(url);
   }
