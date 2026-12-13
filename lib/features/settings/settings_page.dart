@@ -93,6 +93,12 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                   title: const Text('添加服务器'),
                   onTap: () => context.push('/settings/servers/new'),
                 ),
+                ListTile(
+                  leading: const Icon(Icons.tune_rounded),
+                  title: const Text('均衡器与响度'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => context.push('/settings/eq'),
+                ),
                 const _SectionTitle('在线平台'),
                 ListTile(
                   leading: const Icon(Icons.cloud_outlined),

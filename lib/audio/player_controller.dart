@@ -71,6 +71,9 @@ class PlayerController {
   static const restartThreshold = Duration(seconds: 3);
 
   final AudioBackend _backend;
+
+  /// 底下的引擎；EQ 页要看它是不是可切换的（A/B）后端来决定能不能调。
+  AudioBackend get backend => _backend;
   final Random _random;
   final void Function(PlayQueue queue, Duration position, bool playing)?
   _onSnapshot;
