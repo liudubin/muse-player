@@ -12,13 +12,15 @@ import 'audio_backend.dart';
 /// 淡出用 3 秒：直接停会吓人，尤其是戴着耳机睡着的时候。
 /// 用户在倒计时期间动了播放（暂停、切歌）不打断定时；手动取消才停。
 class SleepTimer {
-  SleepTimer({required this.backend, this.fadeOut = const Duration(seconds: 3)});
+  SleepTimer({
+    required this.backend,
+    this.fadeOut = const Duration(seconds: 3),
+  });
 
   final AudioBackend backend;
 
   /// 淡出时长；到点前这么久开始把音量往下拉。
   final Duration fadeOut;
-
 
   Timer? _timer;
   DateTime? _endsAt;
