@@ -306,7 +306,9 @@ extension AppearanceImport on AppearanceController {
   }
 
   static String _familyFromName(String name) {
-    final base = name.contains('.') ? name.substring(0, name.lastIndexOf('.')) : name;
+    final base = name.contains('.')
+        ? name.substring(0, name.lastIndexOf('.'))
+        : name;
     final cleaned = base.replaceAll(RegExp(r'[^A-Za-z0-9_-]'), '_');
     return cleaned.isEmpty ? 'Imported' : cleaned;
   }

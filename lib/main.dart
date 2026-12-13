@@ -51,7 +51,8 @@ Future<void> loadImportedFont() async {
     final file = File(path);
     if (!await file.exists()) return;
     final bytes = await file.readAsBytes();
-    final loader = FontLoader(family)..addFont(Future.value(ByteData.sublistView(bytes)));
+    final loader = FontLoader(family)
+      ..addFont(Future.value(ByteData.sublistView(bytes)));
     await loader.load();
   } catch (e) {
     debugPrint('导入的字体加载失败，用系统默认：$e');

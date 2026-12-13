@@ -16,7 +16,8 @@ class AppearancePage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final settings = ref.watch(appearanceProvider).value ?? const AppearanceSettings();
+    final settings =
+        ref.watch(appearanceProvider).value ?? const AppearanceSettings();
     final textTheme = Theme.of(context).textTheme;
     return Scaffold(
       appBar: AppBar(title: const Text('外观')),
@@ -31,7 +32,8 @@ class AppearancePage extends ConsumerWidget {
             value: settings.lightBackground,
             fallback: MusePalette.light.background,
             effective: settings.lightBackgroundEffective,
-            onChanged: (c) => ref.read(appearanceProvider.notifier).setLightBackground(c),
+            onChanged: (c) =>
+                ref.read(appearanceProvider.notifier).setLightBackground(c),
           ),
           const SizedBox(height: 16),
           _SectionTitle('深色模式的背景', textTheme),
@@ -40,7 +42,8 @@ class AppearancePage extends ConsumerWidget {
             value: settings.darkBackground,
             fallback: MusePalette.dark.background,
             effective: settings.darkBackgroundEffective,
-            onChanged: (c) => ref.read(appearanceProvider.notifier).setDarkBackground(c),
+            onChanged: (c) =>
+                ref.read(appearanceProvider.notifier).setDarkBackground(c),
           ),
           const SizedBox(height: 24),
           _SectionTitle('字体', textTheme),
@@ -61,7 +64,13 @@ class _SectionTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(left: 4, bottom: 8),
-      child: Text(text, style: textTheme.labelLarge?.copyWith(letterSpacing: 0.4, color: Theme.of(context).colorScheme.onSurfaceVariant)),
+      child: Text(
+        text,
+        style: textTheme.labelLarge?.copyWith(
+          letterSpacing: 0.4,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+        ),
+      ),
     );
   }
 }
@@ -84,7 +93,9 @@ class _PreviewCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: p.background,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: scheme.outlineVariant.withValues(alpha: 0.5)),
+          border: Border.all(
+            color: scheme.outlineVariant.withValues(alpha: 0.5),
+          ),
         ),
         padding: const EdgeInsets.all(12),
         child: Column(
@@ -106,9 +117,21 @@ class _PreviewCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('夜车窗外', style: textTheme.bodyMedium?.copyWith(color: p.text), maxLines: 1, overflow: TextOverflow.ellipsis),
+                      Text(
+                        '夜车窗外',
+                        style: textTheme.bodyMedium?.copyWith(color: p.text),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                       const SizedBox(height: 2),
-                      Text('远灯 · 通勤', style: textTheme.bodySmall?.copyWith(color: p.secondaryText), maxLines: 1, overflow: TextOverflow.ellipsis),
+                      Text(
+                        '远灯 · 通勤',
+                        style: textTheme.bodySmall?.copyWith(
+                          color: p.secondaryText,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ],
                   ),
                 ),
@@ -118,13 +141,19 @@ class _PreviewCard extends StatelessWidget {
             const SizedBox(height: 12),
             Container(
               height: 3,
-              decoration: BoxDecoration(color: p.secondaryText.withValues(alpha: 0.3), borderRadius: BorderRadius.circular(2)),
+              decoration: BoxDecoration(
+                color: p.secondaryText.withValues(alpha: 0.3),
+                borderRadius: BorderRadius.circular(2),
+              ),
               alignment: Alignment.centerLeft,
               child: FractionallySizedBox(
                 widthFactor: 0.38,
                 child: Container(
                   height: 3,
-                  decoration: BoxDecoration(color: p.accent, borderRadius: BorderRadius.circular(2)),
+                  decoration: BoxDecoration(
+                    color: p.accent,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
                 ),
               ),
             ),
@@ -166,7 +195,9 @@ class _BackgroundRow extends StatelessWidget {
               decoration: BoxDecoration(
                 color: shown,
                 shape: BoxShape.circle,
-                border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+                border: Border.all(
+                  color: Theme.of(context).colorScheme.outlineVariant,
+                ),
               ),
             ),
             const SizedBox(width: 12),
@@ -174,7 +205,12 @@ class _BackgroundRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(value == null ? '默认' : (effective ? '自定义' : '自定义（对比度不够，已回默认）'), style: textTheme.bodyMedium),
+                  Text(
+                    value == null
+                        ? '默认'
+                        : (effective ? '自定义' : '自定义（对比度不够，已回默认）'),
+                    style: textTheme.bodyMedium,
+                  ),
                   if (value != null) ...[
                     const SizedBox(height: 2),
                     Text(
@@ -192,17 +228,28 @@ class _BackgroundRow extends StatelessWidget {
               onPressed: () async {
                 final picked = await showDialog<Color>(
                   context: context,
-                  builder: (_) => _ColorPickerDialog(initial: shown, dark: label == '深色'),
+                  builder: (_) =>
+                      _ColorPickerDialog(initial: shown, dark: label == '深色'),
                 );
                 if (picked != null) onChanged(picked);
               },
-              child: Text('换色', style: textTheme.labelLarge?.copyWith(color: Theme.of(context).colorScheme.primary)),
+              child: Text(
+                '换色',
+                style: textTheme.labelLarge?.copyWith(
+                  color: Theme.of(context).colorScheme.primary,
+                ),
+              ),
             ),
             if (value != null) ...[
               const SizedBox(width: 12),
               MusePressable(
                 onPressed: () => onChanged(null),
-                child: Text('恢复', style: textTheme.labelLarge?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+                child: Text(
+                  '恢复',
+                  style: textTheme.labelLarge?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
               ),
             ],
           ],
@@ -251,19 +298,31 @@ class _ColorPickerDialogState extends State<_ColorPickerDialog> {
                   behavior: HitTestBehavior.opaque,
                   onPanUpdate: (d) => _pickHue(d.localPosition),
                   onTapDown: (d) => _pickHue(d.localPosition),
-                  child: CustomPaint(painter: _HueRingPainter(_hsv.hue), size: const Size(180, 180)),
+                  child: CustomPaint(
+                    painter: _HueRingPainter(_hsv.hue),
+                    size: const Size(180, 180),
+                  ),
                 ),
               ),
             ),
             const SizedBox(height: 16),
             Row(
               children: [
-                Container(width: 40, height: 40, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: color,
+                    shape: BoxShape.circle,
+                  ),
+                ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
                     '#${_hex(color)}',
-                    style: textTheme.bodyMedium?.copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+                    style: textTheme.bodyMedium?.copyWith(
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
                   ),
                 ),
               ],
@@ -285,8 +344,14 @@ class _ColorPickerDialogState extends State<_ColorPickerDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.of(context).maybePop(), child: const Text('取消')),
-        FilledButton(onPressed: () => Navigator.of(context).pop(color), child: const Text('好')),
+        TextButton(
+          onPressed: () => Navigator.of(context).maybePop(),
+          child: const Text('取消'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(context).pop(color),
+          child: const Text('好'),
+        ),
       ],
     );
   }
@@ -307,7 +372,12 @@ class _ColorPickerDialogState extends State<_ColorPickerDialog> {
 }
 
 class _SliderRow extends StatelessWidget {
-  const _SliderRow({required this.label, required this.value, required this.activeColor, required this.onChanged});
+  const _SliderRow({
+    required this.label,
+    required this.value,
+    required this.activeColor,
+    required this.onChanged,
+  });
 
   final String label;
   final double value;
@@ -318,11 +388,18 @@ class _SliderRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        SizedBox(width: 52, child: Text(label, style: Theme.of(context).textTheme.bodySmall)),
+        SizedBox(
+          width: 52,
+          child: Text(label, style: Theme.of(context).textTheme.bodySmall),
+        ),
         Expanded(
           child: Semantics(
             label: label,
-            child: Slider(value: value, activeColor: activeColor, onChanged: onChanged),
+            child: Slider(
+              value: value,
+              activeColor: activeColor,
+              onChanged: onChanged,
+            ),
           ),
         ),
       ],
@@ -340,15 +417,27 @@ class _HueRingPainter extends CustomPainter {
     final center = Offset(size.width / 2, size.height / 2);
     final radius = size.width / 2 - 12;
     const sweep = 2 * math.pi / 72;
-    final paint = Paint()..strokeWidth = 18..style = PaintingStyle.stroke;
+    final paint = Paint()
+      ..strokeWidth = 18
+      ..style = PaintingStyle.stroke;
     for (var i = 0; i < 72; i++) {
       paint.color = HSLColor.fromAHSL(1, i * 5, 0.75, 0.55).toColor();
-      canvas.drawArc(Rect.fromCircle(center: center, radius: radius), i * sweep - math.pi / 2, sweep + 0.01, false, paint);
+      canvas.drawArc(
+        Rect.fromCircle(center: center, radius: radius),
+        i * sweep - math.pi / 2,
+        sweep + 0.01,
+        false,
+        paint,
+      );
     }
     final angle = hue * math.pi / 180 - math.pi / 2;
     final dot = center + Offset(math.cos(angle), math.sin(angle)) * radius;
     canvas.drawCircle(dot, 11, Paint()..color = Colors.white);
-    canvas.drawCircle(dot, 8, Paint()..color = HSVColor.fromAHSV(1, hue, 0.75, 0.9).toColor());
+    canvas.drawCircle(
+      dot,
+      8,
+      Paint()..color = HSVColor.fromAHSV(1, hue, 0.75, 0.9).toColor(),
+    );
   }
 
   @override
@@ -361,30 +450,45 @@ class _FontSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final settings = ref.watch(appearanceProvider).value ?? const AppearanceSettings();
+    final settings =
+        ref.watch(appearanceProvider).value ?? const AppearanceSettings();
     final textTheme = Theme.of(context).textTheme;
     return MuseGlass(
       child: Column(
         children: [
           ListTile(
             leading: const Icon(Icons.text_fields),
-            title: Text(settings.fontFamily ?? '系统默认', style: textTheme.bodyMedium),
+            title: Text(
+              settings.fontFamily ?? '系统默认',
+              style: textTheme.bodyMedium,
+            ),
             trailing: settings.fontFamily == null
                 ? null
                 : TextButton(
-                    onPressed: () => ref.read(appearanceProvider.notifier).setFont(null, null),
+                    onPressed: () => ref
+                        .read(appearanceProvider.notifier)
+                        .setFont(null, null),
                     child: const Text('恢复'),
                   ),
           ),
           const Divider(height: 1),
           ListTile(
             leading: const Icon(Icons.file_upload_outlined),
-            title: Text('导入字体文件', style: textTheme.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.primary)),
+            title: Text(
+              '导入字体文件',
+              style: textTheme.bodyMedium?.copyWith(
+                color: Theme.of(context).colorScheme.primary,
+              ),
+            ),
             subtitle: Text('.ttf 或 .otf，不超过 20 MB', style: textTheme.bodySmall),
             onTap: () async {
-              final error = await ref.read(appearanceProvider.notifier).importFont();
+              final error = await ref
+                  .read(appearanceProvider.notifier)
+                  .importFont();
               if (error != null && context.mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error)));
+                ScaffoldMessenger.of(
+                  context,
+                ).showSnackBar(SnackBar(content: Text(error)));
               }
             },
           ),
@@ -393,4 +497,3 @@ class _FontSection extends ConsumerWidget {
     );
   }
 }
-
