@@ -13,10 +13,7 @@ void main() {
 
   setUp(() {
     backend = _FakeBackend();
-    timer = SleepTimer(
-      backend: backend,
-      fadeOut: const Duration(seconds: 3),
-    );
+    timer = SleepTimer(backend: backend, fadeOut: const Duration(seconds: 3));
   });
 
   tearDown(() => timer.dispose());
