@@ -452,7 +452,6 @@ final kDemoServer = ServerConfig(
   createdAt: DateTime(2026, 5, 1, 9),
 );
 
-
 Future<AppDependencies> bootstrapDemo({
   required String documentsDirectory,
   DateTime Function()? now,
