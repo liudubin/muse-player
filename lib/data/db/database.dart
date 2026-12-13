@@ -572,5 +572,4 @@ ServersCompanion serverRow(ServerConfig config) {
     createdAt: config.createdAt,
     lastUsedAt: Value(config.lastUsedAt),
   );
-
-
+}
