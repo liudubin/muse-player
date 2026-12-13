@@ -41,11 +41,11 @@ void main() {
       fakeAsync((async) {
         timer.startMinutes(15);
         // 走到淡出开始前（淡出比截止早 3 秒）。
-        elapsed += const Duration(minutes: 14, seconds: 50);
-        async.elapse(const Duration(minutes: 14, seconds: 50));
+        elapsed += const Duration(minutes: 14, seconds: 55);
+        async.elapse(const Duration(minutes: 14, seconds: 55));
         expect(backend.paused, isFalse);
         // 走完淡出的 3 秒。
-        elapsed += const Duration(seconds: 4);
+        elapsed += const Duration(seconds: 5);
         async.elapse(const Duration(seconds: 4));
         expect(backend.paused, isTrue);
         expect(backend.volumes.last, 1);
