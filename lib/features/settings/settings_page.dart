@@ -77,11 +77,6 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                       title: const Text('Muse'),
                       subtitle: Text(version == null ? '预览版' : '版本 $version'),
                     ),
-                  ],
-                ),
-                const AppleGroupTitle('外观'),
-                AppleGroup(
-                  children: [
                     ListTile(
                       leading: const Icon(Icons.palette_outlined),
                       title: const Text('背景与字体'),
@@ -91,36 +86,26 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                   ],
                 ),
                 const AppleGroupTitle('服务器'),
-                if (servers.isNotEmpty)
-                  AppleGroup(
-                    children: [
-                      for (final server in servers)
-                        ListTile(
-                          leading: Icon(
-                            Icons.dns_outlined,
-                            semanticLabel: ServerConfig.kindLabel(server.kind),
-                          ),
-                          title: Text(server.name),
-                          subtitle: Text(server.subtitle),
-                          trailing: const Icon(Icons.chevron_right),
-                          onTap: () =>
-                              context.push('/settings/servers/${server.id}'),
-                        ),
-                    ],
-                  ),
                 AppleGroup(
                   footer: servers.isEmpty
                       ? '还没有添加服务器。添加 Navidrome、Jellyfin 这类自托管的音乐服务器，就能浏览和播放上面的歌。'
                       : null,
                   children: [
+                    for (final server in servers)
+                      ListTile(
+                        leading: Icon(
+                          Icons.dns_outlined,
+                          semanticLabel: ServerConfig.kindLabel(server.kind),
+                        ),
+                        title: Text(server.name),
+                        subtitle: Text(server.subtitle),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => context.push('/settings/servers/${server.id}'),
+                      ),
                     const ListTile(
                       leading: Icon(Icons.add),
                       title: Text('添加服务器'),
                     ),
-                  ],
-                ),
-                AppleGroup(
-                  children: [
                     ListTile(
                       leading: const Icon(Icons.tune_rounded),
                       title: const Text('均衡器与响度'),
@@ -157,18 +142,13 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                 ),
                 const AppleGroupTitle('演示封面的来源'),
                 const Padding(
-                  padding: EdgeInsets.fromLTRB(32, 0, 16, 6),
+                  padding: EdgeInsets.fromLTRB(20, 0, 16, 6),
                   child: Text('演示模式里的封面来自 Wikimedia Commons，按各自的许可使用。'),
                 ),
-                if (credits.isNotEmpty)
-                  AppleGroup(
-                    children: [
-                      for (final credit in credits) _CreditTile(credit: credit),
-                    ],
-                  ),
                 AppleGroup(
                   children: [
-                    ListTile(
+                    for (final credit in credits) _CreditTile(credit: credit),
+ListTile(
                       title: const Text('查看开源许可'),
                       subtitle: const Text('应用所用开源软件与演示封面的许可'),
                       trailing: const Icon(Icons.chevron_right),
@@ -177,6 +157,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                         applicationName: 'Muse',
                         applicationVersion: version ?? '预览版',
                       ),
+                    
                     ),
                   ],
                 ),

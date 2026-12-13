@@ -19,7 +19,7 @@ class AppleGroup extends StatelessWidget {
   final String? footer;
 
   static const radius = 10.0;
-  static const gap = 24.0;
+  static const gap = 16.0;
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +27,7 @@ class AppleGroup extends StatelessWidget {
         ? MusePalette.dark
         : MusePalette.light;
     return Padding(
-      // 左右 16 是 iOS 的页边距；上下各半个 gap，两张卡片之间就是 24。
+      // 左右 16 是 iOS 的页边距；上下各半个 gap，两张卡片之间就是 16。
       padding: const EdgeInsets.fromLTRB(16, gap / 2, 16, gap / 2),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -41,7 +41,7 @@ class AppleGroup extends StatelessWidget {
           ),
           if (footer != null)
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
+              padding: const EdgeInsets.fromLTRB(20, 6, 16, 0),
               child: Text(
                 footer!,
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
@@ -76,6 +76,8 @@ class AppleGroup extends StatelessWidget {
 }
 
 /// 段标题：Footnote 13pt，灰色，缩进到卡片内文字起点。
+/// 段标题：Subhead 15pt 半粗，用文字色——不是苹果 Footnote 13 灰。
+/// 灰底上的小灰字在手机上读不出来，用户反馈「太小太灰」。
 class AppleGroupTitle extends StatelessWidget {
   const AppleGroupTitle(this.text, {super.key});
 
@@ -85,13 +87,14 @@ class AppleGroupTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(32, AppleGroup.gap + 6, 16, 6),
+      padding: const EdgeInsets.fromLTRB(20, AppleGroup.gap + 4, 16, 4),
       child: Text(
         text,
         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-          fontSize: 13,
-          height: 18 / 13,
-          color: scheme.onSurfaceVariant,
+          fontSize: 15,
+          height: 20 / 15,
+          fontWeight: FontWeight.w600,
+          color: scheme.onSurface,
         ),
       ),
     );

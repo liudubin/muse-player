@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/appearance.dart';
-import '../../widgets/glass.dart';
+import '../../widgets/apple_group.dart';
 import '../../widgets/pressable.dart';
 
 /// 外观：深浅色各选一个背景色，导入字体。
@@ -19,57 +19,48 @@ class AppearancePage extends ConsumerWidget {
     final settings =
         ref.watch(appearanceProvider).value ?? const AppearanceSettings();
     final textTheme = Theme.of(context).textTheme;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final palette = dark ? MusePalette.dark : MusePalette.light;
     return Scaffold(
+      backgroundColor: palette.groupedBackground,
       appBar: AppBar(title: const Text('外观')),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+        padding: const EdgeInsets.only(top: 8, bottom: 32),
         children: [
-          _PreviewCard(settings: settings),
-          const SizedBox(height: 24),
-          _SectionTitle('浅色模式的背景', textTheme),
-          _BackgroundRow(
-            label: '浅色',
-            value: settings.lightBackground,
-            fallback: MusePalette.light.background,
-            effective: settings.lightBackgroundEffective,
-            onChanged: (c) =>
-                ref.read(appearanceProvider.notifier).setLightBackground(c),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: _PreviewCard(settings: settings),
           ),
-          const SizedBox(height: 16),
-          _SectionTitle('深色模式的背景', textTheme),
-          _BackgroundRow(
-            label: '深色',
-            value: settings.darkBackground,
-            fallback: MusePalette.dark.background,
-            effective: settings.darkBackgroundEffective,
-            onChanged: (c) =>
-                ref.read(appearanceProvider.notifier).setDarkBackground(c),
+          const AppleGroupTitle('浅色模式的背景'),
+          AppleGroup(
+            children: [
+              _BackgroundRow(
+                label: '浅色',
+                value: settings.lightBackground,
+                fallback: MusePalette.light.background,
+                effective: settings.lightBackgroundEffective,
+                onChanged: (c) => ref
+                    .read(appearanceProvider.notifier)
+                    .setLightBackground(c),
+              ),
+            ],
           ),
-          const SizedBox(height: 24),
-          _SectionTitle('字体', textTheme),
-          const _FontSection(),
+          const AppleGroupTitle('深色模式的背景'),
+          AppleGroup(
+            children: [
+              _BackgroundRow(
+                label: '深色',
+                value: settings.darkBackground,
+                fallback: MusePalette.dark.background,
+                effective: settings.darkBackgroundEffective,
+                onChanged: (c) =>
+                    ref.read(appearanceProvider.notifier).setDarkBackground(c),
+              ),
+            ],
+          ),
+          const AppleGroupTitle('字体'),
+          const AppleGroup(children: [_FontSection()]),
         ],
-      ),
-    );
-  }
-}
-
-class _SectionTitle extends StatelessWidget {
-  const _SectionTitle(this.text, this.textTheme);
-
-  final String text;
-  final TextTheme textTheme;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(left: 4, bottom: 8),
-      child: Text(
-        text,
-        style: textTheme.labelLarge?.copyWith(
-          letterSpacing: 0.4,
-          color: Theme.of(context).colorScheme.onSurfaceVariant,
-        ),
       ),
     );
   }
@@ -184,9 +175,8 @@ class _BackgroundRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final shown = value ?? fallback;
     final textTheme = Theme.of(context).textTheme;
-    return MuseGlass(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+    return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         child: Row(
           children: [
             Container(
@@ -254,7 +244,6 @@ class _BackgroundRow extends StatelessWidget {
             ],
           ],
         ),
-      ),
     );
   }
 }
@@ -453,8 +442,7 @@ class _FontSection extends ConsumerWidget {
     final settings =
         ref.watch(appearanceProvider).value ?? const AppearanceSettings();
     final textTheme = Theme.of(context).textTheme;
-    return MuseGlass(
-      child: Column(
+    return Column(
         children: [
           ListTile(
             leading: const Icon(Icons.text_fields),
@@ -493,7 +481,6 @@ class _FontSection extends ConsumerWidget {
             },
           ),
         ],
-      ),
     );
   }
 }
