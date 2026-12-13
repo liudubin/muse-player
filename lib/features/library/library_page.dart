@@ -8,6 +8,7 @@ import '../../domain/server.dart';
 import '../../domain/track.dart';
 import '../../widgets/cover_art.dart';
 import '../../widgets/glass.dart';
+import '../../widgets/muse_mark.dart';
 import '../../widgets/row_menu.dart';
 import '../../widgets/tap_icon.dart';
 import '../settings/server_providers.dart';
@@ -48,7 +49,13 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
       // 页首是玻璃：正文延伸到页首下方，列表从玻璃下方滚过。
       extendBodyBehindAppBar: true,
       appBar: MuseGlassAppBar(
+        // 像网易云首页：左边是标志，标题紧挨着靠左，不居中。
+        leading: const Padding(
+          padding: EdgeInsets.only(left: 12),
+          child: MuseMark(size: 30),
+        ),
         title: const Text('资料库'),
+        centerTitle: false,
         actions: [
           TapIcon(
             icon: Icons.folder_open,

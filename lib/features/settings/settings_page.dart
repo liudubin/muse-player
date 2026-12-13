@@ -7,6 +7,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import '../../app/appearance.dart';
 import '../../widgets/apple_group.dart';
 import '../../widgets/apple_large_title.dart';
+import '../../widgets/muse_mark.dart';
 import 'cover_credits.dart';
 import 'server_providers.dart';
 
@@ -70,7 +71,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                 AppleGroup(
                   children: [
                     ListTile(
-                      leading: const _AppMark(),
+                      leading: const MuseMark(),
                       title: const Text('Muse'),
                       subtitle: Text(version == null ? '预览版' : '版本 $version'),
                     ),
@@ -195,29 +196,6 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
 Future<String?> _readVersion() async {
   final info = await PackageInfo.fromPlatform();
   return '${info.version}（${info.buildNumber}）';
-}
-
-/// 应用标记：图标还没设计，先放一个音符。
-class _AppMark extends StatelessWidget {
-  const _AppMark();
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Semantics(
-      label: 'Muse 图标',
-      image: true,
-      child: Container(
-        width: 40,
-        height: 40,
-        decoration: BoxDecoration(
-          color: scheme.primary,
-          borderRadius: BorderRadius.circular(10),
-        ),
-        child: Icon(Icons.music_note_rounded, color: scheme.onPrimary),
-      ),
-    );
-  }
 }
 
 /// 一张封面的署名：标题、作者与许可、一句平实的许可说明、许可链接。

@@ -91,9 +91,20 @@ class MuseGlass extends StatelessWidget {
 /// 页首：玻璃表面上的应用栏。页面用 `extendBodyBehindAppBar: true` 并给正文留出
 /// 「安全区 + 工具栏」的顶部内边距，内容就会从玻璃页首下方滚过。
 class MuseGlassAppBar extends StatelessWidget implements PreferredSizeWidget {
-  const MuseGlassAppBar({super.key, this.title, this.actions, this.bottom});
+  const MuseGlassAppBar({
+    super.key,
+    this.title,
+    this.actions,
+    this.bottom,
+    this.leading,
+    this.centerTitle = true,
+  });
 
   final Widget? title;
+  final Widget? leading;
+
+  /// 资料库页顶是「标志 + 标题」靠左（像网易云的 logo 位），其它页居中。
+  final bool centerTitle;
   final List<Widget>? actions;
   final PreferredSizeWidget? bottom;
 
@@ -108,6 +119,9 @@ class MuseGlassAppBar extends StatelessWidget implements PreferredSizeWidget {
         title: title,
         actions: actions,
         bottom: bottom,
+        leading: leading,
+        centerTitle: centerTitle,
+        titleSpacing: leading == null ? null : 8,
         backgroundColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,

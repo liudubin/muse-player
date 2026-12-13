@@ -76,8 +76,9 @@ class AppleGroup extends StatelessWidget {
 }
 
 /// 段标题：Footnote 13pt，灰色，缩进到卡片内文字起点。
-/// 段标题：Subhead 15pt 半粗，用文字色——不是苹果 Footnote 13 灰。
-/// 灰底上的小灰字在手机上读不出来，用户反馈「太小太灰」。
+/// 段标题：Title 2 22pt 粗黑，用文字色。
+/// 参考网易云首页的「排行榜」「新碟上架」——段标题是内容的入口，要压得住，
+/// 不是苹果设置里那种 Footnote 13 灰（那是给表单分组用的，用户说太小太灰）。
 class AppleGroupTitle extends StatelessWidget {
   const AppleGroupTitle(this.text, {super.key});
 
@@ -87,13 +88,14 @@ class AppleGroupTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, AppleGroup.gap + 4, 16, 4),
+      padding: const EdgeInsets.fromLTRB(20, AppleGroup.gap + 8, 20, 6),
       child: Text(
         text,
         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-          fontSize: 15,
-          height: 20 / 15,
-          fontWeight: FontWeight.w600,
+          fontSize: 22,
+          height: 28 / 22,
+          fontWeight: FontWeight.w700,
+          letterSpacing: -0.3,
           color: scheme.onSurface,
         ),
       ),
