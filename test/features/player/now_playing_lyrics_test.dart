@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:muse_player/audio/audio_backend.dart';
 import 'package:muse_player/audio/play_queue.dart';
 import 'package:muse_player/audio/player_controller.dart';
+import 'package:muse_player/audio/sleep_timer.dart';
 import 'package:muse_player/data/lyrics/lrc.dart';
 import 'package:muse_player/data/lyrics/lyrics_resolver.dart';
 import 'package:muse_player/domain/track.dart';
@@ -36,6 +37,12 @@ void main() {
     );
     await tester.pumpWidget(
       ProviderScope(
+        overrides: [
+          // 全屏页顶栏有睡眠定时按钮，它要 depsProvider；这里给一个不依赖真实引擎的。
+          sleepTimerProvider.overrideWith(
+            (ref) => SleepTimer(backend: _FakeBackend()),
+          ),
+        ],
         child: MaterialApp(
           home: Scaffold(
             body: NowPlayingPage(
@@ -64,4 +71,16 @@ void main() {
 class _FakeController implements PlayerController {
   @override
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
+}
+
+class _FakeBackend implements AudioBackend {
+  @override
+  Future<void> setVolume(double volume) async {}
+
+  @override
+  Future<void> pause() async {}
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError('${invocation.memberName}');
 }
