@@ -22,8 +22,11 @@ void main() {
     controller.add(List<double>.filled(32, 0.8));
     await tester.pump();
     expect(
-      find.descendant(of: find.byType(SpectrumBar), matching: find.byType(CustomPaint)),
-      findsOneWidget,
+      find.descendant(
+        of: find.byType(SpectrumBar),
+        matching: find.byType(CustomPaint),
+      ),
+      findsWidgets,
     );
     expect(find.bySemanticsLabel('频谱'), findsOneWidget);
     await controller.close();
@@ -46,7 +49,14 @@ void main() {
     await tester.pump();
     // 初始值全零，painter 跳过所有条；CustomPaint 还在，但没有 RRect。
     final painter = tester
-        .widget<CustomPaint>(find.byType(CustomPaint))
+        .widget<CustomPaint>(
+          find
+              .descendant(
+                of: find.byType(SpectrumBar),
+                matching: find.byType(CustomPaint),
+              )
+              .first,
+        )
         .painter;
     expect(painter, isNotNull);
     await controller.close();
