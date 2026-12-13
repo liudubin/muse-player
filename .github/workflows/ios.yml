@@ -221,8 +221,9 @@ jobs:
           cp ios/signing/adhoc.mobileprovision "$HOME/Library/MobileDevice/Provisioning Profiles/"
           cp ios/signing/dev.mobileprovision "$HOME/Library/MobileDevice/Provisioning Profiles/"
           echo "--- p12 诊断 ---"
-          openssl pkcs12 -in "$RUNNER_TEMP/dist.p12" -passin "pass:" -nokeys -info 2>&1 | head -4 || true
-          openssl pkcs12 -in "$RUNNER_TEMP/dist.p12" -passin "pass:" -nokeys -legacy -info 2>&1 | head -4 || true
+          openssl pkcs12 -in "$RUNNER_TEMP/dist.p12" -passin "pass:" -nokeys -info 2>&1 || true
+          echo "--- legacy ---"
+          openssl pkcs12 -in "$RUNNER_TEMP/dist.p12" -passin "pass:" -nokeys -legacy -info 2>&1 || true
           security create-keychain -p muse build.keychain
           security set-keychain-settings -lut 21600 build.keychain
           security unlock-keychain -p muse build.keychain
