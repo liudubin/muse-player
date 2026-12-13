@@ -99,7 +99,11 @@ class AppleGroupTitle extends StatelessWidget {
 
 /// 分组列表的页底：systemGroupedBackground，不是普通 scaffold 背景。
 class AppleGroupedScaffold extends StatelessWidget {
-  const AppleGroupedScaffold({super.key, required this.title, required this.children});
+  const AppleGroupedScaffold({
+    super.key,
+    required this.title,
+    required this.children,
+  });
 
   final String title;
   final List<Widget> children;
@@ -114,7 +118,10 @@ class AppleGroupedScaffold extends StatelessWidget {
         title: Text(title),
         backgroundColor: palette.groupedBackground,
       ),
-      body: ListView(padding: const EdgeInsets.only(bottom: 32), children: children),
+      body: ListView(
+        padding: const EdgeInsets.only(bottom: 32),
+        children: children,
+      ),
     );
   }
 }
