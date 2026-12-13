@@ -423,6 +423,10 @@ class _ProgressState extends State<_Progress> {
 
   @override
   Widget build(BuildContext context) {
+    return RepaintBoundary(child: _build(context));
+  }
+
+  Widget _build(BuildContext context) {
     final duration = widget.snapshot.current?.duration;
     if (duration == null) {
       // 直播流没有进度可言：不放一条永远不会动的进度条，直接说明这是直播。

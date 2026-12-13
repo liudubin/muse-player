@@ -23,7 +23,9 @@ class SpectrumBar extends ConsumerStatefulWidget {
 
 class _SpectrumBarState extends ConsumerState<SpectrumBar> {
   StreamSubscription<List<double>>? _sub;
-  List<double> _values = List<double>.filled(32, 0);
+  // 不用 setState：频谱每秒推几十次，setState 会把整页标脏重建。
+  // 用 ValueNotifier 让 CustomPaint 自己听，只重画这一块。
+  final _values = ValueNotifier<List<double>>(List<double>.filled(32, 0));
 
   @override
   void initState() {
@@ -43,7 +45,7 @@ class _SpectrumBarState extends ConsumerState<SpectrumBar> {
     if (stream == null) return;
     _sub = stream.listen((values) {
       if (!mounted) return;
-      setState(() => _values = values);
+      _values.value = values;
     });
   }
 
@@ -56,21 +58,29 @@ class _SpectrumBarState extends ConsumerState<SpectrumBar> {
   @override
   void dispose() {
     _sub?.cancel();
+    _values.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final color = scheme.primary.withValues(alpha: 0.55);
     return Semantics(
       label: '频谱',
-      child: SizedBox(
-        height: widget.height,
-        child: CustomPaint(
-          size: Size.infinite,
-          painter: _SpectrumPainter(
-            values: _values,
-            color: scheme.primary.withValues(alpha: 0.55),
+      // RepaintBoundary 把这块单独切成一层：重画时封面、文字、控件都不动。
+      // 120Hz 下这一层每帧只画 32 根条，不碰整页。
+      child: RepaintBoundary(
+        child: SizedBox(
+          height: widget.height,
+          child: ValueListenableBuilder<List<double>>(
+            valueListenable: _values,
+            builder: (context, values, _) => CustomPaint(
+              size: Size.infinite,
+              isComplex: true,
+              willChange: true,
+              painter: _SpectrumPainter(values: values, color: color),
+            ),
           ),
         ),
       ),

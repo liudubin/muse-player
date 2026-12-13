@@ -63,86 +63,115 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
             final credits = snapshot.data?.$2 ?? const <CoverCredit>[];
             return ListView(
               children: [
-                const _SectionTitle('关于'),
-                ListTile(
-                  leading: const _AppMark(),
-                  title: const Text('Muse'),
-                  subtitle: Text(version == null ? '预览版' : '版本 $version'),
-                ),
-                const _SectionTitle('外观'),
-                ListTile(
-                  leading: const Icon(Icons.palette_outlined),
-                  title: const Text('背景与字体'),
-                  onTap: () => context.push('/settings/appearance'),
-                ),
-                const _SectionTitle('服务器'),
-                for (final server in servers)
-                  ListTile(
-                    leading: Icon(
-                      Icons.dns_outlined,
-                      semanticLabel: ServerConfig.kindLabel(server.kind),
+                const AppleGroupTitle('关于'),
+                AppleGroup(
+                  children: [
+                    ListTile(
+                      leading: const _AppMark(),
+                      title: const Text('Muse'),
+                      subtitle: Text(version == null ? '预览版' : '版本 $version'),
                     ),
-                    title: Text(server.name),
-                    subtitle: Text(server.subtitle),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () => context.push('/settings/servers/${server.id}'),
-                  ),
-                if (servers.isEmpty)
-                  const Padding(
-                    padding: EdgeInsets.fromLTRB(16, 0, 16, 4),
-                    child: Text(
-                      '还没有添加服务器。添加 Navidrome、Jellyfin 这类自托管的音乐服务器，就能浏览和播放上面的歌。',
+                  ],
+                ),
+                const AppleGroupTitle('外观'),
+                AppleGroup(
+                  children: [
+                    ListTile(
+                      leading: const Icon(Icons.palette_outlined),
+                      title: const Text('背景与字体'),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => context.push('/settings/appearance'),
                     ),
+                  ],
+                ),
+                const AppleGroupTitle('服务器'),
+                if (servers.isNotEmpty)
+                  AppleGroup(
+                    children: [
+                      for (final server in servers)
+                        ListTile(
+                          leading: Icon(
+                            Icons.dns_outlined,
+                            semanticLabel: ServerConfig.kindLabel(server.kind),
+                          ),
+                          title: Text(server.name),
+                          subtitle: Text(server.subtitle),
+                          trailing: const Icon(Icons.chevron_right),
+                          onTap: () => context.push('/settings/servers/${server.id}'),
+                        ),
+                    ],
                   ),
-                ListTile(
-                  leading: const Icon(Icons.add),
-                  title: const Text('添加服务器'),
-                  onTap: () => context.push('/settings/servers/new'),
+                AppleGroup(
+                  children: [
+                    const ListTile(
+                      leading: Icon(Icons.add),
+                      title: Text('添加服务器'),
+                    ),
+                  ],
+                  footer: servers.isEmpty
+                      ? '还没有添加服务器。添加 Navidrome、Jellyfin 这类自托管的音乐服务器，就能浏览和播放上面的歌。'
+                      : null,
                 ),
-                ListTile(
-                  leading: const Icon(Icons.tune_rounded),
-                  title: const Text('均衡器与响度'),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => context.push('/settings/eq'),
+                AppleGroup(
+                  children: [
+                    ListTile(
+                      leading: const Icon(Icons.tune_rounded),
+                      title: const Text('均衡器与响度'),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => context.push('/settings/eq'),
+                    ),
+                  ],
                 ),
-                const _SectionTitle('在线平台'),
-                ListTile(
-                  leading: const Icon(Icons.cloud_outlined),
-                  title: const Text('网易云音乐'),
-                  subtitle: const Text('搜索和播放；没登录的话很多歌播不了'),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => context.push('/settings/netease/search'),
+                const AppleGroupTitle('在线平台'),
+                AppleGroup(
+                  children: [
+                    ListTile(
+                      leading: const Icon(Icons.cloud_outlined),
+                      title: const Text('网易云音乐'),
+                      subtitle: const Text('搜索和播放；没登录的话很多歌播不了'),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => context.push('/settings/netease/search'),
+                    ),
+                    ListTile(
+                      leading: const Icon(Icons.music_note_outlined),
+                      title: const Text('QQ 音乐'),
+                      subtitle: const Text('搜索和播放；要填登录 cookie'),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => context.push('/settings/qq/search'),
+                    ),
+                    ListTile(
+                      leading: const Icon(Icons.graphic_eq_outlined),
+                      title: const Text('酷狗'),
+                      subtitle: const Text('搜索和播放；不用登录，音质低一档'),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => context.push('/settings/kugou/search'),
+                    ),
+                  ],
                 ),
-                ListTile(
-                  leading: const Icon(Icons.music_note_outlined),
-                  title: const Text('QQ 音乐'),
-                  subtitle: const Text('搜索和播放；要填登录 cookie'),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => context.push('/settings/qq/search'),
-                ),
-                ListTile(
-                  leading: const Icon(Icons.graphic_eq_outlined),
-                  title: const Text('酷狗'),
-                  subtitle: const Text('搜索和播放；不用登录，音质低一档'),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => context.push('/settings/kugou/search'),
-                ),
-                const _SectionTitle('演示封面的来源'),
+                const AppleGroupTitle('演示封面的来源'),
                 const Padding(
-                  padding: EdgeInsets.fromLTRB(16, 0, 16, 4),
+                  padding: EdgeInsets.fromLTRB(32, 0, 16, 6),
                   child: Text('演示模式里的封面来自 Wikimedia Commons，按各自的许可使用。'),
                 ),
-                for (final credit in credits) _CreditTile(credit: credit),
-                const SizedBox(height: 8),
-                ListTile(
-                  title: const Text('查看开源许可'),
-                  subtitle: const Text('应用所用开源软件与演示封面的许可'),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => showLicensePage(
-                    context: context,
-                    applicationName: 'Muse',
-                    applicationVersion: version ?? '预览版',
+                if (credits.isNotEmpty)
+                  AppleGroup(
+                    children: [
+                      for (final credit in credits) _CreditTile(credit: credit),
+                    ],
                   ),
+                AppleGroup(
+                  children: [
+                    ListTile(
+                      title: const Text('查看开源许可'),
+                      subtitle: const Text('应用所用开源软件与演示封面的许可'),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => showLicensePage(
+                        context: context,
+                        applicationName: 'Muse',
+                        applicationVersion: version ?? '预览版',
+                      ),
+                    ),
+                  ],
                 ),
               ],
             );
@@ -156,26 +185,6 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
 Future<String?> _readVersion() async {
   final info = await PackageInfo.fromPlatform();
   return '${info.version}（${info.buildNumber}）';
-}
-
-class _SectionTitle extends StatelessWidget {
-  const _SectionTitle(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final secondary = Theme.of(context).colorScheme.onSurfaceVariant;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 20, 16, 4),
-      child: Text(
-        text,
-        style: Theme.of(
-          context,
-        ).textTheme.titleSmall?.copyWith(color: secondary, letterSpacing: 0.3),
-      ),
-    );
-  }
 }
 
 /// 应用标记：图标还没设计，先放一个音符。
