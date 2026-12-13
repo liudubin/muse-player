@@ -35,10 +35,7 @@ class SleepTimer {
 
   SleepTimerState get current => _endsAt == null && !_endsWithTrack
       ? const SleepTimerState.off()
-      : SleepTimerState(
-          endsAt: _endsAt,
-          endsWithTrack: _endsWithTrack,
-        );
+      : SleepTimerState(endsAt: _endsAt, endsWithTrack: _endsWithTrack);
 
   /// 几分钟后停。
   void startMinutes(int minutes) {
