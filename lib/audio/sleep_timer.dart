@@ -35,7 +35,11 @@ class SleepTimer {
 
   SleepTimerState get current => _endsAt == null && !_endsWithTrack
       ? const SleepTimerState.off()
-      : SleepTimerState(endsAt: _endsAt, endsWithTrack: _endsWithTrack);
+      : SleepTimerState(
+          endsAt: _endsAt,
+          remaining: _endsAt?.difference(_now()),
+          endsWithTrack: _endsWithTrack,
+        );
 
   /// 几分钟后停。
   void startMinutes(int minutes) {
@@ -109,10 +113,17 @@ class SleepTimer {
 
 /// 某一时刻的睡眠定时状态。
 class SleepTimerState {
-  const SleepTimerState({this.endsAt, this.endsWithTrack = false});
+  const SleepTimerState({
+    this.endsAt,
+    this.remaining,
+    this.endsWithTrack = false,
+  });
 
   /// 关闭。
-  const SleepTimerState.off() : endsAt = null, endsWithTrack = false;
+  const SleepTimerState.off()
+    : endsAt = null,
+      remaining = null,
+      endsWithTrack = false;
 
   /// 倒计时的结束时刻；「本曲结束」时为空。
   final DateTime? endsAt;
@@ -121,8 +132,8 @@ class SleepTimerState {
 
   bool get isOff => endsAt == null && !endsWithTrack;
 
-  /// 还剩多久；「本曲结束」时为空。按真实时钟算，只给显示用。
-  Duration? get remaining => endsAt?.difference(DateTime.now());
+  /// 还剩多久；由定时器在发状态时按它的时钟算好，「本曲结束」时为空。
+  final Duration? remaining;
 }
 
 /// 全应用唯一的睡眠定时器。
