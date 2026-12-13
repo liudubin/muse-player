@@ -190,6 +190,13 @@ M1 还差的三件事：
 - [x] 版本号升到 0.8.0；真机验证过了再升 1.0.0。
 - [x] 苹果设计语言：字体阶梯换成 Dynamic Type（Body 17、Large Title 34，SF 度量）；分隔线与三级文字用苹果语义色的固定透明度（29%/36%、30%/60%）；设置页改成分组列表（灰底、白卡片 10pt 圆角、卡片间 24、段标题 Footnote 灰）。`lib/widgets/apple_group.dart`。
 - [x] 120 帧：`CADisableMinimumFrameDurationOnPhone` 已声明；频谱条包进 `RepaintBoundary`、用 `ValueNotifier` 驱动、`CustomPaint` 标 `isComplex`——每帧只重画 32 根条，不碰整页；进度条也隔离。
+- [x] 用户否了第一版分组卡片（太碎、太空、段标题太小太灰、灰底和玻璃页首打架），按网易云参考图重做：段标题 22pt 粗黑、一段一张卡、卡片间 16、设置页换纯色大标题页首；资料库页顶加「最近在听」封面卡片（140×196，横向滚）。
+- [x] 开源参考调研（找能抄的 Flutter 音乐播放器 UI）：
+  - **Harmonoid**（★1.8k，drift + features 结构和 Muse 一样）——**PolyForm Strict，不能抄代码**，只看了结构。
+  - **sylvakru**（★629，Apache-2.0，自托管 + 本地，和 Muse 定位一致）——手机端是纯列表 + 磨砂玻璃胶囊迷你播放器；**抄了它的曲目长按菜单**（底部弹层：封面头 + 立即播放 / 下一首 / 加入队列 / 编辑信息），Muse 不做「删除」「移动到顶部」。`lib/features/library/track_sheet.dart`。
+  - **myune_music**（★509，Apache-2.0，中文）——桌面优先（窗口标题栏、快捷键），手机 UI 不适用。
+  - **Grey**（MIT）——2020 年停更。
+  - 结论：没有一个能整包抄的 iOS 风 Flutter 音乐播放器；Muse 现在的「液态玻璃 + 封面卡片 + 分组列表」方向和它们比是对的，继续自己走，交互细节照抄。
 - [ ] 外观页与分组列表的截图审判（等用户看图）。
 - [ ] 真机验证：装 ipa 到注册的设备上，过一遍 M1–M7 的验收项。
 - [ ] TestFlight 上传：要 App Store 类型的描述文件。
