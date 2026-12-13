@@ -240,22 +240,23 @@ jobs:
         if: steps.signing.outputs.signed == '1'
         run: |
           set -o pipefail
-          cat > Fastfile <<'FASTFILE'
-            lane :profile do
-              app_store_connect_api_key(
-                key_id: ENV["APPSTORE_API_KEY_ID"],
-                issuer_id: ENV["APPSTORE_ISSUER_ID"],
-                key_content: ENV["APPSTORE_API_PRIVATE_KEY"],
-                is_key_content_base64: false,
-              )
-              sigh(
-                app_identifier: "com.liudubin.melodyhub",
-                team_id: ENV["APPLE_TEAM_ID"],
-                force: true,
-                platform: "ios",
-              )
-            end
-          FASTFILE
+          printf '%s\n' \
+            'for_platform(:ios) do' \
+            '  lane :profile do' \
+            '    app_store_connect_api_key(' \
+            '      key_id: ENV["APPSTORE_API_KEY_ID"],' \
+            '      issuer_id: ENV["APPSTORE_ISSUER_ID"],' \
+            '      key_content: ENV["APPSTORE_API_PRIVATE_KEY"],' \
+            '      is_key_content_base64: false,' \
+            '    )' \
+            '    sigh(' \
+            '      app_identifier: "com.liudubin.melodyhub",' \
+            '      team_id: ENV["APPLE_TEAM_ID"],' \
+            '      force: true,' \
+            '      platform: "ios",' \
+            '    )' \
+            '  end' \
+            'end' > Fastfile
           fastlane profile 2>&1 | tee sigh.log | tail -n 30
 
       - name: Archive (signed)
