@@ -195,7 +195,6 @@ class _RecentShelf extends ConsumerWidget {
     ]..sort((a, b) => b.lastPlayedAt!.compareTo(a.lastPlayedAt!));
     if (recent.length < 4) return const SizedBox(width: 0, height: 0);
     final textTheme = Theme.of(context).textTheme;
-    final scheme = Theme.of(context).colorScheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -237,6 +236,7 @@ class _RecentCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final textTheme = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
     return MusePressable(
       onPressed: () =>
           ref.read(depsProvider).player.setTracks([track], startIndex: 0),
