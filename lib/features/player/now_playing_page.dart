@@ -15,6 +15,7 @@ import '../../widgets/pressable.dart';
 import '../../widgets/tap_icon.dart';
 import 'lyrics_view.dart';
 import 'queue_page.dart';
+import 'spectrum_bar.dart';
 
 String coverHeroTag(Track track) => 'cover:${track.id.key}';
 
@@ -228,7 +229,10 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
                                         ),
                                       ),
                                     ),
-                                    const SizedBox(height: 28),
+                                    const SizedBox(height: 20),
+                                    // 频谱：只有引擎 B 在跑时才有数据，其余时候是一排安静的零。
+                                    const SpectrumBar(),
+                                    const SizedBox(height: 8),
                                     _Progress(
                                       controller: widget.controller,
                                       snapshot: snapshot,

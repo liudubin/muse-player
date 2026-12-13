@@ -42,6 +42,9 @@ class SwitchableBackend implements AudioBackend {
     return uri != null && uri.isScheme('file');
   }
 
+  /// 引擎 B 的频谱流；只在走 B 时有数据。频谱页据此画条。
+  Stream<List<double>> get spectrum => _b.spectrum;
+
   /// 换 EQ 预设；下一首歌生效。
   void setEq(EqPreset preset) {
     eqPreset = preset;
