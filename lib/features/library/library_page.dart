@@ -184,7 +184,8 @@ class _RecentShelf extends ConsumerWidget {
   const _RecentShelf();
 
   static const _cardWidth = 140.0;
-  static const _cardHeight = 176.0;
+  // 封面 140 + 间距 8 + 两行文字（22+20）+ 余量 = 196；176 时文字溢出 18。
+  static const _cardHeight = 196.0;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
