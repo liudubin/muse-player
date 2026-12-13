@@ -42,23 +42,10 @@ void main() {
 
     test('没有结果返回空', () async {
       final api = KugouApi(
-<<<<<<< HEAD
         client: MockClient((_) async => http.Response.bytes(
           utf8.encode(jsonEncode({'data': {'info': <Object?>[]}})),
           200,
         )),
-=======
-        client: MockClient(
-          (_) async => http.Response.bytes(
-            utf8.encode(
-              jsonEncode({
-                'data': {'info': []},
-              }),
-            ),
-            200,
-          ),
-        ),
->>>>>>> main
       );
       expect(await api.search('不存在的歌'), isEmpty);
     });
@@ -138,19 +125,10 @@ void main() {
 
     test('没有候选返回 none', () async {
       final api = KugouApi(
-<<<<<<< HEAD
         client: MockClient((_) async => http.Response.bytes(
           utf8.encode(jsonEncode({'candidates': <Object?>[]})),
           200,
         )),
-=======
-        client: MockClient(
-          (_) async => http.Response.bytes(
-            utf8.encode(jsonEncode({'candidates': []})),
-            200,
-          ),
-        ),
->>>>>>> main
       );
       expect((await api.lyric('h')).lines, isEmpty);
     });
