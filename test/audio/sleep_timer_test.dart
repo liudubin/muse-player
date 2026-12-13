@@ -23,7 +23,7 @@ void main() {
       await Future<void>.delayed(Duration.zero);
       expect(states, isNotEmpty);
       expect(states.last.endsAt, isNotNull);
-      expect(states.last.remaining!.inMinutes, 30);
+      expect(states.last.remaining!.inSeconds, closeTo(30 * 60, 2));
       expect(states.last.isOff, isFalse);
       await sub.cancel();
     });
