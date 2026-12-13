@@ -19,16 +19,15 @@ void main() {
     sharedSecret: 'secret456',
     client: MockClient((request) async {
       sentBody = request.bodyFields;
-      return http.Response.bytes(
-        utf8.encode(jsonEncode(response)),
-        200,
-      );
+      return http.Response.bytes(utf8.encode(jsonEncode(response)), 200);
     }),
   );
 
   group('LastFmApi 签名', () {
     test('api_sig 是按参数名排序后拼接的 md5', () async {
-      response = {'session': {'key': 'sk-abc'}};
+      response = {
+        'session': {'key': 'sk-abc'},
+      };
       await api().login('user', 'pass');
       expect(sentBody['method'], 'auth.getMobileSession');
       expect(sentBody['api_key'], 'key123');
@@ -36,7 +35,8 @@ void main() {
       // 签名 = md5("api_keykey123authToken<md5(pass)>methodauth.getMobileSessionusernameuser" + "secret456")
       final authToken = sentBody['authToken'];
       expect(authToken, hasLength(32));
-      final expected = 'api_keykey123'
+      final expected =
+          'api_keykey123'
           'authToken$authToken'
           'methodauth.getMobileSession'
           'usernameuser'
@@ -47,7 +47,9 @@ void main() {
     });
 
     test('密码不进请求体，只进 authToken 的 md5', () async {
-      response = {'session': {'key': 'sk'}};
+      response = {
+        'session': {'key': 'sk'},
+      };
       await api().login('u', 'p');
       expect(sentBody.values.any((v) => v == 'p'), isFalse);
     });
@@ -55,7 +57,9 @@ void main() {
 
   group('LastFmApi.login', () {
     test('拿到 session key', () async {
-      response = {'session': {'key': 'sk-abc', 'name': 'user'}};
+      response = {
+        'session': {'key': 'sk-abc', 'name': 'user'},
+      };
       expect(await api().login('user', 'pass'), 'sk-abc');
     });
 
@@ -76,7 +80,9 @@ void main() {
 
   group('LastFmApi.scrobble', () {
     test('带齐艺术家、曲目、时间戳', () async {
-      response = {'scrobbles': {'scrobble': {}}};
+      response = {
+        'scrobbles': {'scrobble': {}},
+      };
       await api().scrobble(
         sessionKey: 'sk',
         artist: '远灯',
@@ -121,10 +127,7 @@ void main() {
         sharedSecret: 's',
         client: MockClient((_) async => throw http.ClientException('断网')),
       );
-      await expectLater(
-        api.login('u', 'p'),
-        throwsA(isA<LastFmException>()),
-      );
+      await expectLater(api.login('u', 'p'), throwsA(isA<LastFmException>()));
     });
   });
 }

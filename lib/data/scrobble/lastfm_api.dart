@@ -74,7 +74,10 @@ class LastFmApi {
         )
         .toString();
     try {
-      final response = await _client.post(_base, body: {...all, 'api_sig': signature, 'format': 'json'});
+      final response = await _client.post(
+        _base,
+        body: {...all, 'api_sig': signature, 'format': 'json'},
+      );
       final decoded = jsonDecode(utf8.decode(response.bodyBytes));
       if (decoded is! Map<String, Object?>) {
         throw const LastFmException('Last.fm 返回了看不懂的内容');
