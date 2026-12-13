@@ -48,12 +48,6 @@ class _MuseAppState extends State<MuseApp> {
   MemorySecretStore? _demoSecrets;
 
   @override
-  void dispose() {
-    _demoDirectory?.close();
-    super.dispose();
-  }
-
-  @override
   void initState() {
     super.initState();
     final demo = widget.demo;
