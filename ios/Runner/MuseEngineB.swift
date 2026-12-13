@@ -1,3 +1,4 @@
+import Accelerate
 import AVFoundation
 import Flutter
 
@@ -211,21 +212,65 @@ public final class MuseEngineB: NSObject, FlutterPlugin, FlutterStreamHandler {
 
   private var latestSpectrum: [Double]?
 
-  /// 把 PCM 缓冲区做一次 FFT，聚合成 32 条。真 FFT 在真机上用 Accelerate；这里先给能量包络。
+  /// 把 PCM 缓冲区做一次 FFT，按对数频率聚合成 32 条。
+  ///
+  /// 用 Accelerate 的 vDSP：先加汉宁窗压泄漏，再做实数 FFT，取幅度。
+  /// 频率按对数分（30 Hz 到 16 kHz）：人耳听 100→200 和 1k→2k 是一样的距离，条才均匀。
+  private var fftSetup: FFTSetup?
+  private var fftLog2n: vDSP_Length = 10
+  private var window: [Float] = []
+
   private func pushSpectrum(_ buffer: AVAudioPCMBuffer) {
     guard let channel = buffer.floatChannelData?[0] else { return }
     let n = Int(buffer.frameLength)
-    guard n > 0 else { return }
-    let bands = 32
-    var out = [Double](repeating: 0, count: bands)
-    let per = max(1, n / bands)
-    for i in 0..<bands {
-      var peak: Float = 0
-      for k in (i * per)..<min((i + 1) * per, n) {
-        let v = abs(channel[k])
-        if v > peak { peak = v }
+    guard n >= 1024 else { return }
+    let fftSize = 1024
+    if fftSetup == nil {
+      fftLog2n = vDSP_Length(log2(Double(fftSize)))
+      fftSetup = vDSP_create_fftsetup(fftLog2n, FFTRadix(kFFTRadix2))
+      window = [Float](repeating: 0, count: fftSize)
+      vDSP_hann_window(&window, vDSP_Length(fftSize), Int32(vDSP_HANN_NORM))
+    }
+    guard let setup = fftSetup else { return }
+
+    // 加窗后做实数 FFT：实部虚部交错放在 2N 长的数组里。
+    var input = [Float](repeating: 0, count: fftSize)
+    for i in 0..<fftSize { input[i] = channel[i] * window[i] }
+    var realImag = [Float](repeating: 0, count: fftSize * 2)
+    input.withUnsafeBufferPointer { inPtr in
+      realImag.withUnsafeMutableBufferPointer { outPtr in
+        outPtr.baseAddress!.update(from: inPtr.baseAddress!, count: fftSize)
+        vDSP_fft_zrip(setup, outPtr, 1, fftLog2n, FFTDirection(FFT_FORWARD))
       }
-      out[i] = Double(peak)
+    }
+    // 取幅度：第一个 bin 是直流，最后一个 是 nyquist，都跳过。
+    var magnitudes = [Float](repeating: 0, count: fftSize / 2)
+    realImag.withUnsafeBufferPointer { ptr in
+      magnitudes.withUnsafeMutableBufferPointer { magPtr in
+        vDSP_zvabs(ptr.baseAddress!, 2, magPtr.baseAddress!, 1, vDSP_Length(fftSize / 2))
+      }
+    }
+
+    // 按对数频率聚合成 32 条。
+    let sampleRate = buffer.format.sampleRate
+    let hzPerBin = sampleRate / Double(fftSize)
+    let bands = 32
+    let lowHz = 30.0, highHz = 16000.0
+    let ratio = pow(highHz / lowHz, 1.0 / Double(bands))
+    var out = [Double](repeating: 0, count: bands)
+    var low = lowHz
+    for i in 0..<bands {
+      let high = low * ratio
+      let from = Int(low / hzPerBin)
+      let to = max(from + 1, Int(high / hzPerBin))
+      var peak: Float = 0
+      for k in from..<min(to, magnitudes.count) where k >= 0 {
+        if magnitudes[k] > peak { peak = magnitudes[k] }
+      }
+      // 幅度转 dB 再压到 0–1：−60 dB 以下当 0，0 dB 当 1。汉宁窗的相干增益约 0.5，补回去。
+      let db = peak > 0 ? 20 * log10(Double(peak) * 2) : -60
+      out[i] = max(0, min(1, (db + 60) / 60))
+      low = high
     }
     latestSpectrum = out
   }
