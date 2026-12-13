@@ -48,7 +48,12 @@ class KugouSource implements MusicSource, OnlinePlayable {
   @override
   Future<SearchResults> search(String query) async {
     final songs = await _api.search(query);
-    return SearchResults(tracks: [for (final s in songs) if (s.isValid) s.toTrack()]);
+    return SearchResults(
+      tracks: [
+        for (final s in songs)
+          if (s.isValid) s.toTrack(),
+      ],
+    );
   }
 
   Future<Lyrics> lyrics(Track track) async {

@@ -25,13 +25,15 @@ class KugouApi {
 
   /// 搜歌：返回前 30 条。
   Future<List<KugouSong>> search(String keyword) async {
-    final uri = Uri.parse(_searchBase).replace(queryParameters: {
-      'format': 'json',
-      'keyword': keyword,
-      'page': '1',
-      'pagesize': '30',
-      'showtype': '1',
-    });
+    final uri = Uri.parse(_searchBase).replace(
+      queryParameters: {
+        'format': 'json',
+        'keyword': keyword,
+        'page': '1',
+        'pagesize': '30',
+        'showtype': '1',
+      },
+    );
     final data = await _getJson(uri);
     final info = data['data']?['info'];
     if (info is! List) return const [];
@@ -43,10 +45,9 @@ class KugouApi {
 
   /// 播放地址；没有（版权、下架）返回 null。
   Future<Uri?> songUrl(String hash) async {
-    final uri = Uri.parse(_playBase).replace(queryParameters: {
-      'r': 'play/getdata',
-      'hash': hash,
-    });
+    final uri = Uri.parse(
+      _playBase,
+    ).replace(queryParameters: {'r': 'play/getdata', 'hash': hash});
     final data = await _getJson(uri);
     final url = data['data']?['play_url'];
     if (url is! String || url.isEmpty) return null;
@@ -56,7 +57,12 @@ class KugouApi {
   /// 歌词：酷狗给的是 base64 包着的 LRC。
   Future<Lyrics> lyric(String hash) async {
     final uri = Uri.parse('https://krcs.kugou.com/search').replace(
-      queryParameters: {'ver': '1', 'man': 'yes', 'client': 'mobi', 'hash': hash},
+      queryParameters: {
+        'ver': '1',
+        'man': 'yes',
+        'client': 'mobi',
+        'hash': hash,
+      },
     );
     final data = await _getJson(uri);
     final candidate = data['candidates'];
@@ -91,7 +97,10 @@ class KugouApi {
     try {
       final response = await _client.get(
         uri,
-        headers: {'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)'},
+        headers: {
+          'User-Agent':
+              'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)',
+        },
       );
       final decoded = jsonDecode(utf8.decode(response.bodyBytes));
       if (decoded is! Map<String, Object?>) {

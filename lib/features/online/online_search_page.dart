@@ -32,6 +32,7 @@ class OnlineSearchPage extends ConsumerStatefulWidget {
 
 class _OnlineSearchPageState extends ConsumerState<OnlineSearchPage> {
   String get _platform => widget.platform;
+
   /// 酷狗不用登录；cookie 为空字符串表示「这平台不需要登录」。
   static const _needsLogin = {'qq': true, 'netease': true};
   String get _title => switch (_platform) {

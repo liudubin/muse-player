@@ -11,22 +11,26 @@ void main() {
   group('KugouApi.search', () {
     test('解析搜索结果', () async {
       final api = KugouApi(
-        client: MockClient((_) async => http.Response.bytes(
-          utf8.encode(jsonEncode({
-            'data': {
-              'info': [
-                {
-                  'hash': 'ABC123',
-                  'songname': '夜车窗外',
-                  'singername': '远灯',
-                  'album_name': '通勤',
-                  'duration': 232,
+        client: MockClient(
+          (_) async => http.Response.bytes(
+            utf8.encode(
+              jsonEncode({
+                'data': {
+                  'info': [
+                    {
+                      'hash': 'ABC123',
+                      'songname': '夜车窗外',
+                      'singername': '远灯',
+                      'album_name': '通勤',
+                      'duration': 232,
+                    },
+                  ],
                 },
-              ],
-            },
-          })),
-          200,
-        )),
+              }),
+            ),
+            200,
+          ),
+        ),
       );
       final songs = await api.search('夜车');
       expect(songs, hasLength(1));
@@ -38,10 +42,16 @@ void main() {
 
     test('没有结果返回空', () async {
       final api = KugouApi(
-        client: MockClient((_) async => http.Response.bytes(
-          utf8.encode(jsonEncode({'data': {'info': []}})),
-          200,
-        )),
+        client: MockClient(
+          (_) async => http.Response.bytes(
+            utf8.encode(
+              jsonEncode({
+                'data': {'info': []},
+              }),
+            ),
+            200,
+          ),
+        ),
       );
       expect(await api.search('不存在的歌'), isEmpty);
     });
@@ -55,22 +65,32 @@ void main() {
   group('KugouApi.songUrl', () {
     test('拿到播放地址', () async {
       final api = KugouApi(
-        client: MockClient((_) async => http.Response.bytes(
-          utf8.encode(jsonEncode({
-            'data': {'play_url': 'https://example.com/a.mp3'},
-          })),
-          200,
-        )),
+        client: MockClient(
+          (_) async => http.Response.bytes(
+            utf8.encode(
+              jsonEncode({
+                'data': {'play_url': 'https://example.com/a.mp3'},
+              }),
+            ),
+            200,
+          ),
+        ),
       );
       expect(await api.songUrl('h'), Uri.parse('https://example.com/a.mp3'));
     });
 
     test('没有地址返回 null', () async {
       final api = KugouApi(
-        client: MockClient((_) async => http.Response.bytes(
-          utf8.encode(jsonEncode({'data': {'play_url': ''}})),
-          200,
-        )),
+        client: MockClient(
+          (_) async => http.Response.bytes(
+            utf8.encode(
+              jsonEncode({
+                'data': {'play_url': ''},
+              }),
+            ),
+            200,
+          ),
+        ),
       );
       expect(await api.songUrl('h'), isNull);
     });
@@ -85,16 +105,20 @@ void main() {
           calls++;
           if (req.url.path.contains('search')) {
             return http.Response.bytes(
-              utf8.encode(jsonEncode({
-                'candidates': [
-                  {'id': '1', 'accesskey': 'k'},
-                ],
-              })),
+              utf8.encode(
+                jsonEncode({
+                  'candidates': [
+                    {'id': '1', 'accesskey': 'k'},
+                  ],
+                }),
+              ),
               200,
             );
           }
           return http.Response.bytes(
-            utf8.encode(jsonEncode({'content': base64Encode(utf8.encode(lrc))})),
+            utf8.encode(
+              jsonEncode({'content': base64Encode(utf8.encode(lrc))}),
+            ),
             200,
           );
         }),
@@ -107,10 +131,12 @@ void main() {
 
     test('没有候选返回 none', () async {
       final api = KugouApi(
-        client: MockClient((_) async => http.Response.bytes(
-          utf8.encode(jsonEncode({'candidates': []})),
-          200,
-        )),
+        client: MockClient(
+          (_) async => http.Response.bytes(
+            utf8.encode(jsonEncode({'candidates': []})),
+            200,
+          ),
+        ),
       );
       expect((await api.lyric('h')).lines, isEmpty);
     });
@@ -134,16 +160,20 @@ void main() {
 
     test('搜索结果转成曲目，标识带平台前缀', () async {
       final api = KugouApi(
-        client: MockClient((_) async => http.Response.bytes(
-          utf8.encode(jsonEncode({
-            'data': {
-              'info': [
-                {'hash': 'H1', 'songname': '歌', 'singername': '人'},
-              ],
-            },
-          })),
-          200,
-        )),
+        client: MockClient(
+          (_) async => http.Response.bytes(
+            utf8.encode(
+              jsonEncode({
+                'data': {
+                  'info': [
+                    {'hash': 'H1', 'songname': '歌', 'singername': '人'},
+                  ],
+                },
+              }),
+            ),
+            200,
+          ),
+        ),
       );
       final results = await KugouSource(api).search('歌');
       expect(results.tracks.single.id.value, 'kugou:H1');
