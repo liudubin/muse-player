@@ -20,6 +20,7 @@ import '../features/radio/radio_providers.dart';
 import '../features/server/server_providers.dart' show serverConfigProvider;
 import '../features/settings/server_providers.dart';
 import 'app_dependencies.dart';
+import 'appearance.dart';
 import 'demo.dart';
 import 'home_shell.dart';
 import 'providers.dart';
@@ -98,12 +99,26 @@ class _MuseAppState extends State<MuseApp> {
       child: _ResolverInstaller(
         router: _router,
         sync: widget.demo == null,
-        child: MaterialApp.router(
-          title: 'Muse',
-          debugShowCheckedModeBanner: false,
-          theme: museTheme(Brightness.light),
-          darkTheme: museTheme(Brightness.dark),
-          routerConfig: _router,
+        child: Consumer(
+          builder: (context, ref, _) {
+            final appearance = ref.watch(appearanceProvider).value;
+            return MaterialApp.router(
+              title: 'Muse',
+              debugShowCheckedModeBanner: false,
+              theme: museTheme(
+                Brightness.light,
+                palette: appearance?.lightPalette,
+                fontFamily: appearance?.fontFamily,
+              ),
+              darkTheme: museTheme(
+                Brightness.dark,
+                palette: appearance?.darkPalette,
+                fontFamily: appearance?.fontFamily,
+              ),
+              themeMode: appearance?.themeMode ?? ThemeMode.system,
+              routerConfig: _router,
+            );
+          },
         ),
       ),
     );

@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'appearance.dart';
+
 /// 配色的每一组搭配都按 WCAG 算过对比度，数值写在旁边。
 ///
 /// 强调色只有一个：深色模式是琥珀（配深字），浅色模式换成深琥珀（配白字）。
@@ -23,18 +25,20 @@ abstract final class MuseColors {
 /// 字体用平台默认的中文字体栈（iOS 苹方、Android 思源黑体）：
 /// 中文可读、跟随系统的动态字体、读屏软件认得，也不用为几万字形增加包体。
 /// 只有时间码用等宽数字，免得秒数跳动时整行发抖。
-ThemeData museTheme(Brightness brightness) {
+/// [palette] 为空就用内置的一套；[fontFamily] 为空就用系统默认。
+ThemeData museTheme(
+  Brightness brightness, {
+  MusePalette? palette,
+  String? fontFamily,
+}) {
   final dark = brightness == Brightness.dark;
-  final accent = dark ? MuseColors.amber : MuseColors.deepAmber;
-  final text = dark ? MuseColors.darkText : MuseColors.lightText;
-  final secondaryText = dark
-      ? MuseColors.darkSecondaryText
-      : MuseColors.lightSecondaryText;
-  final surface = dark ? MuseColors.darkSurface : MuseColors.lightSurface;
-  final background = dark
-      ? MuseColors.darkBackground
-      : MuseColors.lightBackground;
-  final error = dark ? const Color(0xFFFFB4AB) : const Color(0xFFBA1A1A);
+  final p = palette ?? (dark ? MusePalette.dark : MusePalette.light);
+  final accent = p.accent;
+  final text = p.text;
+  final secondaryText = p.secondaryText;
+  final surface = p.surface;
+  final background = p.background;
+  final error = p.error;
 
   return ThemeData(
     // 所有 Material 按钮（IconButton、ListTile、TextButton、Switch）的按压反馈统一成
@@ -56,24 +60,17 @@ ThemeData museTheme(Brightness brightness) {
       dark ? 0.26 : 0.96,
     ).toColor().withValues(alpha: dark ? 0.14 : 0.35),
     hoverColor: Colors.transparent,
-    colorScheme: ColorScheme(
-      brightness: brightness,
-      primary: accent,
-      onPrimary: dark ? MuseColors.onAmber : const Color(0xFFFFFFFF),
-      secondary: accent,
-      onSecondary: dark ? MuseColors.onAmber : const Color(0xFFFFFFFF),
-      error: error,
-      onError: dark ? const Color(0xFF690005) : const Color(0xFFFFFFFF),
-      surface: surface,
-      onSurface: text,
-      onSurfaceVariant: secondaryText,
-    ),
+    colorScheme: p.toScheme(brightness),
     scaffoldBackgroundColor: background,
     textTheme:
         (dark
                 ? Typography.material2021().white
                 : Typography.material2021().black)
-            .apply(bodyColor: text, displayColor: text),
+            .apply(
+              bodyColor: text,
+              displayColor: text,
+              fontFamily: fontFamily,
+            ),
     iconTheme: IconThemeData(color: secondaryText),
     dividerTheme: DividerThemeData(
       color: secondaryText.withValues(alpha: 0.18),
@@ -133,10 +130,6 @@ TextStyle timeCodeStyle(BuildContext context, {bool secondary = true}) {
   return TextStyle(
     fontSize: 12,
     fontFeatures: const [FontFeature.tabularFigures()],
-    color: secondary
-        ? (Theme.of(context).brightness == Brightness.dark
-              ? MuseColors.darkSecondaryText
-              : MuseColors.lightSecondaryText)
-        : colors.onSurface,
+    color: secondary ? colors.onSurfaceVariant : colors.onSurface,
   );
 }
