@@ -41,10 +41,12 @@ void main() {
       fakeAsync((async) {
         timer.startMinutes(15);
         // 走到淡出开始前。
-        elapsed += const Duration(minutes: 12); async.elapse(const Duration(minutes: 12));
+        elapsed += const Duration(minutes: 12);
+        async.elapse(const Duration(minutes: 12));
         expect(backend.paused, isFalse);
         // 走完淡出。
-        elapsed += const Duration(seconds: 4); async.elapse(const Duration(seconds: 4));
+        elapsed += const Duration(seconds: 4);
+        async.elapse(const Duration(seconds: 4));
         expect(backend.paused, isTrue);
         expect(backend.volumes.last, 1);
         expect(timer.current.isOff, isTrue);
@@ -55,7 +57,8 @@ void main() {
       fakeAsync((async) {
         timer.startMinutes(15);
         timer.cancel();
-        elapsed += const Duration(minutes: 20); async.elapse(const Duration(minutes: 20));
+        elapsed += const Duration(minutes: 20);
+        async.elapse(const Duration(minutes: 20));
         expect(backend.paused, isFalse);
         expect(timer.current.isOff, isTrue);
       });
@@ -64,11 +67,14 @@ void main() {
     test('再设一个会顶掉前一个', () {
       fakeAsync((async) {
         timer.startMinutes(15);
-        elapsed += const Duration(minutes: 5); async.elapse(const Duration(minutes: 5));
+        elapsed += const Duration(minutes: 5);
+        async.elapse(const Duration(minutes: 5));
         timer.startMinutes(60);
-        elapsed += const Duration(minutes: 11); async.elapse(const Duration(minutes: 11));
+        elapsed += const Duration(minutes: 11);
+        async.elapse(const Duration(minutes: 11));
         expect(backend.paused, isFalse, reason: '第一个 15 分钟的早该到了');
-        elapsed += const Duration(minutes: 50); async.elapse(const Duration(minutes: 50));
+        elapsed += const Duration(minutes: 50);
+        async.elapse(const Duration(minutes: 50));
         expect(backend.paused, isTrue);
       });
     });
@@ -81,7 +87,8 @@ void main() {
         expect(timer.current.endsWithTrack, isTrue);
         expect(timer.current.endsAt, isNull);
         timer.onTrackCompleted();
-        elapsed += const Duration(seconds: 4); async.elapse(const Duration(seconds: 4));
+        elapsed += const Duration(seconds: 4);
+        async.elapse(const Duration(seconds: 4));
         expect(backend.paused, isTrue);
       });
     });
@@ -89,7 +96,8 @@ void main() {
     test('没开的时候曲目结束不暂停', () {
       fakeAsync((async) {
         timer.onTrackCompleted();
-        elapsed += const Duration(seconds: 4); async.elapse(const Duration(seconds: 4));
+        elapsed += const Duration(seconds: 4);
+        async.elapse(const Duration(seconds: 4));
         expect(backend.paused, isFalse);
       });
     });
@@ -98,8 +106,10 @@ void main() {
   test('淡出是渐变的：音量从 1 一路往下', () {
     fakeAsync((async) {
       timer.startMinutes(15);
-      elapsed += const Duration(minutes: 12); async.elapse(const Duration(minutes: 12));
-      elapsed += const Duration(seconds: 2); async.elapse(const Duration(seconds: 2));
+      elapsed += const Duration(minutes: 12);
+      async.elapse(const Duration(minutes: 12));
+      elapsed += const Duration(seconds: 2);
+      async.elapse(const Duration(seconds: 2));
       expect(backend.volumes.length, greaterThan(5));
       expect(backend.volumes.first, 1);
       expect(backend.volumes.last, lessThan(0.5));
