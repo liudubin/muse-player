@@ -45,15 +45,15 @@ jobs:
         id: check
         run: |
           if [ -f ios/Runner.xcodeproj/project.pbxproj ]; then
-            echo "ready=1" >> "$GITHUB_OUTPUT"
+            echo "ready=yes" >> "$GITHUB_OUTPUT"
           else
-            echo "ready=0" >> "$GITHUB_OUTPUT"
+            echo "ready=no" >> "$GITHUB_OUTPUT"
           fi
 
   probe:
     name: CI environment probe
     needs: gate
-    if: needs.gate.outputs.ready == '1'
+    if: needs.gate.outputs.ready == 'yes'
     runs-on: macos-latest
     # 作业的超时包含排队等机器的时间，预算要给排队留余量。
     timeout-minutes: 60
@@ -121,7 +121,7 @@ jobs:
     name: Simulator build + XCTest
     # 不等环境探测：它只是收集信息，被排队超时取消时不应拖累构建与截图。
     needs: gate
-    if: needs.gate.outputs.ready == '1'
+    if: needs.gate.outputs.ready == 'yes'
     runs-on: macos-latest
     timeout-minutes: 90
     steps:
@@ -178,7 +178,7 @@ jobs:
     name: Archive, export, TestFlight
     # 不等环境探测：它只是收集信息，被排队超时取消时不应拖累构建与截图。
     needs: gate
-    if: needs.gate.outputs.ready == '1'
+    if: needs.gate.outputs.ready == 'yes'
     runs-on: macos-latest
     timeout-minutes: 120
     steps:
@@ -193,11 +193,11 @@ jobs:
         id: signing
         run: |
           if [ -n "$APPSTORE_API_PRIVATE_KEY" ] && [ -n "$APPSTORE_API_KEY_ID" ] && [ -n "$APPSTORE_ISSUER_ID" ] && [ -n "$APPLE_TEAM_ID" ]; then
-            echo "signed=1" >> "$GITHUB_OUTPUT"
-            echo "SIGNED=1" >> "$GITHUB_ENV"
+            echo "signed=yes" >> "$GITHUB_OUTPUT"
+            echo "SIGNED=yes" >> "$GITHUB_ENV"
           else
-            echo "signed=0" >> "$GITHUB_OUTPUT"
-            echo "SIGNED=0" >> "$GITHUB_ENV"
+            echo "signed=no" >> "$GITHUB_OUTPUT"
+            echo "SIGNED=no" >> "$GITHUB_ENV"
             echo "未配置 App Store Connect API Key，本次只产出未签名归档。"
           fi
 
@@ -214,7 +214,7 @@ jobs:
           fi
 
       - name: Write signing material
-        if: steps.signing.outputs.signed == '1'
+        if: steps.signing.outputs.signed == 'yes'
         run: |
           # 发布证书（.p12）在 Secret 里；AdHoc 描述文件在仓库里（不含私钥）。
           mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
@@ -239,7 +239,7 @@ jobs:
           security find-identity -v -p codesigning | head -5
 
       - name: Archive (signed)
-        if: steps.signing.outputs.signed == '1'
+        if: steps.signing.outputs.signed == 'yes'
         run: |
           set -o pipefail
           xcodebuild \
@@ -264,7 +264,7 @@ jobs:
           flutter build ios --release --no-codesign 2>&1 | tee flutter-build-ios.log | tail -n 60
 
       - name: Export
-        if: steps.signing.outputs.signed == '1'
+        if: steps.signing.outputs.signed == 'yes'
         run: |
           set -o pipefail
           xcodebuild -exportArchive \
@@ -280,7 +280,7 @@ jobs:
           ls -la "$RUNNER_TEMP/export"
 
       - name: Upload to TestFlight
-        if: steps.signing.outputs.signed == '1'
+        if: steps.signing.outputs.signed == 'yes'
         uses: Apple-Actions/upload-testflight-build@v5
         with:
           app-path: ${{ runner.temp }}/export/*.ipa
@@ -313,7 +313,7 @@ jobs:
     name: Screenshots for design review
     # 不等环境探测：它只是收集信息，被排队超时取消时不应拖累构建与截图。
     needs: gate
-    if: needs.gate.outputs.ready == '1'
+    if: needs.gate.outputs.ready == 'yes'
     runs-on: macos-latest
     timeout-minutes: 90
     steps:

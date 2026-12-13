@@ -4,7 +4,7 @@
 用法：python3 tool/write_export_options.py <输出路径>
 
 环境变量：
-  SIGNED        1 = 自动签名导出（需要 APPLE_TEAM_ID）；其它值 = 未签名归档的占位配置
+  SIGNED        yes = 签名导出（需要 APPLE_TEAM_ID）；其它值 = 未签名归档的占位配置
   APPLE_TEAM_ID 开发者 Team ID
   EXPORT_METHOD 导出方式名，以 `xcodebuild -help` 列出的键为准（见 docs/ci-environment.md）
   BUNDLE_ID     未签名导出时需要占位的 Bundle ID
@@ -22,7 +22,7 @@ def main() -> int:
         print(__doc__, file=sys.stderr)
         return 2
 
-    signed = os.environ.get("SIGNED") == "1"
+    signed = os.environ.get("SIGNED") == "yes"
     team_id = os.environ.get("APPLE_TEAM_ID", "")
     method = os.environ.get("EXPORT_METHOD", "app-store-connect")
     bundle_id = os.environ.get("BUNDLE_ID", "com.liudubin.app")
