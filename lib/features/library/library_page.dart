@@ -119,7 +119,8 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
                       onPlay: () => _play(tracks, index),
                       onPlayNext: () =>
                           ref.read(depsProvider).player.playNext(tracks[index]),
-                      onEditTags: () => showTagEditor(context, ref, tracks[index]),
+                      onEditTags: () =>
+                          showTagEditor(context, ref, tracks[index]),
                       onAddToQueue: () => ref
                           .read(depsProvider)
                           .player
