@@ -100,7 +100,11 @@ class PlaylistsPage extends ConsumerWidget {
     return Scaffold(
       // 页首是玻璃：正文延伸到页首下方，列表从玻璃下方滚过。
       extendBodyBehindAppBar: true,
-      appBar: MuseGlassAppBar(title: const Text('歌单')),
+      appBar: const MuseGlassAppBar(
+        title: Text('歌单'),
+        centerTitle: false,
+        titleSpacing: 16,
+      ),
       body: Padding(
         // 玻璃页首下方留出滚动起点。
         padding: EdgeInsets.only(
@@ -122,22 +126,26 @@ class PlaylistsPage extends ConsumerWidget {
             if (playlists.isEmpty) {
               return const _EmptyPlaylists();
             }
-            return ListView(
-              padding: const EdgeInsets.only(bottom: 150),
-              children: [
-                for (final playlist in playlists)
-                  ListTile(
-                    leading: Icon(
-                      playlist.kind == PlaylistKind.local
-                          ? Icons.queue_music
-                          : Icons.dns_outlined,
-                    ),
-                    title: Text(playlist.name),
-                    subtitle: Text(_subtitle(context, ref, playlist)),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () => _open(context, ref, playlist),
-                  ),
-              ],
+            // 两列网格，每格一块封面色 + 名字 + 来源。
+            // 资料库的「最近在听」是横滚卡片，歌单这里是一屏看全的网格——
+            // 歌单数量不多，不用横滚藏。
+            return GridView.builder(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 150),
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                mainAxisSpacing: 20,
+                crossAxisSpacing: 16,
+                childAspectRatio: 0.74,
+              ),
+              itemCount: playlists.length,
+              itemBuilder: (context, index) {
+                final playlist = playlists[index];
+                return _PlaylistTile(
+                  playlist: playlist,
+                  subtitle: _subtitle(context, ref, playlist),
+                  onTap: () => _open(context, ref, playlist),
+                );
+              },
             );
           },
         ),
@@ -262,6 +270,80 @@ class _EmptyPlaylists extends StatelessWidget {
           '还没有歌单。在「设置」里添加自托管的音乐服务器后，上面的歌单会出现在这里；也可以把歌加入队列，队列会在下次启动时恢复。',
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.bodyMedium,
+        ),
+      ),
+    );
+  }
+}
+
+/// 网格里的一格：方形封面色块（中间一个图标）+ 名字 + 来源。
+///
+/// 歌单没有自己的封面——服务器的 `coverId` 多半是空的，本地的根本没有。
+/// 按歌单 id 取色相铺一块色，同一个歌单每次都是同一个颜色，比灰图标好认。
+class _PlaylistTile extends StatelessWidget {
+  const _PlaylistTile({
+    required this.playlist,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  final PlaylistRow playlist;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
+    final hue = (playlist.id.hashCode % 360).toDouble();
+    final local = playlist.kind == PlaylistKind.local;
+    final color = HSLColor.fromAHSL(
+      1,
+      hue,
+      local ? 0.35 : 0.50,
+      local ? 0.62 : 0.52,
+    ).toColor();
+    return Semantics(
+      button: true,
+      label: playlist.name,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            AspectRatio(
+              aspectRatio: 1,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: Container(
+                  color: color,
+                  alignment: Alignment.center,
+                  child: Icon(
+                    local ? Icons.queue_music_rounded : Icons.dns_rounded,
+                    color: scheme.onPrimary,
+                    size: 44,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              playlist.name,
+              style: textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            const SizedBox(height: 2),
+            Text(
+              subtitle,
+              style: textTheme.bodySmall?.copyWith(
+                color: scheme.onSurfaceVariant,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ],
         ),
       ),
     );

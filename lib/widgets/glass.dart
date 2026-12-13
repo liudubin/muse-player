@@ -98,6 +98,7 @@ class MuseGlassAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.bottom,
     this.leading,
     this.centerTitle = true,
+    this.titleSpacing,
   });
 
   final Widget? title;
@@ -105,6 +106,9 @@ class MuseGlassAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   /// 资料库页顶是「标志 + 标题」靠左（像网易云的 logo 位），其它页居中。
   final bool centerTitle;
+
+  /// 标题离左边缘的距离；靠左的页传 16 和正文对齐。
+  final double? titleSpacing;
   final List<Widget>? actions;
   final PreferredSizeWidget? bottom;
 
@@ -121,7 +125,7 @@ class MuseGlassAppBar extends StatelessWidget implements PreferredSizeWidget {
         bottom: bottom,
         leading: leading,
         centerTitle: centerTitle,
-        titleSpacing: leading == null ? null : 8,
+        titleSpacing: titleSpacing ?? (leading == null ? null : 8),
         backgroundColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
