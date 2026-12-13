@@ -39,9 +39,8 @@ class AppearancePage extends ConsumerWidget {
                 value: settings.lightBackground,
                 fallback: MusePalette.light.background,
                 effective: settings.lightBackgroundEffective,
-                onChanged: (c) => ref
-                    .read(appearanceProvider.notifier)
-                    .setLightBackground(c),
+                onChanged: (c) =>
+                    ref.read(appearanceProvider.notifier).setLightBackground(c),
               ),
             ],
           ),
@@ -176,74 +175,74 @@ class _BackgroundRow extends StatelessWidget {
     final shown = value ?? fallback;
     final textTheme = Theme.of(context).textTheme;
     return Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-        child: Row(
-          children: [
-            Container(
-              width: 32,
-              height: 32,
-              decoration: BoxDecoration(
-                color: shown,
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: Theme.of(context).colorScheme.outlineVariant,
-                ),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      child: Row(
+        children: [
+          Container(
+            width: 32,
+            height: 32,
+            decoration: BoxDecoration(
+              color: shown,
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: Theme.of(context).colorScheme.outlineVariant,
               ),
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  value == null
+                      ? '默认'
+                      : (effective ? '自定义' : '自定义（对比度不够，已回默认）'),
+                  style: textTheme.bodyMedium,
+                ),
+                if (value != null) ...[
+                  const SizedBox(height: 2),
                   Text(
-                    value == null
-                        ? '默认'
-                        : (effective ? '自定义' : '自定义（对比度不够，已回默认）'),
-                    style: textTheme.bodyMedium,
-                  ),
-                  if (value != null) ...[
-                    const SizedBox(height: 2),
-                    Text(
-                      '#${(shown.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0').toUpperCase()}',
-                      style: textTheme.bodySmall?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      ),
+                    '#${(shown.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0').toUpperCase()}',
+                    style: textTheme.bodySmall?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      fontFeatures: const [FontFeature.tabularFigures()],
                     ),
-                  ],
-                ],
-              ),
-            ),
-            MusePressable(
-              onPressed: () async {
-                final picked = await showDialog<Color>(
-                  context: context,
-                  builder: (_) =>
-                      _ColorPickerDialog(initial: shown, dark: label == '深色'),
-                );
-                if (picked != null) onChanged(picked);
-              },
-              child: Text(
-                '换色',
-                style: textTheme.labelLarge?.copyWith(
-                  color: Theme.of(context).colorScheme.primary,
-                ),
-              ),
-            ),
-            if (value != null) ...[
-              const SizedBox(width: 12),
-              MusePressable(
-                onPressed: () => onChanged(null),
-                child: Text(
-                  '恢复',
-                  style: textTheme.labelLarge?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
+                ],
+              ],
+            ),
+          ),
+          MusePressable(
+            onPressed: () async {
+              final picked = await showDialog<Color>(
+                context: context,
+                builder: (_) =>
+                    _ColorPickerDialog(initial: shown, dark: label == '深色'),
+              );
+              if (picked != null) onChanged(picked);
+            },
+            child: Text(
+              '换色',
+              style: textTheme.labelLarge?.copyWith(
+                color: Theme.of(context).colorScheme.primary,
+              ),
+            ),
+          ),
+          if (value != null) ...[
+            const SizedBox(width: 12),
+            MusePressable(
+              onPressed: () => onChanged(null),
+              child: Text(
+                '恢复',
+                style: textTheme.labelLarge?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
-            ],
+            ),
           ],
-        ),
+        ],
+      ),
     );
   }
 }
@@ -443,44 +442,43 @@ class _FontSection extends ConsumerWidget {
         ref.watch(appearanceProvider).value ?? const AppearanceSettings();
     final textTheme = Theme.of(context).textTheme;
     return Column(
-        children: [
-          ListTile(
-            leading: const Icon(Icons.text_fields),
-            title: Text(
-              settings.fontFamily ?? '系统默认',
-              style: textTheme.bodyMedium,
-            ),
-            trailing: settings.fontFamily == null
-                ? null
-                : TextButton(
-                    onPressed: () => ref
-                        .read(appearanceProvider.notifier)
-                        .setFont(null, null),
-                    child: const Text('恢复'),
-                  ),
+      children: [
+        ListTile(
+          leading: const Icon(Icons.text_fields),
+          title: Text(
+            settings.fontFamily ?? '系统默认',
+            style: textTheme.bodyMedium,
           ),
-          const Divider(height: 1),
-          ListTile(
-            leading: const Icon(Icons.file_upload_outlined),
-            title: Text(
-              '导入字体文件',
-              style: textTheme.bodyMedium?.copyWith(
-                color: Theme.of(context).colorScheme.primary,
-              ),
+          trailing: settings.fontFamily == null
+              ? null
+              : TextButton(
+                  onPressed: () =>
+                      ref.read(appearanceProvider.notifier).setFont(null, null),
+                  child: const Text('恢复'),
+                ),
+        ),
+        const Divider(height: 1),
+        ListTile(
+          leading: const Icon(Icons.file_upload_outlined),
+          title: Text(
+            '导入字体文件',
+            style: textTheme.bodyMedium?.copyWith(
+              color: Theme.of(context).colorScheme.primary,
             ),
-            subtitle: Text('.ttf 或 .otf，不超过 20 MB', style: textTheme.bodySmall),
-            onTap: () async {
-              final error = await ref
-                  .read(appearanceProvider.notifier)
-                  .importFont();
-              if (error != null && context.mounted) {
-                ScaffoldMessenger.of(
-                  context,
-                ).showSnackBar(SnackBar(content: Text(error)));
-              }
-            },
           ),
-        ],
+          subtitle: Text('.ttf 或 .otf，不超过 20 MB', style: textTheme.bodySmall),
+          onTap: () async {
+            final error = await ref
+                .read(appearanceProvider.notifier)
+                .importFont();
+            if (error != null && context.mounted) {
+              ScaffoldMessenger.of(
+                context,
+              ).showSnackBar(SnackBar(content: Text(error)));
+            }
+          },
+        ),
+      ],
     );
   }
 }
