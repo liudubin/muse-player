@@ -10,6 +10,7 @@ import '../features/player/now_playing_page.dart';
 import '../features/playlists/playlists_page.dart';
 import '../features/radio/radio_page.dart';
 import '../features/server/server_page.dart';
+import '../features/settings/appearance_page.dart';
 import '../features/settings/eq_page.dart';
 import '../features/settings/netease_login_page.dart';
 import '../features/settings/qq_login_page.dart';
@@ -212,6 +213,10 @@ GoRouter buildRouter() {
                   GoRoute(
                     path: 'eq',
                     builder: (context, state) => const EqPage(),
+                  ),
+                  GoRoute(
+                    path: 'appearance',
+                    builder: (context, state) => const AppearancePage(),
                   ),
                   GoRoute(
                     path: 'netease/login',

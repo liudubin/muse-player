@@ -1,7 +1,10 @@
+import 'dart:io';
 import 'dart:math' as math;
 
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// 一套调色板：背景定了，其余从这里派生。
@@ -279,3 +282,35 @@ final appearanceProvider =
     AsyncNotifierProvider<AppearanceController, AppearanceSettings>(
       AppearanceController.new,
     );
+
+extension AppearanceImport on AppearanceController {
+  /// 从文件选一个 .ttf/.otf，复制进应用目录，设为当前字体。
+  /// 返回错误文案；成功返回 null。
+  Future<String?> importFont() async {
+    final picker = FilePicker.platform;
+    final result = await picker.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: const ['ttf', 'otf'],
+      withData: false,
+    );
+    final file = result.files.singleOrNull;
+    final path = file?.path;
+    if (file == null || path == null) return null;
+    if (file.size > 20 * 1024 * 1024) return '字体文件超过 20 MB';
+    final dir = await getApplicationDocumentsDirectory();
+    final fontsDir = dir.childDirectory('Fonts');
+    await fontsDir.create(recursive: true);
+    final family = _familyFromName(file.name);
+    final ext = path.contains('.') ? path.substring(path.lastIndexOf('.') + 1) : 'ttf';
+    final dest = fontsDir.childFile('${family}_${file.size}.$ext');
+    await File(path).copy(dest.path);
+    await setFont(family, dest.path);
+    return null;
+  }
+
+  static String _familyFromName(String name) {
+    final base = name.contains('.') ? name.substring(0, name.lastIndexOf('.')) : name;
+    final cleaned = base.replaceAll(RegExp(r'[^A-Za-z0-9_-]'), '_');
+    return cleaned.isEmpty ? 'Imported' : cleaned;
+  }
+}

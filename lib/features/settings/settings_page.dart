@@ -69,6 +69,12 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                   title: const Text('Muse'),
                   subtitle: Text(version == null ? '预览版' : '版本 $version'),
                 ),
+                const _SectionTitle('外观'),
+                ListTile(
+                  leading: const Icon(Icons.palette_outlined),
+                  title: const Text('背景与字体'),
+                  onTap: () => context.push('/settings/appearance'),
+                ),
                 const _SectionTitle('服务器'),
                 for (final server in servers)
                   ListTile(

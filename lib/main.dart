@@ -1,10 +1,12 @@
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'app/app_dependencies.dart';
+import 'app/appearance.dart';
 import 'app/demo.dart';
 import 'app/muse_app.dart';
 
@@ -19,6 +21,7 @@ Future<void> main(List<String> args) async {
   }
   if (plan == null) {
     final deps = await AppDependencies.bootstrap();
+    await loadImportedFont();
     runApp(MuseApp(deps: deps));
     return;
   }
@@ -35,5 +38,22 @@ Map<String, String> _environment() {
     return const {};
   } on ProcessException {
     return const {};
+  }
+}
+
+/// 把用户导入的字体注册进引擎。读不到或文件坏了就跳过——界面用系统默认，不阻塞启动。
+Future<void> loadImportedFont() async {
+  try {
+    final settings = await AppearanceSettings.load();
+    final path = settings.fontPath;
+    final family = settings.fontFamily;
+    if (path == null || family == null) return;
+    final file = File(path);
+    if (!await file.exists()) return;
+    final bytes = await file.readAsBytes();
+    final loader = FontLoader(family)..addFont(Future.value(ByteData.sublistView(bytes)));
+    await loader.load();
+  } catch (e) {
+    debugPrint('导入的字体加载失败，用系统默认：$e');
   }
 }
