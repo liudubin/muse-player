@@ -1,12 +1,14 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:palette_generator/palette_generator.dart';
 
 import '../../app/theme.dart';
 import '../../audio/play_queue.dart';
 import '../../audio/player_controller.dart';
+import '../../audio/sleep_timer.dart';
 import '../../data/lyrics/lrc.dart';
 import '../../data/lyrics/lyrics_resolver.dart';
 import '../../domain/track.dart';
@@ -264,6 +266,65 @@ Color _secondary(BuildContext context) {
       : const Color(0xFF6B6257);
 }
 
+/// 睡眠定时：顶栏上的月亮按钮，弹出时长选项；开着时图标点亮并显示剩余。
+class _SleepTimerButton extends ConsumerWidget {
+  const _SleepTimerButton();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final timer = ref.watch(sleepTimerProvider);
+    final scheme = Theme.of(context).colorScheme;
+    return StreamBuilder<SleepTimerState>(
+      stream: timer.state,
+      initialData: timer.current,
+      builder: (context, snapshot) {
+        final s = snapshot.data ?? timer.current;
+        final active = !s.isOff;
+        final label = active
+            ? (s.endsWithTrack
+                  ? '睡眠定时：本曲结束'
+                  : '睡眠定时：${_remaining(s.remaining)}')
+            : '睡眠定时';
+        return Semantics(
+          button: true,
+          label: label,
+          child: PopupMenuButton<String>(
+            tooltip: label,
+            icon: Icon(
+              active ? Icons.bedtime : Icons.bedtime_outlined,
+              color: active ? scheme.primary : null,
+            ),
+            onSelected: (value) {
+              if (value == 'off') {
+                timer.cancel();
+              } else if (value == 'track') {
+                timer.startAfterTrack();
+              } else {
+                timer.startMinutes(int.parse(value));
+              }
+            },
+            itemBuilder: (context) => [
+              const PopupMenuItem(value: '15', child: Text('15 分钟后')),
+              const PopupMenuItem(value: '30', child: Text('30 分钟后')),
+              const PopupMenuItem(value: '45', child: Text('45 分钟后')),
+              const PopupMenuItem(value: '60', child: Text('60 分钟后')),
+              const PopupMenuItem(value: 'track', child: Text('本曲结束')),
+              if (active)
+                const PopupMenuItem(value: 'off', child: Text('取消定时')),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  static String _remaining(Duration? d) {
+    if (d == null) return '';
+    final m = d.inMinutes;
+    return m >= 1 ? '$m 分钟' : '${d.inSeconds} 秒';
+  }
+}
+
 class _TopBar extends StatelessWidget {
   const _TopBar({required this.onCollapse, required this.onOpenQueue});
 
@@ -293,6 +354,7 @@ class _TopBar extends StatelessWidget {
               ),
             ),
           ),
+          const _SleepTimerButton(),
           TapIcon(
             icon: Icons.queue_music,
             label: '打开播放队列',
