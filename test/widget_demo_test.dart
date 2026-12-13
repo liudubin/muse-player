@@ -101,7 +101,9 @@ void main() {
 
     expect(find.text('还没有歌曲'), findsNothing);
     expect(find.byType(ListTile), findsNWidgets(7));
-    expect(find.text('夜车窗外'), findsOneWidget);
+    // 「夜车窗外」在「最近在听」的卡片里和列表里各一次。
+    expect(find.text('夜车窗外'), findsNWidgets(2));
+    expect(find.text('最近在听'), findsOneWidget);
     expect(find.text('远灯 · 通勤'), findsNWidgets(2));
     expect(find.text('3:52'), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp('正在播放：')), findsNothing);
