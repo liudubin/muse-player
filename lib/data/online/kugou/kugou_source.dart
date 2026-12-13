@@ -50,7 +50,10 @@ class KugouSource implements MusicSource, OnlinePlayable {
   Future<SearchResults> search(String query) async {
     final songs = await _api.search(query);
     return SearchResults(
-      tracks: [for (final s in songs) if (s.isValid) s.toTrack()],
+      tracks: [
+        for (final s in songs)
+          if (s.isValid) s.toTrack(),
+      ],
     );
   }
 
@@ -127,6 +130,8 @@ extension on KugouSong {
     title: songName,
     artist: singerName.isEmpty ? null : singerName,
     album: (albumName ?? '').isEmpty ? null : albumName,
-    duration: duration == null || duration == 0 ? null : Duration(seconds: duration!),
+    duration: duration == null || duration == 0
+        ? null
+        : Duration(seconds: duration!),
   );
 }
