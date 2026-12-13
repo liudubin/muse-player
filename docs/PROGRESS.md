@@ -11,7 +11,7 @@
 | M2 | 电台与直播流 | 代码与 CI 已完成，待真机验证 | 0.2.0 | HLS 与 Icecast 可播可切 | 电台页截图已进证据库（等看图）；真机上 HLS 与 Icecast 的表现未验证 |
 | M3 | Subsonic + Jellyfin | 代码与 CI 已完成；UI 转向液态玻璃结构层（外壳与四个页签已实现） | 0.3.0 | 两类服务器浏览、流播放、歌单与队列同步 | 待真机验证与看图评审；专辑页截图已含下载按钮 |
 | M4 | 歌词 + 网易云 + QQ | 代码与 CI 已完成，待真机验证 | 0.4.0 | 搜索、播放、扫码登录、LRC/QRC/YRC | 网易云扫码、QQ 填 cookie 都已做；真机上未验证 |
-| M5 | 引擎 B（EQ / 频谱 / 响度） | 进行中：参数模型完成 | 0.5.0 | XCTest 校准通过；真机 EQ 可听出差异 | 原生引擎未开始 |
+| M5 | 引擎 B（EQ / 频谱 / 响度） | 代码已完成，待真机验证 | 0.5.0 | XCTest 校准通过；真机 EQ 可听出差异 | 频谱用的是能量包络不是 FFT；XCTest 未写 |
 | M6 | Last.fm + 元数据编辑 + 睡眠定时 | 未开始 | 0.6.0 | 写回后重扫一致 | |
 | M7 | 酷狗 + 咪咕 + 酷我 | 未开始 | 0.7.0 | 与 M4 同标准 | 酷我先调研 |
 | M8 | 打磨与上架材料 | 未开始 | 1.0.0 | 完成标准全满足 | |
@@ -160,9 +160,11 @@ M1 还差的三件事：
 ## M5 引擎 B
 
 - [x] 参数模型 `lib/audio/eq_models.dart`：十个频段的 EQ（31 Hz 到 16 kHz，±12 dB），五个内置预设按听感场景起名（关闭、夜听、人声、低音、高音），不按流派；响度均衡目标 −14 LUFS、最大提升 8 dB、true-peak 不超过 −1 dBTP、只衰减的引擎不提升；频谱按对数分条（人耳听 100→200 和 1k→2k 是一样的距离）。
-- [ ] 原生引擎：Swift 侧 `AVAudioEngine`（`AVAudioPlayerNode` + `AVAudioUnitEQ` + `AVAudioUnitTimePitch` + mixer tap），走方法通道。
-- [ ] 引擎选择：`load` 时决定——iOS 且（EQ 或响度或频谱开启）且曲目为本地或已缓存文件 → B，否则 A。
-- [ ] 设置页的 EQ 入口与频谱可视化。
+- [x] 原生引擎 `ios/Runner/MuseEngineB.swift`：`AVAudioEngine` + `AVAudioPlayerNode` + `AVAudioUnitEQ`（十段）+ `AVAudioUnitTimePitch`，mixer 后接 tap；方法通道 `muse/engine_b`，频谱事件通道 `muse/spectrum`。Dart 侧 `lib/audio/native_engine_backend.dart`。
+- [x] 引擎选择 `lib/audio/switchable_backend.dart`：每首歌开始前决定——iOS 且（EQ 不是关闭、或响度开着、或频谱开着）且曲目是本地文件 → B；其余走 A。切换时先停另一个，两边不同时出声。
+- [x] EQ 页 `lib/features/settings/eq_page.dart`：预设按听感场景起名（关闭、夜听、人声、低音、高音），十个频段滑块，响度均衡开关；关闭时滑块不可拖。设置页有入口。
+- [x] 频谱 `lib/features/player/spectrum_bar.dart`：进度条上方一排 24 高的细条，中线对齐像呼吸不像柱子，主色带透明；只在引擎 B 跑时才有数据。
+- [ ] 频谱现在是能量包络（按 bin 分组取峰值），不是 FFT；真机上换 Accelerate 的 vDSP.DFT。
 - [ ] XCTest 校准：EQ 曲线与预设一致，响度增益与模型一致。
 
 ## M4 验收
