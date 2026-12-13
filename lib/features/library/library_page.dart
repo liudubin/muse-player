@@ -14,6 +14,7 @@ import '../../widgets/row_menu.dart';
 import '../../widgets/tap_icon.dart';
 import '../settings/server_providers.dart';
 import 'tag_editor.dart';
+import 'track_sheet.dart';
 
 enum _LibraryMenu { addFolder, scan, manageFolders }
 
@@ -166,14 +167,6 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
     );
   }
 }
-
-enum _TrackMenu { playNext, addToQueue, editTags }
-
-const _trackMenu = <PopupMenuEntry<_TrackMenu>>[
-  PopupMenuItem(value: _TrackMenu.playNext, child: Text('下一首播放')),
-  PopupMenuItem(value: _TrackMenu.addToQueue, child: Text('加入队列')),
-  PopupMenuItem(value: _TrackMenu.editTags, child: Text('编辑信息')),
-];
 
 /// 资料库顶部的一排服务器：添加了才有。每台一张小卡片，点进去浏览。
 /// 「最近在听」：一排带封面的大卡片，横向滚动。
@@ -361,28 +354,27 @@ class _TrackTile extends StatelessWidget {
               icon: Icons.more_horiz,
               label: '「${track.displayTitle}」的更多操作',
               size: 22,
-              onPressed: () async {
-                final item = await showMenuBelow<_TrackMenu>(
-                  context: context,
-                  items: _trackMenu,
-                );
-                if (item == null) {
-                  return;
-                }
-                switch (item) {
-                  case _TrackMenu.playNext:
-                    onPlayNext();
-                  case _TrackMenu.addToQueue:
-                    onAddToQueue();
-                  case _TrackMenu.editTags:
-                    onEditTags();
-                }
-              },
+              onPressed: () => showTrackSheet(
+                context,
+                track: track,
+                onPlayNow: onPlay,
+                onPlayNext: onPlayNext,
+                onAddToQueue: onAddToQueue,
+                onEditTags: onEditTags,
+              ),
             ),
           ),
         ],
       ),
       onTap: onPlay,
+      onLongPress: () => showTrackSheet(
+        context,
+        track: track,
+        onPlayNow: onPlay,
+        onPlayNext: onPlayNext,
+        onAddToQueue: onAddToQueue,
+        onEditTags: onEditTags,
+      ),
     );
   }
 }
