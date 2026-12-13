@@ -121,10 +121,7 @@ class _TagEditorSheetState extends ConsumerState<_TagEditorSheet> {
               children: [
                 Text('编辑信息', style: textTheme.titleMedium),
                 const SizedBox(height: 4),
-                Text(
-                  '只改 Muse 里的记录，不动原文件。',
-                  style: textTheme.bodySmall,
-                ),
+                Text('只改 Muse 里的记录，不动原文件。', style: textTheme.bodySmall),
                 const SizedBox(height: 12),
                 for (final entry in _names.entries)
                   Padding(
