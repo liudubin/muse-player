@@ -146,12 +146,14 @@ TextStyle timeCodeStyle(BuildContext context, {bool secondary = true}) {
 /// | Caption | 12 | 16 | 时间码、标签 |
 /// | Caption 2 | 11 | 13 | 导航栏标签、极小字 |
 TextTheme appleTextTheme(Color text, Color secondary, {String? fontFamily}) {
-  TextTheme base = Typography.material2021(
-    platform: TargetPlatform.iOS,
-  ).white;
+  TextTheme base = Typography.material2021(platform: TargetPlatform.iOS).white;
   if (fontFamily != null) base = base.apply(fontFamily: fontFamily);
-  TextStyle s(double size, double leading, FontWeight w, Color c) =>
-      TextStyle(fontSize: size, height: leading / size, fontWeight: w, color: c);
+  TextStyle s(double size, double leading, FontWeight w, Color c) => TextStyle(
+    fontSize: size,
+    height: leading / size,
+    fontWeight: w,
+    color: c,
+  );
   return base.copyWith(
     displayLarge: s(34, 41, FontWeight.w400, text),
     displayMedium: s(28, 34, FontWeight.w400, text),
