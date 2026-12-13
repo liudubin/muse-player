@@ -26,11 +26,7 @@ void main() {
         of: find.byType(SpectrumBar),
         matching: find.byType(CustomPaint),
       ),
-<<<<<<< HEAD
       findsWidgets,
-=======
-      findsOneWidget,
->>>>>>> main
     );
     expect(find.bySemanticsLabel('频谱'), findsOneWidget);
     await controller.close();
