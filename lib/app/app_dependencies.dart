@@ -74,7 +74,7 @@ class AppDependencies {
       await AudioService.init(
         builder: () => handler,
         config: const AudioServiceConfig(
-          androidNotificationChannelId: 'com.liudubin.melodyhub.channel.audio',
+          androidNotificationChannelId: 'com.liudubin.app.channel.audio',
           androidNotificationChannelName: 'Muse 播放',
         ),
       );

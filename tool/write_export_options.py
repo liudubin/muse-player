@@ -25,7 +25,8 @@ def main() -> int:
     signed = os.environ.get("SIGNED") == "1"
     team_id = os.environ.get("APPLE_TEAM_ID", "")
     method = os.environ.get("EXPORT_METHOD", "app-store-connect")
-    bundle_id = os.environ.get("BUNDLE_ID", "com.liudubin.museplayer")
+    bundle_id = os.environ.get("BUNDLE_ID", "com.liudubin.app")
+    profile_name = os.environ.get("PROVISIONING_PROFILE", "liudubin-adhoc")
 
     options: dict[str, object] = {
         "method": method,
@@ -36,6 +37,10 @@ def main() -> int:
     }
     if signed:
         options["teamID"] = team_id
+        # 手动签名：导出时按 Bundle ID 指定描述文件名（不是 UUID）。
+        options["signingStyle"] = "manual"
+        options["signingCertificate"] = "Apple Distribution"
+        options["provisioningProfiles"] = {bundle_id: profile_name}
     else:
         options["signingCertificate"] = ""
         options["provisioningProfiles"] = {bundle_id: ""}

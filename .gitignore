@@ -45,7 +45,8 @@ test/fixtures/
 *.p12
 *.jks
 *.keystore
-*.mobileprovision
+# 描述文件不含私钥，放进仓库让 CI 手动签名（见 ios/signing/）。
+# *.mobileprovision
 *.cer
 *.certSigningRequest
 .env
