@@ -18,7 +18,7 @@ class SwitchableBackend implements AudioBackend {
     required NativeEngineBackend secondary,
     this.eqPreset = EqPreset.flat,
     this.loudness = false,
-    this.spectrum = false,
+    this.spectrumOn = false,
   }) : _a = primary,
        _b = secondary;
 
@@ -27,7 +27,7 @@ class SwitchableBackend implements AudioBackend {
 
   EqPreset eqPreset;
   bool loudness;
-  bool spectrum;
+  bool spectrumOn;
 
   AudioBackend get _active => _usingB ? _b : _a;
   bool _usingB = false;
@@ -36,7 +36,7 @@ class SwitchableBackend implements AudioBackend {
   /// 现在选 B 划不划算：iOS、有音效要处理、曲目是本地文件。
   bool shouldUseB(Playable item) {
     if (kIsWeb || defaultTargetPlatform != TargetPlatform.iOS) return false;
-    final wantsProcessing = !eqPreset.isFlat || loudness || spectrum;
+    final wantsProcessing = !eqPreset.isFlat || loudness || spectrumOn;
     if (!wantsProcessing) return false;
     final uri = item.uri;
     return uri != null && uri.isScheme('file');
@@ -56,7 +56,7 @@ class SwitchableBackend implements AudioBackend {
   }
 
   void setSpectrum(bool on) {
-    spectrum = on;
+    spectrumOn = on;
   }
 
   @override
