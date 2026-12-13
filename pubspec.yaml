@@ -1,7 +1,7 @@
 name: muse_player
 description: "Muse —— 多平台音乐播放器（iOS 首发）：本地曲库、Subsonic/Jellyfin、网络电台与在线平台统一到一个播放队列。"
 publish_to: "none"
-version: 0.0.1+1
+version: 0.8.0+8
 
 environment:
   sdk: ^3.9.0
