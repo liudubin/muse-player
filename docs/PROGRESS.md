@@ -13,7 +13,7 @@
 | M4 | 歌词 + 网易云 + QQ | 代码与 CI 已完成，待真机验证 | 0.4.0 | 搜索、播放、扫码登录、LRC/QRC/YRC | 网易云扫码、QQ 填 cookie 都已做；真机上未验证 |
 | M5 | 引擎 B（EQ / 频谱 / 响度） | 代码已完成，待真机验证 | 0.5.0 | XCTest 校准通过；真机 EQ 可听出差异 | XCTest 未写；真机验证卡在 TestFlight |
 | M6 | Last.fm + 元数据编辑 + 睡眠定时 | 代码已完成，待真机验证 | 0.6.0 | 写回后重扫一致 | 元数据只改应用内记录不动文件；Last.fm 设置页未接 |
-| M7 | 酷狗 + 咪咕 + 酷我 | 未开始 | 0.7.0 | 与 M4 同标准 | 酷我先调研 |
+| M7 | 酷狗 + 咪咕 + 酷我 | 酷狗完成；咪咕、酷我未开始 | 0.7.0 | 与 M4 同标准 | 酷狗不用登录；另外两家要先确认接口是否对游客开放 |
 | M8 | 打磨与上架材料 | 未开始 | 1.0.0 | 完成标准全满足 | |
 
 ## 当前进度
@@ -175,6 +175,12 @@ M1 还差的三件事：
 - [x] Last.fm 客户端 `lib/data/scrobble/lastfm_api.dart`：`auth.getMobileSession` 登录、`track.scrobble` 上报、md5 按参数名排序签名。错误码翻成可操作的提示（4 认证失败、9 会话过期重新登录、13 签名不对）。
 - [ ] Last.fm 设置页与 scrobble 队列（离线攒着、联网再发）；现在只有客户端没有调用方。
 - [ ] 验收：写回后重扫一致（元数据覆盖叠在文件标签上）。
+
+## M7 酷狗
+
+- [x] 酷狗 `lib/data/online/kugou/`：搜索（`mobilecdn.kugou.com/api/v3/search/song`）、播放地址（`wwwapi.kugou.com/yy/index.php?r=play/getdata`，按 `hash`）、歌词（`krcs.kugou.com/search` 拿 accesskey 再 `download` 取 base64 包着的 LRC）。GET 无加密，不用登录——游客能搜能播，音质低一档。
+- [x] 曲目标识 `kugou:<hash>`；搜索页、设置页入口、路由 `/settings/kugou/search`；`onlineSourceFor('kugou')`。
+- [ ] 咪咕、酷我：先确认接口对游客开放到什么程度再动手。
 
 ## M4 验收
 
