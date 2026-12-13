@@ -56,116 +56,121 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     return Scaffold(
       backgroundColor: palette.groupedBackground,
       body: FutureBuilder<(String?, List<CoverCredit>)>(
-          future: _loaded,
-          builder: (context, snapshot) {
-            final version = snapshot.data?.$1;
-            final credits = snapshot.data?.$2 ?? const <CoverCredit>[];
-            return CustomScrollView(
-              slivers: [
-                const AppleLargeTitle('设置'),
-                SliverPadding(
-                  padding: const EdgeInsets.only(bottom: 32),
-                  sliver: SliverList(
-                    listDelegate: SliverChildListDelegate([
-                const AppleGroupTitle('关于'),
-                AppleGroup(
-                  children: [
-                    ListTile(
-                      leading: const _AppMark(),
-                      title: const Text('Muse'),
-                      subtitle: Text(version == null ? '预览版' : '版本 $version'),
-                    ),
-                    ListTile(
-                      leading: const Icon(Icons.palette_outlined),
-                      title: const Text('背景与字体'),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () => context.push('/settings/appearance'),
-                    ),
-                  ],
-                ),
-                const AppleGroupTitle('服务器'),
-                AppleGroup(
-                  footer: servers.isEmpty
-                      ? '还没有添加服务器。添加 Navidrome、Jellyfin 这类自托管的音乐服务器，就能浏览和播放上面的歌。'
-                      : null,
-                  children: [
-                    for (final server in servers)
-                      ListTile(
-                        leading: Icon(
-                          Icons.dns_outlined,
-                          semanticLabel: ServerConfig.kindLabel(server.kind),
+        future: _loaded,
+        builder: (context, snapshot) {
+          final version = snapshot.data?.$1;
+          final credits = snapshot.data?.$2 ?? const <CoverCredit>[];
+          return CustomScrollView(
+            slivers: [
+              const AppleLargeTitle('设置'),
+              SliverPadding(
+                padding: const EdgeInsets.only(bottom: 32),
+                sliver: SliverList(
+                  listDelegate: SliverChildListDelegate([
+                    const AppleGroupTitle('关于'),
+                    AppleGroup(
+                      children: [
+                        ListTile(
+                          leading: const _AppMark(),
+                          title: const Text('Muse'),
+                          subtitle: Text(
+                            version == null ? '预览版' : '版本 $version',
+                          ),
                         ),
-                        title: Text(server.name),
-                        subtitle: Text(server.subtitle),
-                        trailing: const Icon(Icons.chevron_right),
-                        onTap: () =>
-                            context.push('/settings/servers/${server.id}'),
-                      ),
-                    const ListTile(
-                      leading: Icon(Icons.add),
-                      title: Text('添加服务器'),
+                        ListTile(
+                          leading: const Icon(Icons.palette_outlined),
+                          title: const Text('背景与字体'),
+                          trailing: const Icon(Icons.chevron_right),
+                          onTap: () => context.push('/settings/appearance'),
+                        ),
+                      ],
                     ),
-                    ListTile(
-                      leading: const Icon(Icons.tune_rounded),
-                      title: const Text('均衡器与响度'),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () => context.push('/settings/eq'),
+                    const AppleGroupTitle('服务器'),
+                    AppleGroup(
+                      footer: servers.isEmpty
+                          ? '还没有添加服务器。添加 Navidrome、Jellyfin 这类自托管的音乐服务器，就能浏览和播放上面的歌。'
+                          : null,
+                      children: [
+                        for (final server in servers)
+                          ListTile(
+                            leading: Icon(
+                              Icons.dns_outlined,
+                              semanticLabel: ServerConfig.kindLabel(
+                                server.kind,
+                              ),
+                            ),
+                            title: Text(server.name),
+                            subtitle: Text(server.subtitle),
+                            trailing: const Icon(Icons.chevron_right),
+                            onTap: () =>
+                                context.push('/settings/servers/${server.id}'),
+                          ),
+                        const ListTile(
+                          leading: Icon(Icons.add),
+                          title: Text('添加服务器'),
+                        ),
+                        ListTile(
+                          leading: const Icon(Icons.tune_rounded),
+                          title: const Text('均衡器与响度'),
+                          trailing: const Icon(Icons.chevron_right),
+                          onTap: () => context.push('/settings/eq'),
+                        ),
+                      ],
                     ),
-                  ],
+                    const AppleGroupTitle('在线平台'),
+                    AppleGroup(
+                      children: [
+                        ListTile(
+                          leading: const Icon(Icons.cloud_outlined),
+                          title: const Text('网易云音乐'),
+                          subtitle: const Text('搜索和播放；没登录的话很多歌播不了'),
+                          trailing: const Icon(Icons.chevron_right),
+                          onTap: () => context.push('/settings/netease/search'),
+                        ),
+                        ListTile(
+                          leading: const Icon(Icons.music_note_outlined),
+                          title: const Text('QQ 音乐'),
+                          subtitle: const Text('搜索和播放；要填登录 cookie'),
+                          trailing: const Icon(Icons.chevron_right),
+                          onTap: () => context.push('/settings/qq/search'),
+                        ),
+                        ListTile(
+                          leading: const Icon(Icons.graphic_eq_outlined),
+                          title: const Text('酷狗'),
+                          subtitle: const Text('搜索和播放；不用登录，音质低一档'),
+                          trailing: const Icon(Icons.chevron_right),
+                          onTap: () => context.push('/settings/kugou/search'),
+                        ),
+                      ],
+                    ),
+                    const AppleGroupTitle('演示封面的来源'),
+                    const Padding(
+                      padding: EdgeInsets.fromLTRB(20, 0, 16, 6),
+                      child: Text('演示模式里的封面来自 Wikimedia Commons，按各自的许可使用。'),
+                    ),
+                    AppleGroup(
+                      children: [
+                        for (final credit in credits)
+                          _CreditTile(credit: credit),
+                        ListTile(
+                          title: const Text('查看开源许可'),
+                          subtitle: const Text('应用所用开源软件与演示封面的许可'),
+                          trailing: const Icon(Icons.chevron_right),
+                          onTap: () => showLicensePage(
+                            context: context,
+                            applicationName: 'Muse',
+                            applicationVersion: version ?? '预览版',
+                          ),
+                        ),
+                      ],
+                    ),
+                  ]),
                 ),
-                const AppleGroupTitle('在线平台'),
-                AppleGroup(
-                  children: [
-                    ListTile(
-                      leading: const Icon(Icons.cloud_outlined),
-                      title: const Text('网易云音乐'),
-                      subtitle: const Text('搜索和播放；没登录的话很多歌播不了'),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () => context.push('/settings/netease/search'),
-                    ),
-                    ListTile(
-                      leading: const Icon(Icons.music_note_outlined),
-                      title: const Text('QQ 音乐'),
-                      subtitle: const Text('搜索和播放；要填登录 cookie'),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () => context.push('/settings/qq/search'),
-                    ),
-                    ListTile(
-                      leading: const Icon(Icons.graphic_eq_outlined),
-                      title: const Text('酷狗'),
-                      subtitle: const Text('搜索和播放；不用登录，音质低一档'),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () => context.push('/settings/kugou/search'),
-                    ),
-                  ],
-                ),
-                const AppleGroupTitle('演示封面的来源'),
-                const Padding(
-                  padding: EdgeInsets.fromLTRB(20, 0, 16, 6),
-                  child: Text('演示模式里的封面来自 Wikimedia Commons，按各自的许可使用。'),
-                ),
-                AppleGroup(
-                  children: [
-                    for (final credit in credits) _CreditTile(credit: credit),
-                    ListTile(
-                      title: const Text('查看开源许可'),
-                      subtitle: const Text('应用所用开源软件与演示封面的许可'),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () => showLicensePage(
-                        context: context,
-                        applicationName: 'Muse',
-                        applicationVersion: version ?? '预览版',
-                      ),
-                    ),
-                  ],
-                ),
-                    ]),
-                  ),
-                ),
-              ],
-            );
-          },
-        ),
+              ),
+            ],
+          );
+        },
+      ),
     );
   }
 }

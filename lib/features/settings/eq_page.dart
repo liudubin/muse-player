@@ -78,56 +78,56 @@ class _EqPageState extends ConsumerState<EqPage> {
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 150),
             sliver: SliverList(
               listDelegate: SliverChildListDelegate([
-            Text('预设', style: textTheme.titleSmall),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final preset in EqPreset.builtIn)
-                  FilterChip(
-                    label: Text(preset.name),
-                    selected: !isCustom && _preset.id == preset.id,
-                    onSelected: (_) => _apply(preset),
+                Text('预设', style: textTheme.titleSmall),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final preset in EqPreset.builtIn)
+                      FilterChip(
+                        label: Text(preset.name),
+                        selected: !isCustom && _preset.id == preset.id,
+                        onSelected: (_) => _apply(preset),
+                      ),
+                    if (isCustom)
+                      FilterChip(
+                        label: const Text('自定义'),
+                        selected: true,
+                        onSelected: (_) {},
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 24),
+                Text('频段', style: textTheme.titleSmall),
+                const SizedBox(height: 4),
+                Text(
+                  '改了任何一个频段就变成自定义；改动从下一首歌开始生效。',
+                  style: textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
-                if (isCustom)
-                  FilterChip(
-                    label: const Text('自定义'),
-                    selected: true,
-                    onSelected: (_) {},
+                ),
+                const SizedBox(height: 8),
+                for (var i = 0; i < _preset.bands.length; i++)
+                  _BandRow(
+                    band: _preset.bands[i],
+                    onChanged: _preset.id == 'flat'
+                        ? null
+                        : (gain) => _apply(_preset.withGain(i, gain)),
                   ),
-              ],
-            ),
-            const SizedBox(height: 24),
-            Text('频段', style: textTheme.titleSmall),
-            const SizedBox(height: 4),
-            Text(
-              '改了任何一个频段就变成自定义；改动从下一首歌开始生效。',
-              style: textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(height: 8),
-            for (var i = 0; i < _preset.bands.length; i++)
-              _BandRow(
-                band: _preset.bands[i],
-                onChanged: _preset.id == 'flat'
-                    ? null
-                    : (gain) => _apply(_preset.withGain(i, gain)),
-              ),
-            const SizedBox(height: 24),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('响度均衡'),
-              subtitle: const Text('把每首歌拉到同一响度，换歌时不用调音量。需要歌曲带响度数据。'),
-              value: _loudness,
-              onChanged: _setLoudness,
-            ),
-            const SizedBox(height: 8),
-            Text(
-              '这些效果只在 iPhone 上、播本地文件时生效；其它情况走原来的引擎。',
-              style: textTheme.bodySmall?.copyWith(color: scheme.outline),
-            ),
+                const SizedBox(height: 24),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('响度均衡'),
+                  subtitle: const Text('把每首歌拉到同一响度，换歌时不用调音量。需要歌曲带响度数据。'),
+                  value: _loudness,
+                  onChanged: _setLoudness,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  '这些效果只在 iPhone 上、播本地文件时生效；其它情况走原来的引擎。',
+                  style: textTheme.bodySmall?.copyWith(color: scheme.outline),
+                ),
               ]),
             ),
           ),
@@ -135,6 +135,7 @@ class _EqPageState extends ConsumerState<EqPage> {
       ),
     );
   }
+
   static String _label(double hz) {
     if (hz >= 1000) return '${(hz / 1000).round()}k';
     return hz.round().toString();

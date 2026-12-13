@@ -31,38 +31,40 @@ class AppearancePage extends ConsumerWidget {
             padding: const EdgeInsets.only(bottom: 32),
             sliver: SliverList(
               listDelegate: SliverChildListDelegate([
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: _PreviewCard(settings: settings),
-          ),
-          const AppleGroupTitle('浅色模式的背景'),
-          AppleGroup(
-            children: [
-              _BackgroundRow(
-                label: '浅色',
-                value: settings.lightBackground,
-                fallback: MusePalette.light.background,
-                effective: settings.lightBackgroundEffective,
-                onChanged: (c) =>
-                    ref.read(appearanceProvider.notifier).setLightBackground(c),
-              ),
-            ],
-          ),
-          const AppleGroupTitle('深色模式的背景'),
-          AppleGroup(
-            children: [
-              _BackgroundRow(
-                label: '深色',
-                value: settings.darkBackground,
-                fallback: MusePalette.dark.background,
-                effective: settings.darkBackgroundEffective,
-                onChanged: (c) =>
-                    ref.read(appearanceProvider.notifier).setDarkBackground(c),
-              ),
-            ],
-          ),
-          const AppleGroupTitle('字体'),
-          const AppleGroup(children: [_FontSection()]),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: _PreviewCard(settings: settings),
+                ),
+                const AppleGroupTitle('浅色模式的背景'),
+                AppleGroup(
+                  children: [
+                    _BackgroundRow(
+                      label: '浅色',
+                      value: settings.lightBackground,
+                      fallback: MusePalette.light.background,
+                      effective: settings.lightBackgroundEffective,
+                      onChanged: (c) => ref
+                          .read(appearanceProvider.notifier)
+                          .setLightBackground(c),
+                    ),
+                  ],
+                ),
+                const AppleGroupTitle('深色模式的背景'),
+                AppleGroup(
+                  children: [
+                    _BackgroundRow(
+                      label: '深色',
+                      value: settings.darkBackground,
+                      fallback: MusePalette.dark.background,
+                      effective: settings.darkBackgroundEffective,
+                      onChanged: (c) => ref
+                          .read(appearanceProvider.notifier)
+                          .setDarkBackground(c),
+                    ),
+                  ],
+                ),
+                const AppleGroupTitle('字体'),
+                const AppleGroup(children: [_FontSection()]),
               ]),
             ),
           ),

@@ -30,9 +30,9 @@ class AppleLargeTitle extends StatelessWidget {
       stretch: false,
       toolbarHeight: kToolbarHeight,
       expandedHeight: 96,
-      titleTextStyle: Theme.of(context).textTheme.titleMedium?.copyWith(
-        color: scheme.onSurface,
-      ),
+      titleTextStyle: Theme.of(
+        context,
+      ).textTheme.titleMedium?.copyWith(color: scheme.onSurface),
       largeTitleTextStyle: Theme.of(context).textTheme.displayLarge?.copyWith(
         color: scheme.onSurface,
         fontWeight: FontWeight.w700,
