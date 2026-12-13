@@ -109,9 +109,10 @@ class _SheetHeader extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final textTheme = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
-    final subtitle = [track.artist, track.album]
-        .where((s) => s != null && s.isNotEmpty)
-        .join(' · ');
+    final subtitle = [
+      track.artist,
+      track.album,
+    ].where((s) => s != null && s.isNotEmpty).join(' · ');
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
       child: Row(
@@ -152,7 +153,11 @@ class _SheetHeader extends ConsumerWidget {
 
 /// 一行动作：图标 + 文字，整行可点，44pt 高。
 class _SheetAction extends StatelessWidget {
-  const _SheetAction({required this.icon, required this.label, required this.onTap});
+  const _SheetAction({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
 
   final IconData icon;
   final String label;
