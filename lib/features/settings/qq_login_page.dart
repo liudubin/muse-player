@@ -99,7 +99,7 @@ class _QqLoginPageState extends ConsumerState<QqLoginPage> {
                 '切到「应用」或「存储」→ Cookie → https://y.qq.com，'
                 '找到下面两项的值贴进来。',
                 style: textTheme.bodyMedium?.copyWith(
-                  color: _secondary(context),
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
               const SizedBox(height: 20),
@@ -146,8 +146,3 @@ class _QqLoginPageState extends ConsumerState<QqLoginPage> {
   }
 }
 
-Color _secondary(BuildContext context) {
-  return Theme.of(context).brightness == Brightness.dark
-      ? const Color(0xFFA89F91)
-      : const Color(0xFF6B6257);
-}

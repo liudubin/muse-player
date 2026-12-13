@@ -66,6 +66,7 @@ ThemeData museTheme(Brightness brightness) {
       onError: dark ? const Color(0xFF690005) : const Color(0xFFFFFFFF),
       surface: surface,
       onSurface: text,
+      onSurfaceVariant: secondaryText,
     ),
     scaffoldBackgroundColor: background,
     textTheme:

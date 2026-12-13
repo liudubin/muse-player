@@ -137,7 +137,7 @@ class _LyricsViewState extends State<LyricsView> {
               child: Text(
                 '纯音乐',
                 style: textTheme.bodyLarge?.copyWith(
-                  color: _secondary(context),
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
             ),
@@ -148,7 +148,7 @@ class _LyricsViewState extends State<LyricsView> {
               child: Text(
                 '这首歌还没有歌词',
                 style: textTheme.bodyLarge?.copyWith(
-                  color: _secondary(context),
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
             ),
@@ -238,7 +238,7 @@ class _Header extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: textTheme.titleMedium?.copyWith(
-                color: _secondary(context),
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),
           ),
@@ -253,8 +253,3 @@ class _Header extends StatelessWidget {
   }
 }
 
-Color _secondary(BuildContext context) {
-  return Theme.of(context).brightness == Brightness.dark
-      ? const Color(0xFFA89F91)
-      : const Color(0xFF6B6257);
-}

@@ -149,7 +149,7 @@ class _NetEaseLoginPageState extends ConsumerState<NetEaseLoginPage> {
                   _subline(),
                   textAlign: TextAlign.center,
                   style: textTheme.bodyMedium?.copyWith(
-                    color: _secondary(context),
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),
                 if (_error != null) ...[
@@ -231,8 +231,3 @@ class _NetEaseLoginPageState extends ConsumerState<NetEaseLoginPage> {
   };
 }
 
-Color _secondary(BuildContext context) {
-  return Theme.of(context).brightness == Brightness.dark
-      ? const Color(0xFFA89F91)
-      : const Color(0xFF6B6257);
-}

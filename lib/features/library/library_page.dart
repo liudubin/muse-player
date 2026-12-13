@@ -225,9 +225,7 @@ class _TrackTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final secondary = Theme.of(context).brightness == Brightness.dark
-        ? const Color(0xFFA89F91)
-        : const Color(0xFF6B6257);
+    final secondary = Theme.of(context).colorScheme.onSurfaceVariant;
     final subtitle = [
       track.displayArtist,
       if (track.album != null) track.album!,
