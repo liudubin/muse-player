@@ -42,7 +42,9 @@ void main() {
     );
     await tester.pump();
     // 初始值全零，painter 跳过所有条；CustomPaint 还在，但没有 RRect。
-    final painter = tester.widget<CustomPaint>(find.byType(CustomPaint)).painter;
+    final painter = tester
+        .widget<CustomPaint>(find.byType(CustomPaint))
+        .painter;
     expect(painter, isNotNull);
     await controller.close();
   });
@@ -51,9 +53,7 @@ void main() {
     final controller = StreamController<List<double>>.broadcast();
     await tester.pumpWidget(
       MaterialApp(
-        home: Scaffold(
-          body: SpectrumBar(stream: controller.stream),
-        ),
+        home: Scaffold(body: SpectrumBar(stream: controller.stream)),
       ),
     );
     await tester.pumpWidget(const SizedBox());
