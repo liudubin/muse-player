@@ -21,7 +21,10 @@ void main() {
     );
     controller.add(List<double>.filled(32, 0.8));
     await tester.pump();
-    expect(find.byType(CustomPaint), findsOneWidget);
+    expect(
+      find.descendant(of: find.byType(SpectrumBar), matching: find.byType(CustomPaint)),
+      findsOneWidget,
+    );
     expect(find.bySemanticsLabel('频谱'), findsOneWidget);
     await controller.close();
   });
