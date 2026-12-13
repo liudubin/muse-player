@@ -19,7 +19,6 @@ class AppearancePage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final settings =
         ref.watch(appearanceProvider).value ?? const AppearanceSettings();
-    final textTheme = Theme.of(context).textTheme;
     final dark = Theme.of(context).brightness == Brightness.dark;
     final palette = dark ? MusePalette.dark : MusePalette.light;
     return Scaffold(
@@ -30,7 +29,7 @@ class AppearancePage extends ConsumerWidget {
           SliverPadding(
             padding: const EdgeInsets.only(bottom: 32),
             sliver: SliverList(
-              listDelegate: SliverChildListDelegate([
+              delegate: SliverChildListDelegate([
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: _PreviewCard(settings: settings),

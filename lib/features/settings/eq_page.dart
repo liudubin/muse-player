@@ -77,7 +77,7 @@ class _EqPageState extends ConsumerState<EqPage> {
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 150),
             sliver: SliverList(
-              listDelegate: SliverChildListDelegate([
+              delegate: SliverChildListDelegate([
             Text('预设', style: textTheme.titleSmall),
             const SizedBox(height: 8),
             Wrap(
@@ -134,12 +134,7 @@ class _EqPageState extends ConsumerState<EqPage> {
         ],
       ),
     );
-  }
-  static String _label(double hz) {
-    if (hz >= 1000) return '${(hz / 1000).round()}k';
-    return hz.round().toString();
-  }
-}
+  }}
 
 /// 一个频段：频率标签 + 滑块 + 当前 dB。
 class _BandRow extends StatelessWidget {
@@ -147,6 +142,11 @@ class _BandRow extends StatelessWidget {
 
   final EqBand band;
   final ValueChanged<double>? onChanged;
+
+  static String _label(double hz) {
+    if (hz >= 1000) return '${(hz / 1000).round()}k';
+    return hz.round().toString();
+  }
 
   @override
   Widget build(BuildContext context) {

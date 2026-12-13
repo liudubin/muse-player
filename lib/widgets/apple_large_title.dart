@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 苹果的大标题页首：纯色、34pt 标题靠左，滚动时收成 17pt 居中。
 ///
@@ -32,10 +32,6 @@ class AppleLargeTitle extends StatelessWidget {
       expandedHeight: 96,
       titleTextStyle: Theme.of(context).textTheme.titleMedium?.copyWith(
         color: scheme.onSurface,
-      ),
-      largeTitleTextStyle: Theme.of(context).textTheme.displayLarge?.copyWith(
-        color: scheme.onSurface,
-        fontWeight: FontWeight.w700,
       ),
     );
   }

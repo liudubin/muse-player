@@ -7,7 +7,6 @@ import 'package:package_info_plus/package_info_plus.dart';
 import '../../app/appearance.dart';
 import '../../widgets/apple_group.dart';
 import '../../widgets/apple_large_title.dart';
-import '../../widgets/glass.dart';
 import 'cover_credits.dart';
 import 'server_providers.dart';
 
@@ -66,7 +65,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                 SliverPadding(
                   padding: const EdgeInsets.only(bottom: 32),
                   sliver: SliverList(
-                    listDelegate: SliverChildListDelegate([
+                    delegate: SliverChildListDelegate([
                 const AppleGroupTitle('关于'),
                 AppleGroup(
                   children: [
