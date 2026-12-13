@@ -50,11 +50,16 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
       extendBodyBehindAppBar: true,
       appBar: MuseGlassAppBar(
         // 像网易云首页：左边是标志，标题紧挨着靠左，不居中。
-        leading: const Padding(
-          padding: EdgeInsets.only(left: 12),
-          child: MuseMark(size: 30),
+        // 标志放进 title 的 Row 里而不是 leading 槽：leading 槽有隐式的 56 宽约束，
+        // 塞一个带 Padding 的 widget 会把整行高度算塌（截图整页空白）。
+        title: const Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            MuseMark(size: 28),
+            SizedBox(width: 10),
+            Text('资料库'),
+          ],
         ),
-        title: const Text('资料库'),
         centerTitle: false,
         actions: [
           TapIcon(

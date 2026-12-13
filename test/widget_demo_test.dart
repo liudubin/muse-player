@@ -179,8 +179,8 @@ void main() {
       settleFor: const Duration(milliseconds: 2200),
     );
 
-    // 「设置」既是页面标题，也是底部页签的标签。
-    expect(find.text('设置'), findsNWidgets(2));
+    // 「设置」是页面大标题（SliverAppBar.large 同时渲染收起与展开两个）、底部页签的标签。
+    expect(find.text('设置'), findsNWidgets(3));
     expect(find.text('服务器'), findsOneWidget);
     expect(find.text('家里的音乐'), findsOneWidget);
     expect(find.text('music.demo.example.com · Subsonic 兼容'), findsOneWidget);
