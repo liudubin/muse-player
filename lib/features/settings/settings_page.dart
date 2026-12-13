@@ -98,7 +98,8 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                         title: Text(server.name),
                         subtitle: Text(server.subtitle),
                         trailing: const Icon(Icons.chevron_right),
-                        onTap: () => context.push('/settings/servers/${server.id}'),
+                        onTap: () =>
+                            context.push('/settings/servers/${server.id}'),
                       ),
                     const ListTile(
                       leading: Icon(Icons.add),
@@ -146,7 +147,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                 AppleGroup(
                   children: [
                     for (final credit in credits) _CreditTile(credit: credit),
-ListTile(
+                    ListTile(
                       title: const Text('查看开源许可'),
                       subtitle: const Text('应用所用开源软件与演示封面的许可'),
                       trailing: const Icon(Icons.chevron_right),
@@ -155,7 +156,6 @@ ListTile(
                         applicationName: 'Muse',
                         applicationVersion: version ?? '预览版',
                       ),
-                    
                     ),
                   ],
                 ),
