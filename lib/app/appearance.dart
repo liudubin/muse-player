@@ -301,7 +301,9 @@ extension AppearanceImport on AppearanceController {
     final fontsDir = dir.childDirectory('Fonts');
     await fontsDir.create(recursive: true);
     final family = _familyFromName(file.name);
-    final ext = path.contains('.') ? path.substring(path.lastIndexOf('.') + 1) : 'ttf';
+    final ext = path.contains('.')
+        ? path.substring(path.lastIndexOf('.') + 1)
+        : 'ttf';
     final dest = fontsDir.childFile('${family}_${file.size}.$ext');
     await File(path).copy(dest.path);
     await setFont(family, dest.path);
@@ -309,7 +311,9 @@ extension AppearanceImport on AppearanceController {
   }
 
   static String _familyFromName(String name) {
-    final base = name.contains('.') ? name.substring(0, name.lastIndexOf('.')) : name;
+    final base = name.contains('.')
+        ? name.substring(0, name.lastIndexOf('.'))
+        : name;
     final cleaned = base.replaceAll(RegExp(r'[^A-Za-z0-9_-]'), '_');
     return cleaned.isEmpty ? 'Imported' : cleaned;
   }
