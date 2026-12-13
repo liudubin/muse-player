@@ -242,8 +242,7 @@ jobs:
           set -o pipefail
           mkdir -p fastlane
           printf '%s\n' \
-            'for_platform(:ios) do' \
-            '  lane :profile do' \
+            'lane :profile do' \
             '    app_store_connect_api_key(' \
             '      key_id: ENV["APPSTORE_API_KEY_ID"],' \
             '      issuer_id: ENV["APPSTORE_ISSUER_ID"],' \
@@ -256,7 +255,6 @@ jobs:
             '      force: true,' \
             '      platform: "ios",' \
             '    )' \
-            '  end' \
             'end' > fastlane/Fastfile
           fastlane profile 2>&1 | tee sigh.log
           echo "--- sigh.log tail ---"
