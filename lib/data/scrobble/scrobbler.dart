@@ -63,7 +63,8 @@ class Scrobbler {
           duration: entry.duration,
           playedAt: entry.playedAt,
         );
-        await store.remove(entry.id);
+        final id = entry.id;
+        if (id != null) await store.remove(id);
       } on LastFmException catch (e) {
         // 会话过期、签名不对：再发也没用，停下来等用户重新登录。
         if (e.code == 9 || e.code == 4 || e.code == 13) rethrow;
