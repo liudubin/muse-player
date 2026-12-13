@@ -97,7 +97,8 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                           title: Text(server.name),
                           subtitle: Text(server.subtitle),
                           trailing: const Icon(Icons.chevron_right),
-                          onTap: () => context.push('/settings/servers/${server.id}'),
+                          onTap: () =>
+                              context.push('/settings/servers/${server.id}'),
                         ),
                     ],
                   ),
