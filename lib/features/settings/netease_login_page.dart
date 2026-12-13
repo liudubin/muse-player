@@ -230,4 +230,3 @@ class _NetEaseLoginPageState extends ConsumerState<NetEaseLoginPage> {
     NetEaseLoginState.expired => '二维码几分钟不用就会失效，重新拿一个就好',
   };
 }
-

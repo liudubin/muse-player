@@ -105,7 +105,9 @@ class _EqPageState extends ConsumerState<EqPage> {
             const SizedBox(height: 4),
             Text(
               '改了任何一个频段就变成自定义；改动从下一首歌开始生效。',
-              style: textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+              style: textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
             const SizedBox(height: 8),
             for (var i = 0; i < _preset.bands.length; i++)
@@ -152,7 +154,9 @@ class _BandRow extends StatelessWidget {
           width: 44,
           child: Text(
             _label(band.frequency),
-            style: textTheme.labelMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+            style: textTheme.labelMedium?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
           ),
         ),
         Expanded(
@@ -184,4 +188,3 @@ class _BandRow extends StatelessWidget {
     return hz.round().toString();
   }
 }
-
