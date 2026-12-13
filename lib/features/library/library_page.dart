@@ -119,6 +119,7 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
                       onPlay: () => _play(tracks, index),
                       onPlayNext: () =>
                           ref.read(depsProvider).player.playNext(tracks[index]),
+                      onEditTags: () => showTagEditor(context, ref, tracks[index]),
                       onAddToQueue: () => ref
                           .read(depsProvider)
                           .player
@@ -212,12 +213,14 @@ class _TrackTile extends StatelessWidget {
     required this.onPlay,
     required this.onPlayNext,
     required this.onAddToQueue,
+    required this.onEditTags,
   });
 
   final Track track;
   final VoidCallback onPlay;
   final VoidCallback onPlayNext;
   final VoidCallback onAddToQueue;
+  final VoidCallback onEditTags;
 
   @override
   Widget build(BuildContext context) {
@@ -264,7 +267,7 @@ class _TrackTile extends StatelessWidget {
                   case _TrackMenu.addToQueue:
                     onAddToQueue();
                   case _TrackMenu.editTags:
-                    await showTagEditor(context, ref, track);
+                    onEditTags();
                 }
               },
             ),

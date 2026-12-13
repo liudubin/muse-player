@@ -75,7 +75,7 @@ void main() {
   group('LastFmApi.scrobble', () {
     test('带齐艺术家、曲目、时间戳', () async {
       response = {
-        'scrobbles': {'scrobble': {}},
+        'scrobbles': {'scrobble': <String, Object?>{}},
       };
       await api().scrobble(
         sessionKey: 'sk',
