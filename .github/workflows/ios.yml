@@ -234,6 +234,30 @@ jobs:
             echo "::warning::altool 没列出 com.liudubin.melodyhub。若 xcodebuild 报 No profiles，去 appstoreconnect.apple.com → 我的 App 新建这个 Bundle ID 的 App。"
           fi
 
+      - name: Create provisioning profile with sigh
+        # xcodebuild 在没有 Xcode 账号的 CI 上不会自己创建 profile；
+        # fastlane 的 sigh 能用 API key 建一个 App Store 分发 profile 并装到本机。
+        if: steps.signing.outputs.signed == '1'
+        run: |
+          set -o pipefail
+          cat > Fastfile <<'FASTFILE'
+            lane :profile do
+              app_store_connect_api_key(
+                key_id: ENV["APPSTORE_API_KEY_ID"],
+                issuer_id: ENV["APPSTORE_ISSUER_ID"],
+                key_content: ENV["APPSTORE_API_PRIVATE_KEY"],
+                is_key_content_base64: false,
+              )
+              sigh(
+                app_identifier: "com.liudubin.melodyhub",
+                team_id: ENV["APPLE_TEAM_ID"],
+                force: true,
+                platform: "ios",
+              )
+            end
+          FASTFILE
+          fastlane profile 2>&1 | tee sigh.log | tail -n 30
+
       - name: Archive (signed)
         if: steps.signing.outputs.signed == '1'
         run: |
