@@ -4,7 +4,9 @@ import 'package:path_provider/path_provider.dart';
 import '../audio/audio_backend.dart';
 import '../audio/just_audio_backend.dart';
 import '../audio/muse_audio_handler.dart';
+import '../audio/native_engine_backend.dart';
 import '../audio/player_controller.dart';
+import '../audio/switchable_backend.dart';
 import '../data/db/database.dart';
 import '../data/library/folder_reader.dart';
 import '../data/library/library_manager.dart';
@@ -56,7 +58,15 @@ class AppDependencies {
       now: now,
     );
     await library.start();
-    final player = PlayerController(backend: backend ?? JustAudioBackend());
+    // iOS 上有 EQ/响度/频谱要处理、且曲目是本地文件时走引擎 B；其余走 A。
+    final player = PlayerController(
+      backend:
+          backend ??
+          SwitchableBackend(
+            primary: JustAudioBackend(),
+            secondary: NativeEngineBackend(),
+          ),
+    );
     final snapshots = QueueSnapshotStore(db: db, controller: player, now: now);
     await snapshots.restore();
     final handler = MuseAudioHandler(controller: player, snapshots: snapshots);
