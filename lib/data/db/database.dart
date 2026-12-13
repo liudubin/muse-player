@@ -364,6 +364,7 @@ class MuseDatabase extends _$MuseDatabase implements LyricsCacheStore {
       ),
     );
   }
+
   /// 读某首歌的元数据覆盖；没改过返回空 map。
   Future<Map<String, Object?>> tagOverrideFor(String trackId) async {
     final row = await (select(
