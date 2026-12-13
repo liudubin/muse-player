@@ -188,7 +188,9 @@ M1 还差的三件事：
 - [x] 隐私政策 `docs/privacy-policy.md`：不收集不上传；存了什么、在哪、什么时候联网、带什么过去，逐条列清；和 `PrivacyInfo.xcprivacy` 一致（不追踪、不收集、只用 UserDefaults 与文件时间戳）。
 - [x] App Store 描述 `docs/app-store.md`：副标题、描述、关键词、六张截图的文案、分类、年龄分级。
 - [x] 版本号升到 0.8.0；真机验证过了再升 1.0.0。
-- [ ] 外观页截图审判（等用户看图）。
+- [x] 苹果设计语言：字体阶梯换成 Dynamic Type（Body 17、Large Title 34，SF 度量）；分隔线与三级文字用苹果语义色的固定透明度（29%/36%、30%/60%）；设置页改成分组列表（灰底、白卡片 10pt 圆角、卡片间 24、段标题 Footnote 灰）。`lib/widgets/apple_group.dart`。
+- [x] 120 帧：`CADisableMinimumFrameDurationOnPhone` 已声明；频谱条包进 `RepaintBoundary`、用 `ValueNotifier` 驱动、`CustomPaint` 标 `isComplex`——每帧只重画 32 根条，不碰整页；进度条也隔离。
+- [ ] 外观页与分组列表的截图审判（等用户看图）。
 - [ ] 真机验证：装 ipa 到注册的设备上，过一遍 M1–M7 的验收项。
 - [ ] TestFlight 上传：要 App Store 类型的描述文件。
 
