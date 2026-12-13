@@ -460,6 +460,8 @@ jobs:
             shoot queue dark 16
             shoot radio light 10
             shoot settings light 10
+            shoot appearance light 10
+            shoot appearance dark 10
             shoot server-form light 10
             shoot server light 10
             shoot server-album light 10

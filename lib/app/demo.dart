@@ -76,6 +76,7 @@ class DemoPlan {
     'queue',
     'radio',
     'settings',
+    'appearance',
     'server-form',
     'server',
     'server-album',
@@ -654,6 +655,8 @@ Future<void> runDemoPlan(
     await Future<void>.delayed(const Duration(milliseconds: 800));
     if (plan.screen == 'server-form') {
       router.push('/settings/servers/new');
+    } else if (plan.screen == 'appearance') {
+      router.push('/settings/appearance');
     }
     return;
   }
