@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/providers.dart';
-import '../../audio/native_engine_backend.dart';
 import '../../audio/switchable_backend.dart';
 
 /// 一排随音乐起伏的细条，放在进度条上方。
