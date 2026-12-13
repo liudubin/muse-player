@@ -83,26 +83,6 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                     ),
                   ],
                 ),
-                const AppleGroupTitle('服务器'),
-                AppleGroup(
-                  footer: servers.isEmpty
-                      ? '还没有添加服务器。添加 Navidrome、Jellyfin 这类自托管的音乐服务器，就能浏览和播放上面的歌。'
-                      : null,
-                  children: [
-                    for (final server in servers)
-                      ListTile(
-                        leading: Icon(
-                          Icons.dns_outlined,
-                          semanticLabel: ServerConfig.kindLabel(server.kind),
-                        ),
-                        ListTile(
-                          leading: const Icon(Icons.palette_outlined),
-                          title: const Text('背景与字体'),
-                          trailing: const Icon(Icons.chevron_right),
-                          onTap: () => context.push('/settings/appearance'),
-                        ),
-                      ],
-                    ),
                     const AppleGroupTitle('服务器'),
                     AppleGroup(
                       footer: servers.isEmpty
