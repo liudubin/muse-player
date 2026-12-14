@@ -1,6 +1,7 @@
-import 'package:material_ui/material_ui.dart';
 
 import '../app/appearance.dart';
+import 'glass.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 苹果的分组列表：灰底上一张张白色圆角卡片，段标题在卡片左上方用小字灰。
 ///
@@ -32,12 +33,9 @@ class AppleGroup extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          ClipRRect(
+          MuseGlass(
             borderRadius: BorderRadius.circular(radius),
-            child: Material(
-              color: palette.groupedSurface,
-              child: Column(children: _withSeparators(context, children)),
-            ),
+            child: Column(children: _withSeparators(context, children)),
           ),
           if (footer != null)
             Padding(

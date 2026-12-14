@@ -13,6 +13,7 @@ import '../../data/lyrics/lrc.dart';
 import '../../data/lyrics/lyrics_resolver.dart';
 import '../../domain/track.dart';
 import '../../widgets/cover_art.dart';
+import '../../widgets/glass.dart';
 import '../../widgets/pressable.dart';
 import '../../widgets/tap_icon.dart';
 import 'lyrics_view.dart';
@@ -541,7 +542,10 @@ class _BottomRow extends StatelessWidget {
     final text = current?.text.isNotEmpty == true
         ? current!.text
         : (track?.album ?? (hasLyrics ? '· · ·' : '纯音乐'));
-    return Row(
+    return MuseGlass(
+      borderRadius: BorderRadius.circular(18),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      child: Row(
       children: [
         Expanded(
           child: Semantics(
@@ -574,6 +578,7 @@ class _BottomRow extends StatelessWidget {
             ),
           ),
       ],
+      ),
     );
   }
 }
@@ -665,11 +670,13 @@ class _TransportRowState extends State<_TransportRow> {
           excludeSemantics: true,
           child: TapScale(
             reduceMotion: reduceMotion,
-            child: Material(
-              color: scheme.primary,
-              shape: const CircleBorder(),
-              clipBehavior: Clip.antiAlias,
-              child: InkWell(
+            child: MuseGlass(
+              borderRadius: BorderRadius.circular(36),
+              child: Material(
+                color: scheme.primary.withValues(alpha: 0.35),
+                shape: const CircleBorder(),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
                 onTap: hasTrack ? controller.toggle : null,
                 // 长按选倍速——和视频 App 一个惯例；速度不是 1x 时右下角亮一个小角标。
                 onLongPress: hasTrack ? _pickSpeed : null,
@@ -706,6 +713,7 @@ class _TransportRowState extends State<_TransportRow> {
                     ],
                   ),
                 ),
+              ),
               ),
             ),
           ),

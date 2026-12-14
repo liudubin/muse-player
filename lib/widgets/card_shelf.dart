@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'glass.dart';
+
 /// 一排横向滚动的大卡片，上面一个粗黑段标题。
 ///
 /// 资料库的「最近在听」、电台的「我的电台」、歌单页的「歌单」都用它——
@@ -99,7 +101,16 @@ class ShelfCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            ClipRRect(borderRadius: BorderRadius.circular(10), child: cover),
+            MuseGlass(
+              borderRadius: BorderRadius.circular(14),
+              child: Padding(
+                padding: const EdgeInsets.all(4),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(10),
+                  child: cover,
+                ),
+              ),
+            ),
             const SizedBox(height: 8),
             Text(
               title,
