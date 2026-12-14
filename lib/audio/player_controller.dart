@@ -62,7 +62,7 @@ class PlayerController {
     _subscriptions.addAll([
       backend.currentIndex.distinct().listen(_onEngineIndexChanged),
       backend.status.distinct().listen(_onEngineStatus),
-      backend.position.listen((position) => _position = position),
+      backend.position.listen(_onPositionChanged),
       backend.playing.distinct().listen(_onPlayingChanged),
       backend.errors.listen(_errors.add),
     ]);
@@ -388,6 +388,26 @@ class PlayerController {
     }
     _emit();
   }
+
+  /// 进度变了：更新字段，每 500ms 推一次快照。
+  ///
+  /// 以前只更新字段不推快照——歌词页、锁屏、任何看 `snapshot.position` 的地方
+  /// 都停在 0，只有进度条（直接听 controller）会动。
+  void _onPositionChanged(Duration position) {
+    _position = position;
+    final now = DateTime.now();
+    final since = now.difference(_lastPositionEmit);
+    // 定位（跳超过 2 秒）立即推；正常播放每 500ms 推一次就够。
+    final jumped = (position - _lastEmittedPosition).abs() > const Duration(seconds: 2);
+    if (jumped || since >= const Duration(milliseconds: 500)) {
+      _lastPositionEmit = now;
+      _lastEmittedPosition = position;
+      _emit();
+    }
+  }
+
+  DateTime _lastPositionEmit = DateTime.fromMillisecondsSinceEpoch(0);
+  Duration _lastEmittedPosition = Duration.zero;
 
   void _emit() {
     final current = snapshot;
