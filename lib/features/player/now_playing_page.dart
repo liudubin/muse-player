@@ -159,7 +159,8 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
               ),
             ),
           // ambient 色盖一层，压住封面的细节，只留颜色。
-          ColoredBox(color: background.withValues(alpha: dark ? 0.55 : 0.62)),
+          // ambient 色只轻轻压一层：以前 62% 把封面盖成了米色，玻璃下面什么都没有。
+          ColoredBox(color: background.withValues(alpha: dark ? 0.35 : 0.18)),
           SafeArea(
             child: LayoutBuilder(
               builder: (context, constraints) {
