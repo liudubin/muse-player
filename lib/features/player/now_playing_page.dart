@@ -632,7 +632,9 @@ class _TransportRow extends StatelessWidget {
                     children: [
                       Center(
                         child: Icon(
-                          playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                          playing
+                              ? Icons.pause_rounded
+                              : Icons.play_arrow_rounded,
                           size: 40,
                           color: scheme.onPrimary,
                         ),
@@ -643,11 +645,14 @@ class _TransportRow extends StatelessWidget {
                           bottom: 8,
                           child: Text(
                             '${_speed}x',
-                            style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                              color: scheme.onPrimary,
-                              fontWeight: FontWeight.w700,
-                              fontFeatures: const [FontFeature.tabularFigures()],
-                            ),
+                            style: Theme.of(context).textTheme.labelSmall
+                                ?.copyWith(
+                                  color: scheme.onPrimary,
+                                  fontWeight: FontWeight.w700,
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures(),
+                                  ],
+                                ),
                           ),
                         ),
                     ],
