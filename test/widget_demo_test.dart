@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart'
@@ -128,6 +129,8 @@ void main() {
     expect(find.text('3:52'), findsOneWidget);
     expect(find.bySemanticsLabel('暂停'), findsOneWidget);
     expect(find.byTooltip('收起播放页'), findsOneWidget);
+    // 背景是模糊封面：所有玻璃面板浮在上面。
+    expect(find.byType(ImageFiltered), findsWidgets);
 
     await closeApp(tester);
     handle.dispose();
