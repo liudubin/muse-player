@@ -55,7 +55,7 @@ void main() {
     expect((await db.tagOverrideFor('local:a.mp3'))['year'], 2024);
   });
 
-  test('改了曲名，watchTracks 推出来的标题跟着变', () async {
+  test('改了元数据覆盖，watchTracks 会重推（叠加在 provider 里做）', () async {
     final folderId = await db
         .into(db.folders)
         .insert(
@@ -76,20 +76,23 @@ void main() {
         folderId: folderId,
       ),
     ]);
-    // 先拿到一次基线，再改。
-    final first = await db.watchTracks().first;
-    expect(first.single.title, '旧名');
-    final afterEdit = db.watchTracks().firstWhere(
-      (rows) => rows.single.title != '旧名',
-    );
+    // watchTracks 只看 tracks 表的行；改 tag_overrides 要触发重推，provider 再叠。
+    var pushes = 0;
+    final sub = db.watchTracks().listen((_) => pushes++);
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    expect(pushes, greaterThanOrEqualTo(1));
+    final before = pushes;
     await db.setTagOverride('a.mp3', {'title': '新名'}, at);
-    final changed = await afterEdit.timeout(const Duration(seconds: 2));
-    final track = changed.single
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    expect(pushes, greaterThan(before), reason: '改覆盖后列表要重推');
+    // 叠加本身：allTagOverrides 给出 map，applyTagOverrides 把它叠到曲目上。
+    final overrides = await db.allTagOverrides();
+    final track = (await db.watchTracks().first)
+        .single
         .toDomain(folderRoot: '/')
-        .applyTagOverrides(
-          await db.allTagOverrides().then((m) => m['a.mp3'] ?? const {}),
-        );
+        .applyTagOverrides(overrides['a.mp3'] ?? const {});
     expect(track.title, '新名');
     expect(track.artist, '远灯', reason: '没改的字段保留文件里的');
+    await sub.cancel();
   });
 }
