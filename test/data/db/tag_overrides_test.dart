@@ -79,12 +79,16 @@ void main() {
     // 先拿到一次基线，再改。
     final first = await db.watchTracks().first;
     expect(first.single.title, '旧名');
-    final afterEdit = db.watchTracks().firstWhere((rows) => rows.single.title != '旧名');
+    final afterEdit = db.watchTracks().firstWhere(
+      (rows) => rows.single.title != '旧名',
+    );
     await db.setTagOverride('a.mp3', {'title': '新名'}, at);
     final changed = await afterEdit.timeout(const Duration(seconds: 2));
-    final track = changed.single.toDomain(folderRoot: '/').applyTagOverrides(
-      await db.allTagOverrides().then((m) => m['a.mp3'] ?? const {}),
-    );
+    final track = changed.single
+        .toDomain(folderRoot: '/')
+        .applyTagOverrides(
+          await db.allTagOverrides().then((m) => m['a.mp3'] ?? const {}),
+        );
     expect(track.title, '新名');
     expect(track.artist, '远灯', reason: '没改的字段保留文件里的');
   });
