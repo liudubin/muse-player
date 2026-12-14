@@ -398,7 +398,8 @@ class PlayerController {
     final now = DateTime.now();
     final since = now.difference(_lastPositionEmit);
     // 定位（跳超过 2 秒）立即推；正常播放每 500ms 推一次就够。
-    final jumped = (position - _lastEmittedPosition).abs() > const Duration(seconds: 2);
+    final jumped =
+        (position - _lastEmittedPosition).abs() > const Duration(seconds: 2);
     if (jumped || since >= const Duration(milliseconds: 500)) {
       _lastPositionEmit = now;
       _lastEmittedPosition = position;
