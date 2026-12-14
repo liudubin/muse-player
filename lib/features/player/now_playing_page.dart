@@ -609,12 +609,17 @@ class _TransportRowState extends State<_TransportRow> {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-              child: Text('播放速度', style: Theme.of(context).textTheme.titleSmall),
+              child: Text(
+                '播放速度',
+                style: Theme.of(context).textTheme.titleSmall,
+              ),
             ),
             for (final speed in _TransportRow.speeds)
               ListTile(
                 title: Text(speed == 1 ? '正常' : '${speed}x'),
-                trailing: speed == _speed ? const Icon(Icons.check, size: 20) : null,
+                trailing: speed == _speed
+                    ? const Icon(Icons.check, size: 20)
+                    : null,
                 onTap: () => Navigator.of(context).pop(speed),
               ),
             const SizedBox(height: 8),
