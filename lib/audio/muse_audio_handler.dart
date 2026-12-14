@@ -80,14 +80,27 @@ class MuseAudioHandler extends BaseAudioHandler {
     return snapshots.flush();
   }
 
+  /// 快照到了：进度每次都推给系统；队列和当前曲目只在变了时推。
+  ///
+  /// 进度现在每 500ms 推一次快照，不筛的话队列（几十首）每半秒重建一次。
   void _publish(PlayerSnapshot snapshot) {
-    queue.add(mediaQueueFor(snapshot, cover: coverLocator));
+    final queueKey = snapshot.queue.items.join('\u0001');
+    if (queueKey != _lastQueueKey) {
+      _lastQueueKey = queueKey;
+      queue.add(mediaQueueFor(snapshot, cover: coverLocator));
+    }
     final current = snapshot.current;
-    mediaItem.add(
-      current == null ? null : mediaItemFor(current, cover: coverLocator),
-    );
+    if (current?.id.key != _lastCurrentKey) {
+      _lastCurrentKey = current?.id.key;
+      mediaItem.add(
+        current == null ? null : mediaItemFor(current, cover: coverLocator),
+      );
+    }
     playbackState.add(playbackStateFor(snapshot, updateTime: DateTime.now()));
   }
+
+  String? _lastQueueKey;
+  String? _lastCurrentKey;
 
   /// 取消订阅不等待：它只影响通知的送达，返回的 Future 不保证会完成。
   Future<void> dispose() async {
