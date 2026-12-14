@@ -24,7 +24,7 @@ M0 的构建链路已打通（2026-12-11）：
 - [x] Checks：drift 代码生成与自动格式化（回推 main）、`flutter analyze --fatal-infos`、`flutter test`（5 分钟硬超时，用例打印 ▶/✓ 进度）、覆盖率门槛 80%（排除生成代码）。当前 299 个测试全过（含十八个跑完整界面的用例、演示模式的九个画面、四条无障碍验收，以及两类适配器、服务器配置、浏览播放、队列同步、歌单页签与下载的五六十个用例），手写代码覆盖率 86.6%。
 - [x] iOS：环境探测、模拟器构建 + XCTest、截图证据（推送到 `evidence` 分支）、未签名归档（`flutter build ios --no-codesign` 加 `tool/make_xcarchive.py` 组装，可在 Xcode Organizer 里重签）。五个作业已全绿，原生桥接、隐私清单与 just_audio 都通过了 release 归档构建。
 - [x] 真机包：手动签名（发布证书 + AdHoc 描述文件），`apply_signing.py` 把 profile 写进 Runner 的三份配置、项目级配置设空让 Flutter 的 SPM 包继承不到；证书先经 openssl 重打成 macOS 钥匙串认的旧 PKCS#12。iOS 作业全绿，ipa 在 `device-build` artifact。
-- [ ] TestFlight 上传：需要 App Store 类型的描述文件（ASC → Profiles → 新建，类型选 App Store，Bundle ID 选 `com.liudubin.app`）。有了就加一个 archive 步骤。
+- [ ] TestFlight 上传：CI 已支持（有 `ios/signing/appstore.mobileprovision` 就走）。**API key 角色不够**，创建 profile 返回 403——要你手动建：手机浏览器开 developer.apple.com/account → Certificates, Identifiers & Profiles → Profiles → + → iOS App Store → App ID 选 `com.liudubin.app` → 下载 `.mobileprovision` 发给我。不需要 Mac。
 
 M1 已完成的部分（都有单测）：
 
