@@ -4,6 +4,7 @@ import '../../app/providers.dart';
 import '../../data/db/database.dart';
 import '../../data/scrobble/lastfm_api.dart';
 import '../../data/scrobble/scrobbler.dart';
+import 'server_providers.dart';
 
 /// 钥匙串里的三个键：API key、secret、登录后的会话。
 const lastFmApiKeyKey = 'lastfm.apiKey';
