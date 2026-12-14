@@ -179,7 +179,8 @@ M1 还差的三件事：
 - [x] Last.fm 设置页 `lib/features/settings/lastfm_login_page.dart`：填自己申请的 API key、secret、账号密码；登录后会话存钥匙串。Muse 不内置 key——内置的会被所有人共用，一限流全挂。
 - [x] scrobble 队列 `scrobble_queue` 表（schema 7）：离线攒着，联网再发；会话过期（code 9）抛出去不继续发。
 - [x] 「一首播完」的钩子 `PlayerController.onTrackFinished`：切到下一首或队列到头时触发，带上听了多久。睡眠定时的「本曲结束」和 Last.fm 都靠它——以前 `SleepTimer.onTrackCompleted` 根本没人调。
-- [ ] 验收：写回后重扫一致（元数据覆盖叠在文件标签上）。
+- [x] 元数据覆盖**真的叠上去了**：以前 `tag_overrides` 表写了、编辑页写了，但没有任何地方读它——改了曲名资料库还是旧的。现在 `tracksProvider` 一次查全部覆盖叠到曲目上，`watchTracks` 监听两张表（`tableUpdates`）。测试验证：改覆盖后列表重推、叠出来的标题是新名、没改的字段保留。
+- [ ] 验收：重扫后覆盖还在（覆盖按曲目 id 存，重扫不改 id——理论上在，真机验）。
 
 ## M7 酷狗
 
@@ -206,6 +207,7 @@ M1 还差的三件事：
 - [x] 全屏播放页：控制行下面加了一行——歌词当前句（跟随播放）+「歌词」按钮，没歌词时显示专辑名。填掉了底部四分之一的空白，也让「点封面进歌词」有了提示。深色下背景从封面取色，文字都读得清。
 - [x] 歌词页当前行：截图里从来没高亮过。根因是 `PlayerController` 的进度变化只更新私有字段不推快照——所有看 `snapshot.position` 的 UI（歌词页、锁屏）都停在 0，只有直接听 controller 的进度条会动。修了：进度每 500ms 推一次快照，定位立即推。顺带把当前行拉成 24pt 粗 + 琥珀短线，其它 16pt 40% 透明。
 - [x] 「写了 setter 没人调」审计：扫了 `setEq / setLoudness / setSpectrum / setSpeed / setVolume / onTrackCompleted` 的调用方。三个是孤岛（EQ 不存盘、频谱没入口、速度没 UI），一个从没被触发（睡眠定时「本曲结束」）。加上前面的 position 不推快照，这周一共修了四个「代码写了、数据没到」的 bug——都是截图看出来的。
+- [x] 第五个孤岛：元数据编辑——表、页、写方法都有，没人读。审计方法补一条：**写了表要查谁读它**，不只查 setter 谁调。
 - [ ] 五个主要页面的截图审判（等用户看图）：资料库、歌单、设置、全屏播放、歌词。
 - [ ] 真机验证：装 ipa 到注册的设备上，过一遍 M1–M7 的验收项。
 - [ ] TestFlight 上传：要 App Store 类型的描述文件。
