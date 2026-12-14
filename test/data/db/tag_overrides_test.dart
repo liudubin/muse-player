@@ -87,8 +87,7 @@ void main() {
     expect(pushes, greaterThan(before), reason: '改覆盖后列表要重推');
     // 叠加本身：allTagOverrides 给出 map，applyTagOverrides 把它叠到曲目上。
     final overrides = await db.allTagOverrides();
-    final track = (await db.watchTracks().first)
-        .single
+    final track = (await db.watchTracks().first).single
         .toDomain(folderRoot: '/')
         .applyTagOverrides(overrides['a.mp3'] ?? const {});
     expect(track.title, '新名');
