@@ -8,8 +8,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../audio/media_session.dart';
 import '../audio/playable_resolver.dart';
-import '../audio/sleep_timer.dart';
 import '../audio/queue_sync.dart';
+import '../audio/sleep_timer.dart';
 import '../data/db/database.dart' show ServerRow;
 import '../data/downloads/download_manager.dart';
 import '../data/lyrics/lyrics_resolver.dart';

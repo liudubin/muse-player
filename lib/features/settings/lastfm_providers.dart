@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
-import '../../data/db/database.dart';
 import '../../data/scrobble/lastfm_api.dart';
 import '../../data/scrobble/scrobbler.dart';
 import 'server_providers.dart';
