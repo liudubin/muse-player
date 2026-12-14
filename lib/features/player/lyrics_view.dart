@@ -49,6 +49,8 @@ class _LyricsViewState extends State<LyricsView> {
   @override
   void didUpdateWidget(LyricsView oldWidget) {
     super.didUpdateWidget(oldWidget);
+    // 父 widget 重建时歌词可能刚加载完（initState 时还是 none）；这里要重建，
+    // 不然第一次 build 的「没有当前行」会留在屏上——截图里所有行一个样就是这个原因。
     _sync();
   }
 
@@ -75,7 +77,15 @@ class _LyricsViewState extends State<LyricsView> {
   }
 
   void _scrollTo(int? index) {
-    if (index == null || !_scroll.hasClients) return;
+    if (index == null) return;
+    if (!_scroll.hasClients) {
+      // 首帧还没布局完，滚不了——下一帧再试。不重试的话当前行在视口外，
+      // 截图（和用户）看到的就是一屏没有高亮的灰字。
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _scrollTo(index);
+      });
+      return;
+    }
     final key = _lineKeys[index];
     final box = key?.currentContext?.findRenderObject() as RenderBox?;
     if (box == null) return;
