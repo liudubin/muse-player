@@ -171,15 +171,18 @@ class _LyricsViewState extends State<LyricsView> {
                   final isCurrent = index == _current;
                   final style =
                       (isCurrent
-                              ? textTheme.titleLarge?.copyWith(
-                                  fontWeight: FontWeight.w600,
+                              ? textTheme.headlineMedium?.copyWith(
+                                  // 当前行 24pt 半粗、实色；其它 16pt、40% 透明。
+                                  // 原来是 22 对 17、55%——截图里看不出哪行在唱。
+                                  fontWeight: FontWeight.w700,
                                   height: 1.4,
                                   color: scheme.onSurface,
                                 )
-                              : textTheme.titleMedium?.copyWith(
+                              : textTheme.bodyLarge?.copyWith(
+                                  fontSize: 16,
                                   height: 1.4,
                                   color: scheme.onSurfaceVariant.withValues(
-                                    alpha: 0.55,
+                                    alpha: 0.40,
                                   ),
                                 ))
                           ?.copyWith(height: 1.4);
@@ -195,9 +198,26 @@ class _LyricsViewState extends State<LyricsView> {
                         style: style ?? const TextStyle(),
                         child: Semantics(
                           label: isCurrent ? '当前歌词：${line.text}' : line.text,
-                          child: Text(
-                            line.text.isEmpty ? '···' : line.text,
-                            textAlign: TextAlign.center,
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                line.text.isEmpty ? '···' : line.text,
+                                textAlign: TextAlign.center,
+                              ),
+                              // 当前行下面一条琥珀短线：不靠字号也能一眼找到唱到哪。
+                              AnimatedContainer(
+                                duration: const Duration(milliseconds: 220),
+                                curve: Curves.easeOut,
+                                margin: const EdgeInsets.only(top: 6),
+                                width: isCurrent ? 28 : 0,
+                                height: 3,
+                                decoration: BoxDecoration(
+                                  color: scheme.primary,
+                                  borderRadius: BorderRadius.circular(2),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ),
