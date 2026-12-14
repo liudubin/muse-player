@@ -578,11 +578,54 @@ class _BottomRow extends StatelessWidget {
   }
 }
 
-class _TransportRow extends StatelessWidget {
+class _TransportRow extends StatefulWidget {
   const _TransportRow({required this.controller, required this.snapshot});
 
   final PlayerController controller;
   final PlayerSnapshot snapshot;
+
+  /// 常用倍速：0.5 / 0.75 / 1 / 1.25 / 1.5 / 2。
+  static const speeds = <double>[0.5, 0.75, 1, 1.25, 1.5, 2];
+
+  @override
+  State<_TransportRow> createState() => _TransportRowState();
+}
+
+class _TransportRowState extends State<_TransportRow> {
+  /// 当前倍速；只在本页活着时记，重启回 1x（速度是临时的，不该跨启动）。
+  double _speed = 1;
+
+  PlayerController get controller => widget.controller;
+  PlayerSnapshot get snapshot => widget.snapshot;
+
+  Future<void> _pickSpeed() async {
+    final picked = await showModalBottomSheet<double>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) => SafeArea(
+        top: false,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+              child: Text('播放速度', style: Theme.of(context).textTheme.titleSmall),
+            ),
+            for (final speed in _TransportRow.speeds)
+              ListTile(
+                title: Text(speed == 1 ? '正常' : '${speed}x'),
+                trailing: speed == _speed ? const Icon(Icons.check, size: 20) : null,
+                onTap: () => Navigator.of(context).pop(speed),
+              ),
+            const SizedBox(height: 8),
+          ],
+        ),
+      ),
+    );
+    if (picked == null || picked == _speed) return;
+    setState(() => _speed = picked);
+    await controller.setSpeed(picked);
+  }
 
   @override
   Widget build(BuildContext context) {
