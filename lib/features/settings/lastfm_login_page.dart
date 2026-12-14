@@ -45,10 +45,7 @@ class _LastFmLoginPageState extends ConsumerState<LastFmLoginPage> {
       sharedSecret: _secret.text.trim(),
     );
     try {
-      final session = await api.login(
-        _username.text.trim(),
-        _password.text,
-      );
+      final session = await api.login(_username.text.trim(), _password.text);
       final secrets = ref.read(secretStoreProvider);
       await secrets.write(lastFmApiKeyKey, _apiKey.text.trim());
       await secrets.write(lastFmSecretKey, _secret.text.trim());
@@ -88,31 +85,30 @@ class _LastFmLoginPageState extends ConsumerState<LastFmLoginPage> {
             const SizedBox(height: 8),
             Text(
               '没有 API key？去 last.fm/api/account 申请一个，填「应用名」就行。',
-              style: textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+              style: textTheme.bodySmall?.copyWith(
+                color: scheme.onSurfaceVariant,
+              ),
             ),
             const SizedBox(height: 16),
             _Field(
               controller: _apiKey,
               label: 'API key',
               hint: '32 位字母数字',
-              validator: (v) => (v == null || v.trim().length < 32)
-                  ? 'API key 是 32 位'
-                  : null,
+              validator: (v) =>
+                  (v == null || v.trim().length < 32) ? 'API key 是 32 位' : null,
             ),
             _Field(
               controller: _secret,
               label: 'Shared secret',
               hint: '32 位字母数字',
-              validator: (v) => (v == null || v.trim().length < 32)
-                  ? 'secret 是 32 位'
-                  : null,
+              validator: (v) =>
+                  (v == null || v.trim().length < 32) ? 'secret 是 32 位' : null,
             ),
             const SizedBox(height: 12),
             _Field(
               controller: _username,
               label: '用户名',
-              validator: (v) =>
-                  (v == null || v.trim().isEmpty) ? '填用户名' : null,
+              validator: (v) => (v == null || v.trim().isEmpty) ? '填用户名' : null,
             ),
             _Field(
               controller: _password,
