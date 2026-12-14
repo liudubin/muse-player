@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui';
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -137,10 +138,29 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
     final track = snapshot.current;
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
     final background = _ambient ?? scheme.surface;
+    final dark = Theme.of(context).brightness == Brightness.dark;
 
+    // 背景是封面放大再重模糊：所有玻璃面板浮在上面，底下永远有封面的颜色在流。
+    // 以前是单色——玻璃下面没东西可透，截图里和实色没区别。
+    final cover = track;
     return Scaffold(
       backgroundColor: background,
-      body: SafeArea(
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          if (cover != null)
+            IgnorePointer(
+              child: ImageFiltered(
+                imageFilter: ImageFilter.blur(sigmaX: 60, sigmaY: 60),
+                child: Transform.scale(
+                  scale: 1.6,
+                  child: CoverArt(track: cover, size: double.infinity, borderRadius: 0),
+                ),
+              ),
+            ),
+          // ambient 色盖一层，压住封面的细节，只留颜色。
+          ColoredBox(color: background.withValues(alpha: dark ? 0.55 : 0.62)),
+          SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
             final width = constraints.maxWidth;
@@ -266,6 +286,8 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
             );
           },
         ),
+      ),
+        ],
       ),
     );
   }

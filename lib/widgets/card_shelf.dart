@@ -12,7 +12,8 @@ class CardShelf extends StatelessWidget {
     super.key,
     required this.title,
     required this.children,
-    this.height = 196,
+    // 196 是封面卡本身；外面还包了一层玻璃（Padding 4 + 边框），再留 8。
+    this.height = 204,
     this.leading,
   });
 
