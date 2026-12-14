@@ -18,13 +18,19 @@ final depsProvider = Provider<AppDependencies>((ref) {
 /// 曲库里的全部曲目，数据库一变就刷新。播放地址由曲目所在文件夹的根目录拼出来。
 final tracksProvider = StreamProvider<List<Track>>((ref) {
   final deps = ref.watch(depsProvider);
+  // 两张表都要监听：用户在编辑页改了曲名，列表要跟着变。
+  // 以前只看 tracks 表——编辑页改了，资料库里还是旧的。
   return deps.db.watchTracks().asyncMap((rows) async {
     final roots = {
       for (final folder in await deps.library.folders())
         folder.id: folder.rootPath,
     };
+    final overrides = await deps.db.allTagOverrides();
     return [
-      for (final row in rows) row.toDomain(folderRoot: roots[row.folderId]),
+      for (final row in rows)
+        row.toDomain(folderRoot: roots[row.folderId]).applyTagOverrides(
+          overrides[row.id] ?? const {},
+        ),
     ];
   });
 });

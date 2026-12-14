@@ -1,6 +1,7 @@
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:muse_player/data/db/database.dart';
+import 'package:muse_player/domain/track.dart';
 
 /// 元数据覆盖：只存改过的字段，多次写合并，读的时候按字段名取。
 void main() {
@@ -52,5 +53,39 @@ void main() {
   test('年份数字能存能读', () async {
     await db.setTagOverride('local:a.mp3', {'year': 2024}, at);
     expect((await db.tagOverrideFor('local:a.mp3'))['year'], 2024);
+  });
+
+  test('改了曲名，watchTracks 推出来的标题跟着变', () async {
+    final folderId = await db
+        .into(db.folders)
+        .insert(
+          FoldersCompanion.insert(
+            bookmark: 'b',
+            displayName: 'Music',
+            addedAt: at,
+          ),
+        );
+    await db.upsertTracks([
+      trackRow(
+        Track(
+          id: const TrackId(kind: SourceKind.local, value: 'a.mp3'),
+          title: '旧名',
+          artist: '远灯',
+        ),
+        addedAt: at,
+        folderId: folderId,
+      ),
+    ]);
+    // 先拿到一次基线，再改。
+    final first = await db.watchTracks().first;
+    expect(first.single.title, '旧名');
+    final afterEdit = db.watchTracks().firstWhere((rows) => rows.single.title != '旧名');
+    await db.setTagOverride('a.mp3', {'title': '新名'}, at);
+    final changed = await afterEdit.timeout(const Duration(seconds: 2));
+    final track = changed.single.toDomain(folderRoot: '/').applyTagOverrides(
+      await db.allTagOverrides().then((m) => m['a.mp3'] ?? const {}),
+    );
+    expect(track.title, '新名');
+    expect(track.artist, '远灯', reason: '没改的字段保留文件里的');
   });
 }

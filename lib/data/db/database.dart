@@ -85,6 +85,18 @@ class MuseDatabase extends _$MuseDatabase
     return query.get();
   }
 
+  /// 所有元数据覆盖，按曲目 id 分组；资料库读曲目时叠上去，一次查完不逐行。
+  Future<Map<String, Map<String, Object?>>> allTagOverrides() async {
+    final rows = await select(tagOverrides).get();
+    return {
+      for (final row in rows)
+        row.trackId: {
+          for (final f in row.fields.split(','))
+            if (f.isNotEmpty) f: _overrideValue(row, f),
+        },
+    };
+  }
+
   Stream<List<TrackRow>> watchTracks() {
     final query = select(tracks)
       ..orderBy([
@@ -94,7 +106,8 @@ class MuseDatabase extends _$MuseDatabase
         (row) => OrderingTerm.asc(row.trackNumber),
         (row) => OrderingTerm.asc(row.title),
       ]);
-    return query.watch();
+    // 也监听 tag_overrides：用户改了曲名，列表要跟着变。
+    return (query..readsFrom({tagOverrides})).watch();
   }
 
   Future<TrackRow?> trackById(String id) async {

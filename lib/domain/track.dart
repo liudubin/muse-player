@@ -146,6 +146,22 @@ class Track {
 
   bool get isLocal => id.kind == SourceKind.local;
 
+  /// 叠上用户在编辑页改过的字段；null 的字段保留文件里的。
+  ///
+  /// 接数据库行的类型会把这个域类绑到 drift 上，所以接 `Map<String, Object?>`——
+  /// 数据库那边把行转成 map 再调。
+  Track applyTagOverrides(Map<String, Object?> overrides) {
+    if (overrides.isEmpty) return this;
+    return copyWith(
+      title: overrides['title'] as String? ?? title,
+      artist: overrides['artist'] as String? ?? artist,
+      album: overrides['album'] as String? ?? album,
+      albumArtist: overrides['albumArtist'] as String? ?? albumArtist,
+      genre: overrides['genre'] as String? ?? genre,
+      year: overrides['year'] as int? ?? year,
+    );
+  }
+
   Track copyWith({
     String? title,
     String? artist,
