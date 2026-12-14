@@ -59,17 +59,19 @@ class MuseGlass extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
+          // 薄雾要淡：浓了就是一块实色纸，看不出底下有东西。
+          // 真玻璃是「透」——底下的颜色要能流动过来，只靠模糊和高光边认出它是一片玻璃。
           stops: const [0, 0.08, 0.5, 1],
           colors: [
-            highlight.withValues(alpha: dark ? 0.18 : 0.55),
-            mist.withValues(alpha: dark ? 0.72 : 0.80),
-            mist.withValues(alpha: dark ? 0.68 : 0.74),
-            shade.withValues(alpha: dark ? 0.62 : 0.66),
+            highlight.withValues(alpha: dark ? 0.22 : 0.60),
+            mist.withValues(alpha: dark ? 0.30 : 0.28),
+            mist.withValues(alpha: dark ? 0.26 : 0.22),
+            shade.withValues(alpha: dark ? 0.32 : 0.30),
           ],
         ),
         border: Border.all(
-          color: highlight.withValues(alpha: dark ? 0.16 : 0.35),
-          width: 0.5,
+          color: highlight.withValues(alpha: dark ? 0.28 : 0.55),
+          width: 1,
         ),
       ),
       child: padding == null ? child : Padding(padding: padding!, child: child),

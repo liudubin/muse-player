@@ -1,7 +1,8 @@
 
+import 'package:material_ui/material_ui.dart';
+
 import '../app/appearance.dart';
 import 'glass.dart';
-import 'package:material_ui/material_ui.dart';
 
 /// 苹果的分组列表：灰底上一张张白色圆角卡片，段标题在卡片左上方用小字灰。
 ///
@@ -24,9 +25,6 @@ class AppleGroup extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = Theme.of(context).brightness == Brightness.dark
-        ? MusePalette.dark
-        : MusePalette.light;
     return Padding(
       // 左右 16 是 iOS 的页边距；上下各半个 gap，两张卡片之间就是 16。
       padding: const EdgeInsets.fromLTRB(16, gap / 2, 16, gap / 2),
