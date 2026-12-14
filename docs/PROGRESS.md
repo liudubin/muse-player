@@ -186,7 +186,7 @@ M1 还差的三件事：
 
 - [x] 酷狗 `lib/data/online/kugou/`：搜索（`mobilecdn.kugou.com/api/v3/search/song`）、播放地址（`wwwapi.kugou.com/yy/index.php?r=play/getdata`，按 `hash`）、歌词（`krcs.kugou.com/search` 拿 accesskey 再 `download` 取 base64 包着的 LRC）。GET 无加密，不用登录——游客能搜能播，音质低一档。
 - [x] 曲目标识 `kugou:<hash>`；搜索页、设置页入口、路由 `/settings/kugou/search`；`onlineSourceFor('kugou')`。
-- [ ] 咪咕、酷我：先确认接口对游客开放到什么程度再动手。
+- [x] ~~咪咕、酷我~~：用户决定不做（两家都有签名校验，比酷狗麻烦）。M7 就是酷狗一个。
 
 ## M8 打磨与上架材料
 
