@@ -1,6 +1,6 @@
 import 'dart:async';
-import 'dart:ui';
 import 'dart:io';
+import 'dart:ui';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -154,7 +154,7 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
                 imageFilter: ImageFilter.blur(sigmaX: 60, sigmaY: 60),
                 child: Transform.scale(
                   scale: 1.6,
-                  child: CoverArt(track: cover, fill: true, borderRadius: BorderRadius.zero),
+                  child: CoverArt(track: cover, fill: true, borderRadius: 0),
                 ),
               ),
             ),

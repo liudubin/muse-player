@@ -63,7 +63,12 @@ class CoverArt extends ConsumerWidget {
                 _PlaceholderCover(track: track),
           );
     // fill 模式：不约束尺寸，由父容器决定——给全屏页的模糊背景用。
-    if (fill) return ClipRRect(borderRadius: borderRadius, child: image);
+    if (fill) {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(borderRadius),
+        child: image,
+      );
+    }
     final squared = SizedBox(width: size, height: size, child: image);
     final clipped = ClipRRect(
       borderRadius: BorderRadius.circular(borderRadius),
