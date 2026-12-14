@@ -611,7 +611,9 @@ class _TransportRow extends StatelessWidget {
         Semantics(
           button: true,
           label: playing ? '暂停' : '播放',
+          hint: '长按选倍速',
           onTap: hasTrack ? controller.toggle : null,
+          onLongPress: hasTrack ? _pickSpeed : null,
           excludeSemantics: true,
           child: TapScale(
             reduceMotion: reduceMotion,
@@ -621,13 +623,34 @@ class _TransportRow extends StatelessWidget {
               clipBehavior: Clip.antiAlias,
               child: InkWell(
                 onTap: hasTrack ? controller.toggle : null,
+                // 长按选倍速——和视频 App 一个惯例；速度不是 1x 时右下角亮一个小角标。
+                onLongPress: hasTrack ? _pickSpeed : null,
                 child: SizedBox(
                   width: 72,
                   height: 72,
-                  child: Icon(
-                    playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
-                    size: 40,
-                    color: scheme.onPrimary,
+                  child: Stack(
+                    children: [
+                      Center(
+                        child: Icon(
+                          playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                          size: 40,
+                          color: scheme.onPrimary,
+                        ),
+                      ),
+                      if (_speed != 1)
+                        Positioned(
+                          right: 8,
+                          bottom: 8,
+                          child: Text(
+                            '${_speed}x',
+                            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                              color: scheme.onPrimary,
+                              fontWeight: FontWeight.w700,
+                              fontFeatures: const [FontFeature.tabularFigures()],
+                            ),
+                          ),
+                        ),
+                    ],
                   ),
                 ),
               ),

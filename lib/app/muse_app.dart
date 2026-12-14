@@ -79,6 +79,9 @@ class _MuseAppState extends State<MuseApp> {
         if (!mounted) return;
         backend.setEq(_eqFromString(settings.eq));
         backend.setLoudness(settings.loudness);
+        // 频谱条是全屏页的一部分，默认开——它让引擎 B 在播本地文件时跑 FFT。
+        // 以前 spectrumOn 默认 false 且没有入口，频谱条从来没动过。
+        backend.setSpectrum(true);
       }),
     );
   }
