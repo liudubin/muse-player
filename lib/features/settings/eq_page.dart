@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/appearance.dart';
 import '../../app/providers.dart';
 import '../../audio/eq_models.dart';
 import '../../audio/switchable_backend.dart';
@@ -40,6 +43,47 @@ class _EqPageState extends ConsumerState<EqPage> {
     _loudness = widget.initialLoudness ?? false;
   }
 
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // 第一次拿到 provider 时读存盘的设置；之后只跟自己的状态走。
+    if (!_loadedFromSettings && widget.initialPreset == null) {
+      final saved = ref.read(appearanceProvider).value;
+      if (saved != null) {
+        _loadedFromSettings = true;
+        final preset = _presetFromString(saved.eq);
+        if (preset != null) _preset = preset;
+        _loudness = saved.loudness;
+      }
+    }
+  }
+
+  bool _loadedFromSettings = false;
+
+  /// 「id」→ 内置预设；「id:g1,g2,…」→ 自定义；null / 空 → 关闭（flat）。
+  static EqPreset? _presetFromString(String? raw) {
+    if (raw == null || raw.isEmpty) return EqPreset.flat;
+    final colon = raw.indexOf(':');
+    final id = colon < 0 ? raw : raw.substring(0, colon);
+    final base = EqPreset.byId(id) ?? EqPreset.builtIn.first;
+    if (colon < 0) return base;
+    final gains = raw.substring(colon + 1).split(',');
+    var preset = base;
+    for (var i = 0; i < gains.length && i < preset.bands.length; i++) {
+      preset = preset.withGain(i, double.tryParse(gains[i]) ?? 0);
+    }
+    return preset;
+  }
+
+  static String _presetToString(EqPreset preset) {
+    final base = EqPreset.byId(preset.id);
+    // 和某个内置预设完全一样就只存 id。
+    if (base != null && base.bands.toString() == preset.bands.toString()) {
+      return preset.id;
+    }
+    return '${preset.id}:${preset.bands.map((b) => b.gainDb.toStringAsFixed(1)).join(',')}';
+  }
+
   void _apply(EqPreset preset) {
     setState(() => _preset = preset);
     final hook = widget.onPreset;
@@ -47,6 +91,10 @@ class _EqPageState extends ConsumerState<EqPage> {
       hook(preset);
     } else {
       _backend()?.setEq(preset);
+      // 存盘：以前只 setState，重启就回 flat。
+      unawaited(
+        ref.read(appearanceProvider.notifier).setEq(_presetToString(preset)),
+      );
     }
   }
 
@@ -57,6 +105,7 @@ class _EqPageState extends ConsumerState<EqPage> {
       hook(on);
     } else {
       _backend()?.setLoudness(on);
+      unawaited(ref.read(appearanceProvider.notifier).setLoudness(on));
     }
   }
 

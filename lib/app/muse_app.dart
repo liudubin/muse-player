@@ -6,10 +6,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../audio/eq_models.dart';
 import '../audio/media_session.dart';
 import '../audio/playable_resolver.dart';
 import '../audio/queue_sync.dart';
 import '../audio/sleep_timer.dart';
+import '../audio/switchable_backend.dart';
 import '../data/db/database.dart' show ServerRow;
 import '../data/downloads/download_manager.dart';
 import '../data/lyrics/lyrics_resolver.dart';
@@ -55,12 +57,43 @@ class _MuseAppState extends State<MuseApp> {
     // 第一帧后再挂「一首播完」的监听：要读 ProviderScope 里的睡眠定时和 Last.fm，
     // 而 ProviderScope 在 build 里、 initState 时还没有。
     WidgetsBinding.instance.addPostFrameCallback((_) => _wireTrackFinished());
+    WidgetsBinding.instance.addPostFrameCallback((_) => _applyAudioSettings());
     final demo = widget.demo;
     if (demo != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         unawaited(runDemoPlan(demo, widget.deps, _router));
       });
     }
+  }
+
+  /// 启动时把存盘的 EQ 和响度喂给引擎——不然每次打开都是 flat，要进 EQ 页点一下才生效。
+  void _applyAudioSettings() {
+    final backend = widget.deps.player.backend;
+    if (backend is! SwitchableBackend) return;
+    final context = _router.routerDelegate.navigatorKey.currentContext;
+    if (context == null || !context.mounted) return;
+    final container = ProviderScope.containerOf(context, listen: false);
+    // 读一次盘就够：EQ 页改了会直接调 backend，不用这里跟着。
+    unawaited(
+      container.read(appearanceProvider.future).then((settings) {
+        if (!mounted) return;
+        backend.setEq(_eqFromString(settings.eq));
+        backend.setLoudness(settings.loudness);
+      }),
+    );
+  }
+
+  static EqPreset _eqFromString(String? raw) {
+    if (raw == null || raw.isEmpty) return EqPreset.flat;
+    final colon = raw.indexOf(':');
+    final id = colon < 0 ? raw : raw.substring(0, colon);
+    var preset = EqPreset.byId(id) ?? EqPreset.flat;
+    if (colon < 0) return preset;
+    final gains = raw.substring(colon + 1).split(',');
+    for (var i = 0; i < gains.length && i < preset.bands.length; i++) {
+      preset = preset.withGain(i, double.tryParse(gains[i]) ?? 0);
+    }
+    return preset;
   }
 
   void _wireTrackFinished() {

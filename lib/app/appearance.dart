@@ -171,7 +171,15 @@ class AppearanceSettings {
     this.fontFamily,
     this.fontPath,
     this.themeMode = ThemeMode.system,
+    this.eq,
+    this.loudness = false,
   });
+
+  /// EQ 预设，序列化成「id」或「id:g1,g2,…」（自定义时带增益）；null 是关闭。
+  final String? eq;
+
+  /// 响度均衡。
+  final bool loudness;
 
   /// 读出来；没存过就是默认。
   static Future<AppearanceSettings> load() async {
@@ -181,7 +189,11 @@ class AppearanceSettings {
     final family = prefs.getString('appearance.fontFamily');
     final path = prefs.getString('appearance.fontPath');
     final modeIndex = prefs.getInt('appearance.themeMode') ?? 0;
+    final eq = prefs.getString('audio.eq');
+    final loudness = prefs.getBool('audio.loudness') ?? false;
     return AppearanceSettings(
+      eq: (eq == null || eq.isEmpty) ? null : eq,
+      loudness: loudness,
       lightBackground: light == null ? null : Color(light),
       darkBackground: dark == null ? null : Color(dark),
       fontFamily: (family == null || family.isEmpty) ? null : family,
@@ -225,7 +237,11 @@ class AppearanceSettings {
     String? fontFamily,
     String? fontPath,
     ThemeMode? themeMode,
+    String? eq,
+    bool? loudness,
   }) => AppearanceSettings(
+    eq: eq ?? this.eq,
+    loudness: loudness ?? this.loudness,
     lightBackground: clearLight
         ? null
         : (lightBackground ?? this.lightBackground),
@@ -248,6 +264,8 @@ class AppearanceSettings {
     await prefs.setString('appearance.fontFamily', fontFamily ?? '');
     await prefs.setString('appearance.fontPath', fontPath ?? '');
     await prefs.setInt('appearance.themeMode', themeMode.index);
+    await prefs.setString('audio.eq', eq ?? '');
+    await prefs.setBool('audio.loudness', loudness);
   }
 }
 
@@ -285,6 +303,18 @@ class AppearanceController extends AsyncNotifier<AppearanceSettings> {
 
   Future<void> setThemeMode(ThemeMode mode) async {
     final next = state.requireValue.copyWith(themeMode: mode);
+    state = AsyncValue.data(next);
+    await next.save();
+  }
+
+  Future<void> setEq(String? eq) async {
+    final next = state.requireValue.copyWith(eq: eq);
+    state = AsyncValue.data(next);
+    await next.save();
+  }
+
+  Future<void> setLoudness(bool on) async {
+    final next = state.requireValue.copyWith(loudness: on);
     state = AsyncValue.data(next);
     await next.save();
   }
