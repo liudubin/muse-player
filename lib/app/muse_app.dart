@@ -73,7 +73,9 @@ class _MuseAppState extends State<MuseApp> {
       // Last.fm：听够一半（或四分钟）才记；没登录时 Scrobbler 是 null。
       container
           .read(scrobblerProvider.future)
-          .then((scrobbler) => scrobbler?.onTrackFinished(track, listened, total));
+          .then(
+            (scrobbler) => scrobbler?.onTrackFinished(track, listened, total),
+          );
     };
   }
 

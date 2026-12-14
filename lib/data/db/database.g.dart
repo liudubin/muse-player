@@ -5695,6 +5695,407 @@ class TagOverridesCompanion extends UpdateCompanion<TagOverrideRow> {
   }
 }
 
+class $ScrobbleQueueTable extends ScrobbleQueue
+    with TableInfo<$ScrobbleQueueTable, ScrobbleQueueRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ScrobbleQueueTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _artistMeta = const VerificationMeta('artist');
+  @override
+  late final GeneratedColumn<String> artist = GeneratedColumn<String>(
+    'artist',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _trackMeta = const VerificationMeta('track');
+  @override
+  late final GeneratedColumn<String> track = GeneratedColumn<String>(
+    'track',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _albumMeta = const VerificationMeta('album');
+  @override
+  late final GeneratedColumn<String> album = GeneratedColumn<String>(
+    'album',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _durationSecondsMeta = const VerificationMeta(
+    'durationSeconds',
+  );
+  @override
+  late final GeneratedColumn<int> durationSeconds = GeneratedColumn<int>(
+    'duration_seconds',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _playedAtMeta = const VerificationMeta(
+    'playedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> playedAt = GeneratedColumn<DateTime>(
+    'played_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    artist,
+    track,
+    album,
+    durationSeconds,
+    playedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'scrobble_queue';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ScrobbleQueueRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('artist')) {
+      context.handle(
+        _artistMeta,
+        artist.isAcceptableOrUnknown(data['artist']!, _artistMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_artistMeta);
+    }
+    if (data.containsKey('track')) {
+      context.handle(
+        _trackMeta,
+        track.isAcceptableOrUnknown(data['track']!, _trackMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_trackMeta);
+    }
+    if (data.containsKey('album')) {
+      context.handle(
+        _albumMeta,
+        album.isAcceptableOrUnknown(data['album']!, _albumMeta),
+      );
+    }
+    if (data.containsKey('duration_seconds')) {
+      context.handle(
+        _durationSecondsMeta,
+        durationSeconds.isAcceptableOrUnknown(
+          data['duration_seconds']!,
+          _durationSecondsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_durationSecondsMeta);
+    }
+    if (data.containsKey('played_at')) {
+      context.handle(
+        _playedAtMeta,
+        playedAt.isAcceptableOrUnknown(data['played_at']!, _playedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_playedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ScrobbleQueueRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ScrobbleQueueRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      artist: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}artist'],
+      )!,
+      track: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}track'],
+      )!,
+      album: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}album'],
+      ),
+      durationSeconds: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}duration_seconds'],
+      )!,
+      playedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}played_at'],
+      )!,
+    );
+  }
+
+  @override
+  $ScrobbleQueueTable createAlias(String alias) {
+    return $ScrobbleQueueTable(attachedDatabase, alias);
+  }
+}
+
+class ScrobbleQueueRow extends DataClass
+    implements Insertable<ScrobbleQueueRow> {
+  final int id;
+  final String artist;
+  final String track;
+  final String? album;
+  final int durationSeconds;
+  final DateTime playedAt;
+  const ScrobbleQueueRow({
+    required this.id,
+    required this.artist,
+    required this.track,
+    this.album,
+    required this.durationSeconds,
+    required this.playedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['artist'] = Variable<String>(artist);
+    map['track'] = Variable<String>(track);
+    if (!nullToAbsent || album != null) {
+      map['album'] = Variable<String>(album);
+    }
+    map['duration_seconds'] = Variable<int>(durationSeconds);
+    map['played_at'] = Variable<DateTime>(playedAt);
+    return map;
+  }
+
+  ScrobbleQueueCompanion toCompanion(bool nullToAbsent) {
+    return ScrobbleQueueCompanion(
+      id: Value(id),
+      artist: Value(artist),
+      track: Value(track),
+      album: album == null && nullToAbsent
+          ? const Value.absent()
+          : Value(album),
+      durationSeconds: Value(durationSeconds),
+      playedAt: Value(playedAt),
+    );
+  }
+
+  factory ScrobbleQueueRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ScrobbleQueueRow(
+      id: serializer.fromJson<int>(json['id']),
+      artist: serializer.fromJson<String>(json['artist']),
+      track: serializer.fromJson<String>(json['track']),
+      album: serializer.fromJson<String?>(json['album']),
+      durationSeconds: serializer.fromJson<int>(json['durationSeconds']),
+      playedAt: serializer.fromJson<DateTime>(json['playedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'artist': serializer.toJson<String>(artist),
+      'track': serializer.toJson<String>(track),
+      'album': serializer.toJson<String?>(album),
+      'durationSeconds': serializer.toJson<int>(durationSeconds),
+      'playedAt': serializer.toJson<DateTime>(playedAt),
+    };
+  }
+
+  ScrobbleQueueRow copyWith({
+    int? id,
+    String? artist,
+    String? track,
+    Value<String?> album = const Value.absent(),
+    int? durationSeconds,
+    DateTime? playedAt,
+  }) => ScrobbleQueueRow(
+    id: id ?? this.id,
+    artist: artist ?? this.artist,
+    track: track ?? this.track,
+    album: album.present ? album.value : this.album,
+    durationSeconds: durationSeconds ?? this.durationSeconds,
+    playedAt: playedAt ?? this.playedAt,
+  );
+  ScrobbleQueueRow copyWithCompanion(ScrobbleQueueCompanion data) {
+    return ScrobbleQueueRow(
+      id: data.id.present ? data.id.value : this.id,
+      artist: data.artist.present ? data.artist.value : this.artist,
+      track: data.track.present ? data.track.value : this.track,
+      album: data.album.present ? data.album.value : this.album,
+      durationSeconds: data.durationSeconds.present
+          ? data.durationSeconds.value
+          : this.durationSeconds,
+      playedAt: data.playedAt.present ? data.playedAt.value : this.playedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ScrobbleQueueRow(')
+          ..write('id: $id, ')
+          ..write('artist: $artist, ')
+          ..write('track: $track, ')
+          ..write('album: $album, ')
+          ..write('durationSeconds: $durationSeconds, ')
+          ..write('playedAt: $playedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, artist, track, album, durationSeconds, playedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ScrobbleQueueRow &&
+          other.id == this.id &&
+          other.artist == this.artist &&
+          other.track == this.track &&
+          other.album == this.album &&
+          other.durationSeconds == this.durationSeconds &&
+          other.playedAt == this.playedAt);
+}
+
+class ScrobbleQueueCompanion extends UpdateCompanion<ScrobbleQueueRow> {
+  final Value<int> id;
+  final Value<String> artist;
+  final Value<String> track;
+  final Value<String?> album;
+  final Value<int> durationSeconds;
+  final Value<DateTime> playedAt;
+  const ScrobbleQueueCompanion({
+    this.id = const Value.absent(),
+    this.artist = const Value.absent(),
+    this.track = const Value.absent(),
+    this.album = const Value.absent(),
+    this.durationSeconds = const Value.absent(),
+    this.playedAt = const Value.absent(),
+  });
+  ScrobbleQueueCompanion.insert({
+    this.id = const Value.absent(),
+    required String artist,
+    required String track,
+    this.album = const Value.absent(),
+    required int durationSeconds,
+    required DateTime playedAt,
+  }) : artist = Value(artist),
+       track = Value(track),
+       durationSeconds = Value(durationSeconds),
+       playedAt = Value(playedAt);
+  static Insertable<ScrobbleQueueRow> custom({
+    Expression<int>? id,
+    Expression<String>? artist,
+    Expression<String>? track,
+    Expression<String>? album,
+    Expression<int>? durationSeconds,
+    Expression<DateTime>? playedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (artist != null) 'artist': artist,
+      if (track != null) 'track': track,
+      if (album != null) 'album': album,
+      if (durationSeconds != null) 'duration_seconds': durationSeconds,
+      if (playedAt != null) 'played_at': playedAt,
+    });
+  }
+
+  ScrobbleQueueCompanion copyWith({
+    Value<int>? id,
+    Value<String>? artist,
+    Value<String>? track,
+    Value<String?>? album,
+    Value<int>? durationSeconds,
+    Value<DateTime>? playedAt,
+  }) {
+    return ScrobbleQueueCompanion(
+      id: id ?? this.id,
+      artist: artist ?? this.artist,
+      track: track ?? this.track,
+      album: album ?? this.album,
+      durationSeconds: durationSeconds ?? this.durationSeconds,
+      playedAt: playedAt ?? this.playedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (artist.present) {
+      map['artist'] = Variable<String>(artist.value);
+    }
+    if (track.present) {
+      map['track'] = Variable<String>(track.value);
+    }
+    if (album.present) {
+      map['album'] = Variable<String>(album.value);
+    }
+    if (durationSeconds.present) {
+      map['duration_seconds'] = Variable<int>(durationSeconds.value);
+    }
+    if (playedAt.present) {
+      map['played_at'] = Variable<DateTime>(playedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ScrobbleQueueCompanion(')
+          ..write('id: $id, ')
+          ..write('artist: $artist, ')
+          ..write('track: $track, ')
+          ..write('album: $album, ')
+          ..write('durationSeconds: $durationSeconds, ')
+          ..write('playedAt: $playedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$MuseDatabase extends GeneratedDatabase {
   _$MuseDatabase(QueryExecutor e) : super(e);
   $MuseDatabaseManager get managers => $MuseDatabaseManager(this);
@@ -5711,6 +6112,7 @@ abstract class _$MuseDatabase extends GeneratedDatabase {
   );
   late final $LyricsCacheTable lyricsCache = $LyricsCacheTable(this);
   late final $TagOverridesTable tagOverrides = $TagOverridesTable(this);
+  late final $ScrobbleQueueTable scrobbleQueue = $ScrobbleQueueTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -5727,6 +6129,7 @@ abstract class _$MuseDatabase extends GeneratedDatabase {
     downloadedTracks,
     lyricsCache,
     tagOverrides,
+    scrobbleQueue,
   ];
 }
 
@@ -9478,6 +9881,234 @@ typedef $$TagOverridesTableProcessedTableManager =
       TagOverrideRow,
       PrefetchHooks Function()
     >;
+typedef $$ScrobbleQueueTableCreateCompanionBuilder =
+    ScrobbleQueueCompanion Function({
+      Value<int> id,
+      required String artist,
+      required String track,
+      Value<String?> album,
+      required int durationSeconds,
+      required DateTime playedAt,
+    });
+typedef $$ScrobbleQueueTableUpdateCompanionBuilder =
+    ScrobbleQueueCompanion Function({
+      Value<int> id,
+      Value<String> artist,
+      Value<String> track,
+      Value<String?> album,
+      Value<int> durationSeconds,
+      Value<DateTime> playedAt,
+    });
+
+class $$ScrobbleQueueTableFilterComposer
+    extends Composer<_$MuseDatabase, $ScrobbleQueueTable> {
+  $$ScrobbleQueueTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get artist => $composableBuilder(
+    column: $table.artist,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get track => $composableBuilder(
+    column: $table.track,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get album => $composableBuilder(
+    column: $table.album,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get durationSeconds => $composableBuilder(
+    column: $table.durationSeconds,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get playedAt => $composableBuilder(
+    column: $table.playedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ScrobbleQueueTableOrderingComposer
+    extends Composer<_$MuseDatabase, $ScrobbleQueueTable> {
+  $$ScrobbleQueueTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get artist => $composableBuilder(
+    column: $table.artist,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get track => $composableBuilder(
+    column: $table.track,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get album => $composableBuilder(
+    column: $table.album,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get durationSeconds => $composableBuilder(
+    column: $table.durationSeconds,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get playedAt => $composableBuilder(
+    column: $table.playedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ScrobbleQueueTableAnnotationComposer
+    extends Composer<_$MuseDatabase, $ScrobbleQueueTable> {
+  $$ScrobbleQueueTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get artist =>
+      $composableBuilder(column: $table.artist, builder: (column) => column);
+
+  GeneratedColumn<String> get track =>
+      $composableBuilder(column: $table.track, builder: (column) => column);
+
+  GeneratedColumn<String> get album =>
+      $composableBuilder(column: $table.album, builder: (column) => column);
+
+  GeneratedColumn<int> get durationSeconds => $composableBuilder(
+    column: $table.durationSeconds,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get playedAt =>
+      $composableBuilder(column: $table.playedAt, builder: (column) => column);
+}
+
+class $$ScrobbleQueueTableTableManager
+    extends
+        RootTableManager<
+          _$MuseDatabase,
+          $ScrobbleQueueTable,
+          ScrobbleQueueRow,
+          $$ScrobbleQueueTableFilterComposer,
+          $$ScrobbleQueueTableOrderingComposer,
+          $$ScrobbleQueueTableAnnotationComposer,
+          $$ScrobbleQueueTableCreateCompanionBuilder,
+          $$ScrobbleQueueTableUpdateCompanionBuilder,
+          (
+            ScrobbleQueueRow,
+            BaseReferences<
+              _$MuseDatabase,
+              $ScrobbleQueueTable,
+              ScrobbleQueueRow
+            >,
+          ),
+          ScrobbleQueueRow,
+          PrefetchHooks Function()
+        > {
+  $$ScrobbleQueueTableTableManager(_$MuseDatabase db, $ScrobbleQueueTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ScrobbleQueueTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ScrobbleQueueTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ScrobbleQueueTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> artist = const Value.absent(),
+                Value<String> track = const Value.absent(),
+                Value<String?> album = const Value.absent(),
+                Value<int> durationSeconds = const Value.absent(),
+                Value<DateTime> playedAt = const Value.absent(),
+              }) => ScrobbleQueueCompanion(
+                id: id,
+                artist: artist,
+                track: track,
+                album: album,
+                durationSeconds: durationSeconds,
+                playedAt: playedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String artist,
+                required String track,
+                Value<String?> album = const Value.absent(),
+                required int durationSeconds,
+                required DateTime playedAt,
+              }) => ScrobbleQueueCompanion.insert(
+                id: id,
+                artist: artist,
+                track: track,
+                album: album,
+                durationSeconds: durationSeconds,
+                playedAt: playedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ScrobbleQueueTable, ScrobbleQueueRow>(table),
+                  BaseReferences<
+                    _$MuseDatabase,
+                    $ScrobbleQueueTable,
+                    ScrobbleQueueRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ScrobbleQueueTableProcessedTableManager =
+    ProcessedTableManager<
+      _$MuseDatabase,
+      $ScrobbleQueueTable,
+      ScrobbleQueueRow,
+      $$ScrobbleQueueTableFilterComposer,
+      $$ScrobbleQueueTableOrderingComposer,
+      $$ScrobbleQueueTableAnnotationComposer,
+      $$ScrobbleQueueTableCreateCompanionBuilder,
+      $$ScrobbleQueueTableUpdateCompanionBuilder,
+      (
+        ScrobbleQueueRow,
+        BaseReferences<_$MuseDatabase, $ScrobbleQueueTable, ScrobbleQueueRow>,
+      ),
+      ScrobbleQueueRow,
+      PrefetchHooks Function()
+    >;
 
 class $MuseDatabaseManager {
   final _$MuseDatabase _db;
@@ -9504,4 +10135,6 @@ class $MuseDatabaseManager {
       $$LyricsCacheTableTableManager(_db, _db.lyricsCache);
   $$TagOverridesTableTableManager get tagOverrides =>
       $$TagOverridesTableTableManager(_db, _db.tagOverrides);
+  $$ScrobbleQueueTableTableManager get scrobbleQueue =>
+      $$ScrobbleQueueTableTableManager(_db, _db.scrobbleQueue);
 }

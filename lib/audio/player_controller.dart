@@ -394,7 +394,11 @@ class PlayerController {
       _completed = true;
       final current = _tracks[_queue.current];
       if (current != null) {
-        _onTrackFinished?.call(current, current.duration ?? _position, current.duration);
+        _onTrackFinished?.call(
+          current,
+          current.duration ?? _position,
+          current.duration,
+        );
       }
       _emit();
     }

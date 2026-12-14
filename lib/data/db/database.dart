@@ -28,8 +28,7 @@ part 'database.g.dart';
     ScrobbleQueue,
   ],
 )
-class MuseDatabase
-    extends _$MuseDatabase
+class MuseDatabase extends _$MuseDatabase
     implements LyricsCacheStore, ScrobbleQueueStore {
   MuseDatabase(super.executor);
 
@@ -431,7 +430,6 @@ class MuseDatabase
   Future<void> remove(int id) async {
     await (delete(scrobbleQueue)..where((row) => row.id.equals(id))).go();
   }
-
 }
 
 extension TrackRowMapper on TrackRow {
