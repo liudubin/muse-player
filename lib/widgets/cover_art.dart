@@ -14,6 +14,7 @@ class CoverArt extends ConsumerWidget {
     super.key,
     required this.track,
     this.size = 48,
+    this.fill = false,
     this.borderRadius = 8,
     this.heroTag,
     this.elevation = 0,
@@ -21,6 +22,9 @@ class CoverArt extends ConsumerWidget {
 
   final Track track;
   final double size;
+
+  /// 撑满父容器而不是固定 size；全屏页的背景用。
+  final bool fill;
   final double borderRadius;
   final String? heroTag;
 
@@ -58,6 +62,8 @@ class CoverArt extends ConsumerWidget {
             errorBuilder: (context, error, stackTrace) =>
                 _PlaceholderCover(track: track),
           );
+    // fill 模式：不约束尺寸，由父容器决定——给全屏页的模糊背景用。
+    if (fill) return ClipRRect(borderRadius: borderRadius, child: image);
     final squared = SizedBox(width: size, height: size, child: image);
     final clipped = ClipRRect(
       borderRadius: BorderRadius.circular(borderRadius),

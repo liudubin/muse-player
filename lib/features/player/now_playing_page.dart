@@ -154,7 +154,7 @@ class _NowPlayingPageState extends State<NowPlayingPage> {
                 imageFilter: ImageFilter.blur(sigmaX: 60, sigmaY: 60),
                 child: Transform.scale(
                   scale: 1.6,
-                  child: CoverArt(track: cover, size: double.infinity, borderRadius: 0),
+                  child: CoverArt(track: cover, fill: true, borderRadius: BorderRadius.zero),
                 ),
               ),
             ),
