@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
+import 'package:rxdart/rxdart.dart';
 
 import '../../data/scrobble/scrobbler.dart';
 import '../../domain/server.dart';
@@ -107,7 +108,12 @@ class MuseDatabase extends _$MuseDatabase
         (row) => OrderingTerm.asc(row.title),
       ]);
     // 也监听 tag_overrides：用户改了曲名，列表要跟着变。
-    return (query..readsFrom({tagOverrides})).watch();
+    // drift 给了 tableUpdates（哪张表变了的流），任一表变就重查一次。
+    return tableUpdates(TableUpdateQuery.onAllTables({tracks, tagOverrides}))
+        .map((_) => null)
+        .startWith(null)
+        .asyncMap((_) => query.get())
+        .asBroadcastStream();
   }
 
   Future<TrackRow?> trackById(String id) async {
