@@ -28,9 +28,9 @@ final tracksProvider = StreamProvider<List<Track>>((ref) {
     final overrides = await deps.db.allTagOverrides();
     return [
       for (final row in rows)
-        row.toDomain(folderRoot: roots[row.folderId]).applyTagOverrides(
-          overrides[row.id] ?? const {},
-        ),
+        row
+            .toDomain(folderRoot: roots[row.folderId])
+            .applyTagOverrides(overrides[row.id] ?? const {}),
     ];
   });
 });
