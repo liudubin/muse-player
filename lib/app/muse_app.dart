@@ -50,12 +50,29 @@ class _MuseAppState extends State<MuseApp> {
   @override
   void initState() {
     super.initState();
+    // 第一帧后再挂「一首播完」的监听：要读 ProviderScope 里的睡眠定时和 Last.fm，
+    // 而 ProviderScope 在 build 里、 initState 时还没有。
+    WidgetsBinding.instance.addPostFrameCallback((_) => _wireTrackFinished());
     final demo = widget.demo;
     if (demo != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         unawaited(runDemoPlan(demo, widget.deps, _router));
       });
     }
+  }
+
+  void _wireTrackFinished() {
+    final context = _router.routerDelegate.navigatorKey.currentContext;
+    if (context == null || !context.mounted) return;
+    final container = ProviderScope.containerOf(context, listen: false);
+    widget.deps.player.onTrackFinished = (track, listened, total) {
+      // 睡眠定时：「本曲结束」就是靠这个触发的。
+      container.read(sleepTimerProvider).onTrackCompleted();
+      // Last.fm：听够一半（或四分钟）才记；没登录时 Scrobbler 是 null。
+      container
+          .read(scrobblerProvider.future)
+          .then((scrobbler) => scrobbler?.onTrackFinished(track, listened, total));
+    };
   }
 
   @override

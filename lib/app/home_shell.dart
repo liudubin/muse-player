@@ -11,6 +11,7 @@ import '../features/playlists/playlists_page.dart';
 import '../features/server/server_page.dart';
 import '../features/settings/appearance_page.dart';
 import '../features/settings/eq_page.dart';
+import '../features/settings/lastfm_login_page.dart';
 import '../features/settings/netease_login_page.dart';
 import '../features/settings/qq_login_page.dart';
 import '../features/settings/server_form_page.dart';
@@ -208,6 +209,10 @@ GoRouter buildRouter() {
                   GoRoute(
                     path: 'appearance',
                     builder: (context, state) => const AppearancePage(),
+                  ),
+                  GoRoute(
+                    path: 'lastfm',
+                    builder: (context, state) => const LastFmLoginPage(),
                   ),
                   GoRoute(
                     path: 'netease/login',

@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 
+import '../../data/scrobble/scrobbler.dart';
 import '../../domain/server.dart';
 import '../../domain/track.dart';
 import '../lyrics/lyrics_resolver.dart' show LyricsCacheStore;
@@ -24,15 +25,18 @@ part 'database.g.dart';
     DownloadedTracks,
     LyricsCache,
     TagOverrides,
+    ScrobbleQueue,
   ],
 )
-class MuseDatabase extends _$MuseDatabase implements LyricsCacheStore {
+class MuseDatabase
+    extends _$MuseDatabase
+    implements LyricsCacheStore, ScrobbleQueueStore {
   MuseDatabase(super.executor);
 
   factory MuseDatabase.open() => MuseDatabase(driftDatabase(name: 'muse'));
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -57,6 +61,10 @@ class MuseDatabase extends _$MuseDatabase implements LyricsCacheStore {
       // 第 6 版加入元数据覆盖。
       if (from < 6) {
         await m.createTable(tagOverrides);
+      }
+      // 第 7 版加入 Last.fm 的待发队列。
+      if (from < 7) {
+        await m.createTable(scrobbleQueue);
       }
     },
   );
@@ -385,6 +393,45 @@ class MuseDatabase extends _$MuseDatabase implements LyricsCacheStore {
       ),
     );
   }
+
+  // ---- ScrobbleQueueStore ----
+
+  @override
+  Future<List<ScrobbleEntry>> pending() async {
+    final rows = await (select(
+      scrobbleQueue,
+    )..orderBy([(row) => OrderingTerm.asc(row.playedAt)])).get();
+    return [
+      for (final row in rows)
+        ScrobbleEntry(
+          id: row.id,
+          artist: row.artist,
+          track: row.track,
+          album: row.album,
+          duration: Duration(seconds: row.durationSeconds),
+          playedAt: row.playedAt,
+        ),
+    ];
+  }
+
+  @override
+  Future<void> add(ScrobbleEntry entry) async {
+    await into(scrobbleQueue).insert(
+      ScrobbleQueueCompanion.insert(
+        artist: entry.artist,
+        track: entry.track,
+        album: Value(entry.album),
+        durationSeconds: entry.duration.inSeconds,
+        playedAt: entry.playedAt,
+      ),
+    );
+  }
+
+  @override
+  Future<void> remove(int id) async {
+    await (delete(scrobbleQueue)..where((row) => row.id.equals(id))).go();
+  }
+
 }
 
 extension TrackRowMapper on TrackRow {

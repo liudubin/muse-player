@@ -207,3 +207,16 @@ class TagOverrides extends Table {
   @override
   Set<Column> get primaryKey => {trackId};
 }
+
+/// 待发给 Last.fm 的播放记录；离线时攒着，联网再发。
+///
+/// 一行一次播放。发出去就删；发不出去（网络、会话过期）留着下次再试。
+@DataClassName('ScrobbleQueueRow')
+class ScrobbleQueue extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get artist => text()();
+  TextColumn get track => text()();
+  TextColumn get album => text().nullable()();
+  IntColumn get durationSeconds => integer()();
+  DateTimeColumn get playedAt => dateTime()();
+}

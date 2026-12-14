@@ -364,11 +364,26 @@ class PlayerController {
     if (queueIndex < 0 || queueIndex == _queue.index) {
       return;
     }
+    // 切走之前，前一首听到这了——先告诉监听者，再清进度。
+    final previousKey = _queue.items.isEmpty ? null : _queue.current;
+    final previous = previousKey == null ? null : _tracks[previousKey];
+    if (previous != null && _position > Duration.zero) {
+      _onTrackFinished?.call(previous, _position, previous.duration);
+    }
     _queue = _queue.playAt(queueIndex);
     _position = Duration.zero;
     _completed = false;
     _emit();
   }
+
+  /// 一首播完切到下一首（或队列到头）时触发；睡眠定时和 Last.fm 都靠它。
+  void Function(Track track, Duration listened, Duration? total)?
+  _onTrackFinished;
+
+  /// 挂「一首播完」的监听——睡眠定时和 Last.fm 在应用起来后接，不在构造时。
+  set onTrackFinished(
+    void Function(Track track, Duration listened, Duration? total)? listener,
+  ) => _onTrackFinished = listener;
 
   void _onEngineStatus(PlayerStatus status) {
     if (_applying || status != PlayerStatus.completed) {
@@ -377,6 +392,10 @@ class PlayerController {
     if (_queue.repeat == LoopMode.off) {
       _playing = false;
       _completed = true;
+      final current = _tracks[_queue.current];
+      if (current != null) {
+        _onTrackFinished?.call(current, current.duration ?? _position, current.duration);
+      }
       _emit();
     }
   }
